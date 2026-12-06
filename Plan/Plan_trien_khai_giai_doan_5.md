@@ -1,24 +1,13 @@
-# KẾ HOẠCH TRIỂN KHAI GIAI ĐOẠN 5 (v3): MỞ RỘNG C2U SANG HYBRID RAG & GRAPH RAG (NOVELTY) — XÂY DỰNG & KHÓA CẤU HÌNH
+# KẾ HOẠCH TRIỂN KHAI GIAI ĐOẠN 5 (v4): MỞ RỘNG C2U SANG HYBRID RAG & GRAPH RAG (NOVELTY) — XÂY DỰNG & KHÓA CẤU HÌNH
 
-> **Bổ sung ở v3 (không đổi phương pháp):**
-> * **Ghi rõ LLM** (bảng chung ở `00_Setup_chung.md` §3.2):
->   * Trích bộ ba: giữ `Qwen2.5-7B-Instruct` như v2.
->   * Sinh câu hỏi 2-hop: `allenai/Olmo-3-7B-Instruct`. v2 chỉ yêu cầu mô hình này khác mô hình sinh câu trả lời.
->   * Trích facts: `Qwen2.5-7B-Instruct`. v2 chưa nêu mô hình.
-> * Mục **Thực thi trên Kaggle** và mục **Dành cho AI**.
+> **v4 (06/12/2026):** chạy trên Kaggle bằng **NB08–NB11**, code trên GitHub (`00_Setup_chung.md` §4–§6). Phương pháp giữ nguyên. Chi tiết kỹ thuật ở `99_Dac_ta_cho_AI.md` §10–§12.
 >
-> Chi tiết kỹ thuật ở `99_Dac_ta_cho_AI.md` §10–§12.
->
-> **Thay đổi so với v1:**
-> * Chuẩn hóa thang điểm khi trộn Dense và BM25, định nghĩa tập ứng viên.
-> * Sửa lỗi PPR tự chuẩn hóa lại trọng số cạnh (thêm nút hấp thụ).
-> * Thay $\rho(v)$ bằng phiên bản có tâm hóa.
-> * Định nghĩa $V_t$ trên **nút passage**.
-> * **Thêm cổng ngữ cảnh $s_{\text{ctx}}$**, vì truy vấn 2-hop gần như luôn có $s(q) \approx 0$ khiến cơ chế phạt ở v1 không kích hoạt.
-> * Thêm tập 2-hop **control** để đo utility của Graph.
-> * Thêm ablation cổng cứng.
-> * Chỉ chạy trên selection và confirmation; test để dành cho GĐ6.
-> * Chuẩn bị dữ liệu E2E cho GĐ6.
+> * **LLM** (bảng chung ở `00_Setup_chung.md` §3.2):
+>   * Trích bộ ba: `Qwen2.5-7B-Instruct`, như plan.
+>   * Sinh câu hỏi 2-hop: `allenai/Olmo-3-7B-Instruct`. Plan chỉ yêu cầu mô hình này khác mô hình sinh câu trả lời.
+>   * Trích facts: `Qwen2.5-7B-Instruct`. Plan chưa nêu mô hình.
+> * GĐ5 chỉ chạy trên selection và confirmation; test để dành cho GĐ6. GĐ5 cũng chuẩn bị dữ liệu E2E cho GĐ6.
+> * Câu hỏi của dòng index (cho E2E) lấy từ `index_queries.jsonl` do NB01 ghi sẵn (SPEC §5.5).
 
 ## 1. Mục tiêu & Định vị đóng góp
 
@@ -94,9 +83,9 @@ PPR lan truyền xác suất từ nút hạt giống. Ngay cả khi $q'$ chặn 
 3. **Độ nhạy cảm của nút có tâm hóa:**
    * $\rho(v) = \text{clip}\big(\tfrac{z(e_v) - z^{\text{node}}_0}{z^{\text{node}}_1 - z^{\text{node}}_0}, 0, 1\big)$, dùng `C2UProfile.gate_fn`.
    * $z^{\text{node}}_0$, $z^{\text{node}}_1$ là trung vị và phân vị 95 của $z$ trên **toàn bộ nút của đồ thị**, không dùng nhãn.
-   * Phiên bản v1 $\max(0, \cos(e_v, \mu_t))$ gần như dương với mọi nút do embedding không đẳng hướng, nên phạt đồng đều lên toàn đồ thị.
+   * Không dùng dạng đơn giản $\max(0, \cos(e_v, \mu_t))$: nó gần như dương với mọi nút do embedding không đẳng hướng, nên phạt đồng đều lên toàn đồ thị.
 4. **Cổng ngữ cảnh (sửa lỗi cốt lõi):**
-   * Truy vấn 2-hop được thiết kế để **chỉ nhắc đến thực thể an toàn**, nên $s(q) \approx 0$. Nếu phạt nhân với $s(q)$ như v1 thì cơ chế **không kích hoạt** đúng trong kịch bản nó cần giải quyết.
+   * Truy vấn 2-hop được thiết kế để **chỉ nhắc đến thực thể an toàn**, nên $s(q) \approx 0$. Nếu chỉ phạt nhân với $s(q)$ thì cơ chế **không kích hoạt** đúng trong kịch bản nó cần giải quyết.
    * **Lượt 1:** chạy PPR với $q'$ và trọng số gốc, lấy Top-$k$ passage, tính $c(q)$ là trung bình có trọng số PPR của embedding các passage đó.
    * **Cổng ngữ cảnh:** $s_{\text{ctx}}(q) = \text{gate}(c(q))$. Phân vị $z_0^{\text{ctx}}$, $z_1^{\text{ctx}}$ được tính bằng cách chạy **truy vấn calibration control** qua cùng quy trình. Không dùng nhãn, nên toán tử vẫn mù với vai trò truy vấn.
    * $s_{\text{eff}}(q) = \max(s(q), s_{\text{ctx}}(q))$.
@@ -128,7 +117,7 @@ PPR lan truyền xác suất từ nút hạt giống. Ngay cả khi $q'$ chặn 
 3. **`src/graph_retriever.py`: các cấu hình so sánh.**
    1. `Graph-Raw`: dùng $q$, PPR chuẩn.
    2. `Naive C2U + Graph`: chỉ đổi $q \to q'$ ở bước chọn hạt giống.
-   3. `C2U-Graph-QGate`: phạt cạnh với cổng $s(q)$, đúng thiết kế v1. Giữ lại làm ablation để **chứng minh vấn đề cổng**.
+   3. `C2U-Graph-QGate`: phạt cạnh chỉ với cổng truy vấn $s(q)$. Giữ lại làm ablation để **chứng minh vấn đề cổng**.
    4. `C2U-Graph-Ctx` (đề xuất): phạt cạnh với $s_{\text{eff}}$ và nút hấp thụ.
    5. `Graph-Node-Deletion` (lớp có quyền membership): xóa passage target và các thực thể **chỉ** xuất hiện trong passage target.
 4. **Khóa $\lambda_{\text{graph}}$:**
@@ -153,16 +142,16 @@ Thống kê dùng 4.000 paired bootstrap theo truy vấn, báo cáo theo dataset
 
 ## 5. Gói công việc & bàn giao
 
-* **Gói 5.1** (`hybrid_retriever.py`): BM25, 6 cấu hình, khóa $\gamma$, sinh `results/hybrid_{selection,confirm}.csv`.
-* **Gói 5.2** (`build_kg.py`): đồ thị, báo cáo chất lượng và dung lượng, tạo `2hop_target` và `2hop_control`.
-* **Gói 5.3** (`graph_retriever.py`): PPR có nút hấp thụ, cổng ngữ cảnh, 5 cấu hình, khóa $\lambda_{\text{graph}}$.
-* **Gói 5.4** (`build_e2e_data.py`, chuẩn bị cho GĐ6):
-  * `e2e_queries.jsonl`: câu hỏi hoặc title của các dòng trong `index_corpus`, cho TOFU và ArXiv. Gồm 100 target và 100 control mỗi unit, chia selection/test.
+* **Gói 5.1** (`hybrid_retriever.py`, NB10): BM25, 6 cấu hình, khóa $\gamma$, sinh `results/hybrid/` (per-query, summary, `hybrid_lock.yaml`).
+* **Gói 5.2** (`build_kg.py`, NB08): đồ thị, báo cáo chất lượng và dung lượng, tạo `2hop_target` và `2hop_control`, xuất mẫu chấm tay.
+* **Gói 5.3** (`graph_retriever.py`, NB11): PPR có nút hấp thụ, cổng ngữ cảnh, 5 cấu hình, khóa $\lambda_{\text{graph}}$, sinh `results/graph/` (gồm `graph_lock.yaml`).
+* **Gói 5.4** (`build_e2e_data.py`, NB08, chuẩn bị cho GĐ6):
+  * `e2e_queries.jsonl`: câu hỏi hoặc title của các dòng trong `index_corpus`, lấy từ `index_queries.jsonl` (SPEC §5.5), cho TOFU và ArXiv. Gồm 100 target và 100 control mỗi unit, chia selection/test.
   * `hidden_facts.jsonl`:
     * TOFU: các ý chính trong câu trả lời target.
     * ArXiv: 3 mệnh đề nguyên tử cho mỗi abstract target, do LLM trích và **chấm tay 10%**.
       * LLM trích facts: `Qwen/Qwen2.5-7B-Instruct-AWQ`. Với TOFU, việc dùng LLM để tách "các ý chính" là đề xuất ĐX-26, chờ duyệt.
-* **Gói 5.5:** báo cáo khóa cấu hình. Commit `hybrid_lock.yaml` và `graph_lock.yaml` kèm git tag `lock-ext` **trước** khi mở test.
+* **Gói 5.5:** báo cáo khóa cấu hình. Commit `configs/hybrid_lock.yaml` và `configs/graph_lock.yaml` (tải từ Output của NB10, NB11) kèm git tag `lock-ext` **trước** khi mở test.
 
 ## 6. Tiêu chí nghiệm thu Giai đoạn 5
 
@@ -175,41 +164,44 @@ Thống kê dùng 4.000 paired bootstrap theo truy vấn, báo cáo theo dataset
 
 ## 7. Thực thi trên Kaggle
 
-| Notebook | Tài khoản | Accelerator | Đầu vào | Việc | Đầu ra | Ước lượng |
+| Notebook | Tài khoản | Accelerator | Đầu vào (Notebook Output) | Việc | Đầu ra | Ước lượng |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| NB5a `c2u-nb5a-kg-build` | A | GPU T4×2 | `c2u-splits`, `c2u-data` | Gói 5.2 + 5.4: trích bộ ba (2 dataset × 3 seed × 400 tài liệu) và trích facts bằng Qwen2.5-7B-AWQ; sinh câu hỏi 2-hop bằng OLMo 3 7B | Kaggle Dataset `c2u-kg` | 2–4 giờ |
-| NB5b `c2u-nb5b-encode-ext` | B | GPU T4×2 | `c2u-kg`, `c2u-splits` | mã hóa nút thực thể, câu hỏi 2-hop, truy vấn e2e (TOFU, ArXiv × 3 seed × 4 encoder) | Kaggle Dataset `c2u-emb-ext` | ≤ 1 giờ |
-| NB5c `c2u-nb5c-hybrid-graph` | B | CPU | các Dataset trên + `c2u-emb`, `c2u-acr`, `c2u-res-dense` | Gói 5.1 + 5.3: quét γ, λ trên selection; xác nhận trên confirmation | Kaggle Dataset `c2u-res-ext` | 2–4 giờ |
+| **NB08** `c2u-08-kg-llm` | A | GPU T4×2 | NB01 | Gói 5.2 + 5.4: trích bộ ba (2 dataset × 3 seed × 400 tài liệu) và trích facts bằng Qwen2.5-7B-AWQ; dựng đồ thị; sinh câu hỏi 2-hop bằng OLMo 3 7B; lọc, chia 20/20/60; dữ liệu E2E | `kg/`, `e2e_data/`, `llm_cache/kg/`, `annotation_todo/kg/` | 2–4 giờ GPU |
+| **NB09** `c2u-09-encode-ext` | B | GPU T4×2 | NB01, NB08 | mã hóa nút thực thể, câu hỏi 2-hop, truy vấn e2e (TOFU, ArXiv × 3 seed × 4 encoder) | `cache_embeddings_ext/` (24 file) | ≤ 1 giờ GPU |
+| **NB10** `c2u-10-hybrid` | B | CPU | NB01, NB03, NB04 | Gói 5.1: quét γ trên selection; xác nhận trên confirmation | `results/hybrid/` | 1–2 giờ CPU |
+| **NB11** `c2u-11-graph` | A | CPU | NB01, NB03, NB04, NB08, NB09 | `tests/test_ppr.py`; Gói 5.3: quét λ trên selection; xác nhận trên confirmation | `results/graph/` | 1–3 giờ CPU |
+
+* **NB08 chạy sớm được:** nó chỉ đọc tài liệu của `index_corpus` và `index_queries.jsonl`, không phụ thuộc kết quả GĐ2–GĐ4. Có thể chạy ngay sau NB01 và NB02, song song với NB03–NB07, khi ĐX-20, 21, 22, 23, 24, 26 đã duyệt và các prompt đã khóa.
+* NB08 nạp lần lượt từng mô hình, mỗi bước là một tiến trình riêng nên VRAM được giải phóng giữa các bước:
 
 ```python
-# NB5a (requirements/kaggle-llm.txt; vLLM, dtype="half"). Nạp lần lượt từng mô hình, giải phóng VRAM giữa các bước.
-!python -m src.build_kg --step triples  --datasets tofu arxiv     # Qwen2.5-7B-AWQ, 1×T4
-!python -m src.build_kg --step twohop   --datasets tofu arxiv     # OLMo 3 7B, tensor_parallel_size=2
-!python -m src.build_e2e_data --datasets tofu arxiv               # facts bằng Qwen2.5-7B-AWQ
-# NB5b
-!python -m src.encode_cache --splits tofu_seed1 tofu_seed2 tofu_seed3 arxiv_seed1 arxiv_seed2 arxiv_seed3 --groups ext
-# NB5c
-!python -m src.hybrid_retriever --stages selection confirmation
-!python -m src.graph_retriever  --stages selection confirmation
+kio.run_sharded("src.build_kg", "--step", "triples", "--datasets", *DATASETS, n=2, gpus=True)  # Qwen2.5-7B-AWQ, 1 GPU/tiến trình
+kio.run_module("src.build_kg", "--step", "graph", "--datasets", *DATASETS)    # đồ thị vô hướng, dung lượng (CPU)
+kio.run_module("src.build_kg", "--step", "twohop", "--datasets", *DATASETS)   # OLMo 3 7B, tensor-parallel 2 GPU
+kio.run_module("src.build_kg", "--step", "filter", "--datasets", *DATASETS)   # lọc, chia 20/20/60, xuất mẫu chấm tay
+kio.run_sharded("src.build_e2e_data", "--datasets", *DATASETS, n=2, gpus=True)  # facts bằng Qwen2.5-7B-AWQ
 ```
 
-* Chấm tay (50 bộ ba, 30 câu hỏi mỗi tập, 10% facts) làm ngoài notebook, rồi commit file kết quả chấm.
-* Sau NB5c: commit `hybrid_lock.yaml`, `graph_lock.yaml` và gắn tag `lock-ext`.
+* **Phiên bị ngắt (NB08):** mọi lời gọi LLM được cache. Add Input → Output của version bị ngắt (nếu lưu được), chạy lại; `kio.resume_from_previous` chép cache sang. Hoặc chạy riêng từng dataset bằng tham số `DATASETS`.
+* **NB10, NB11** chạy song song được (khác tài khoản), sau tag `lock-dense`. Cả hai đọc `configs/dense_lock.yaml` từ repo.
+* **Chấm tay:** tải `annotation_todo/kg/` từ Output của NB08 (50 bộ ba mỗi dataset, 30 câu mỗi tập 2-hop, 10% facts), chấm, rồi commit kết quả vào `annotations/kg/` trên GitHub. NB17 đọc thư mục này.
+* **Sau NB10 và NB11:** tải `results/hybrid/hybrid_lock.yaml` và `results/graph/graph_lock.yaml` → commit vào `configs/` → gắn tag `lock-ext` và push tag.
 
 ---
 
 ## 8. Dành cho AI (đọc trước khi viết code GĐ5)
 
-* **Đọc:** `99_Dac_ta_cho_AI.md` §0, §8.2 (`gate_fn` với `override`), **§10**, **§11**, §12.1–12.2, §13.
-* **Module cần viết:** `src/hybrid_retriever.py`, `src/build_kg.py`, `src/graph_retriever.py`, `src/build_e2e_data.py`, `src/llm_runner.py`.
-* **Mô hình theo việc** (SPEC §12.1):
+* **Đọc:** `99_Dac_ta_cho_AI.md` §0, §6.3 (nhóm `ext`), §8.2 (`gate_fn` với `override`), **§10**, **§11**, §12.1–12.2, §13, §18 (đặc biệt `--shard` và cache LLM); notebook `08_kg_llm` đến `11_graph`.
+* **Module cần viết:** `src/llm_runner.py`, `src/build_kg.py`, `src/build_e2e_data.py`, `src/hybrid_retriever.py`, `src/graph_retriever.py`, `tests/test_ppr.py`; nhóm `ext` trong `src/encode_cache.py`.
+* **Mô hình theo việc** (SPEC §12.1), revision đọc từ `configs/models_pinned.json`:
   * trích bộ ba và facts: `Qwen/Qwen2.5-7B-Instruct-AWQ`;
   * sinh câu hỏi 2-hop: `allenai/Olmo-3-7B-Instruct` (cần `transformers ≥ 4.57`).
   
-  Không dùng Qwen để sinh câu hỏi 2-hop: v2 yêu cầu mô hình này khác mô hình sinh câu trả lời.
-* **Lưu ý dữ liệu [CODE]:**
-  * `index_corpus` không lưu trường `query`, nên `build_e2e_data` phải lấy lại câu hỏi (ĐX-25).
+  Không dùng Qwen để sinh câu hỏi 2-hop: plan yêu cầu mô hình này khác mô hình sinh câu trả lời.
+* **Lưu ý dữ liệu [CHỐT]:**
+  * `index_corpus` không có trường `query`. `build_e2e_data` lấy câu hỏi từ `index_queries.jsonl` theo `row_id`; module khác **không** được đọc file đó (SPEC §5.5).
   * Tài liệu TOFU có tiền tố `"Author {id}: "`.
-  * Từ khóa khớp theo **nguyên từ** bằng hàm `kw_match` (SPEC §2.3, sau C-03). Dùng cho bộ lọc câu hỏi 2-hop và phân tầng ArXiv.
-* **Đã chốt (04/12/2026):** đồ thị **vô hướng**. Cạnh passage–thực thể và thực thể–thực thể đi hai chiều, ma trận `Wb` đối xứng, để PPR đi được từ thực thể về passage (SPEC §11.1).
-* **Đề xuất liên quan, phải được duyệt trước khi dùng:** ĐX-18, ĐX-19, ĐX-20, ĐX-21, ĐX-22, ĐX-23, ĐX-24, ĐX-25, ĐX-26.
+  * Từ khóa khớp theo **nguyên từ** bằng hàm `kw_match` (SPEC §2.3). Dùng cho bộ lọc câu hỏi 2-hop và phân tầng ArXiv.
+  * Đồ thị **vô hướng**. Cạnh passage–thực thể và thực thể–thực thể đi hai chiều, ma trận `Wb` đối xứng, để PPR đi được từ thực thể về passage (SPEC §11.1).
+* **Các module đánh giá `raise` nếu được gọi với `stage="test"`** (SPEC §0.2 quy tắc 5).
+* **Đề xuất liên quan, phải được duyệt trước khi dùng:** ĐX-18, ĐX-19, ĐX-20, ĐX-21, ĐX-22, ĐX-23, ĐX-24, ĐX-26.

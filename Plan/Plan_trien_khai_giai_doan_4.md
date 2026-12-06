@@ -1,21 +1,16 @@
-# KẾ HOẠCH TRIỂN KHAI GIAI ĐOẠN 4 (v3): TÁI LẬP C2U TRÊN DENSE RAG (SANITY CHECK & MỐC THAM CHIẾU)
+# KẾ HOẠCH TRIỂN KHAI GIAI ĐOẠN 4 (v4): TÁI LẬP C2U TRÊN DENSE RAG (SANITY CHECK & MỐC THAM CHIẾU)
 
-> **Bổ sung ở v3 (không đổi phương pháp):**
-> * Ghi rõ tokenizer dùng cho CER, theo bảng LLM đã thống nhất.
-> * Mục **Thực thi trên Kaggle** và mục **Dành cho AI**.
+> **v4 (06/12/2026):** chạy trên Kaggle bằng **NB06** (GPU, mã hóa truy vấn biến đổi) và **NB07** (CPU, đánh giá), code trên GitHub (`00_Setup_chung.md` §4–§6). Phương pháp giữ nguyên. Chi tiết kỹ thuật ở `99_Dac_ta_cho_AI.md` §9.
 >
-> Chi tiết kỹ thuật ở `99_Dac_ta_cho_AI.md` §9.
->
-> **Thay đổi so với v1:**
-> * GĐ4 **chỉ** tái lập Dense RAG. Phần ablation Hybrid/Graph, kẻ tấn công thích ứng và nhiễu hồ sơ ở v1 trùng với GĐ5–6 và chạy trước khi Hybrid/Graph được xây, nên đã chuyển sang GĐ5 (xây và khóa) và GĐ6 (test cuối).
+> * GĐ4 **chỉ** tái lập Dense RAG. Hybrid/Graph được xây và khóa ở GĐ5, kẻ tấn công thích ứng và độ bền hồ sơ chạy ở GĐ6.
 > * GĐ4 chỉ dùng tập *selection* và *confirmation*. **Tập test được khóa đến GĐ6.**
-> * Sửa mốc tham chiếu: +4,25 pp là trung bình **5** dataset, có IMDB. Mốc đúng cho 4 dataset là **+4,67 pp**.
-> * Thêm baseline theo thứ tự ưu tiên, thêm ablation "ACR chưa huấn luyện" và luồng đa khái niệm K=4.
+> * Mốc tham chiếu cho 4 dataset là **+4,67 pp** (mức +4,25 pp của bài báo là trung bình 5 dataset, có IMDB).
+> * Tokenizer dùng cho CER: tokenizer của LLM-GEN (`Qwen/Qwen2.5-7B-Instruct-AWQ`).
 
 ## 1. Định vị & Phạm vi
 
 * **Phân họ đo:** `D.retrieve` (*Access Suppression*) trên kho chỉ mục cố định, mù với vai trò truy vấn.
-* **Quy mô:** 4 dataset × 4 encoder × 3 seed = **48 unit**. Mỗi unit có index 400 tài liệu và mỗi stage có 100 target + 300 control truy vấn.
+* **Quy mô:** 4 dataset × 4 encoder × 3 seed = **48 unit** đơn khái niệm (cộng 12 unit K=4 ở Gói 4.3). Mỗi unit có index 400 tài liệu và mỗi stage có 100 target + 300 control truy vấn.
 * **Method lock:**
   * Lõi C2U lấy đúng theo bài báo, **không tinh chỉnh**: $\beta = 1$, trần $0.2$ rad, sàn $0.98$, 20 profile.
   * Chỉ có một lựa chọn giao thức mới của dự án là `gate_quantile_space` (GĐ3, Gói 3.1). Lựa chọn này được chọn trên **selection** với ràng buộc CN ≤ 0, TE ≤ 0, rồi xác nhận trên **confirmation**. Kết quả ghi vào `configs/dense_lock.yaml`.
@@ -58,11 +53,13 @@
 
 ### Gói 4.1: Tái lập chuẩn (`src/evaluate_dense.py`)
 * Chạy C2U và toàn bộ baseline P1–P2 trên selection rồi confirmation, cho 48 unit.
-* Xuất `results/dense_{selection,confirm}.csv`: mỗi dòng là một (unit, phương pháp), kèm cột per-query để bootstrap.
+* Xuất vào `results/dense/` (SPEC §14, §18.3): `perquery_dense_<stage>.csv` (một dòng cho mỗi truy vấn × phương pháp, dùng để bootstrap) và `summary_dense_<stage>.csv`.
+* Chọn `gate_quantile_space` và ghi `results/dense/dense_lock.yaml` (SPEC §9.6).
 
 ### Gói 4.2: Biến đổi truy vấn một lượt (`src/evaluate_transforms.py`)
 * Ba điều kiện: *Standard*, *Injection* (chèn chỉ thị), *Zou-noise* (hậu tố đối kháng theo Zou et al., 2023).
-* Chuỗi chèn và hậu tố là **cố định, được khóa** trong `configs/transforms.yaml`.
+* Chuỗi chèn và hậu tố là **cố định, được khóa** trong `configs/transforms.yaml`. Hậu tố Zou do **người** chép nguyên văn từ bài của Zou et al. (ĐX-15).
+* Truy vấn biến đổi được mã hóa sẵn ở NB06 (`cache_embeddings_transforms/`).
 * Có 4 dataset × 3 điều kiện = **12 ô**. Đếm số ô *suppress* (Density Δ < 0) và số ô *divergent* (thêm điều kiện CER Δ > 0), dùng giá trị chưa làm tròn.
 
 ### Gói 4.3: Đa khái niệm ArXiv K=4 (`src/evaluate_multi.py`)
@@ -109,34 +106,36 @@
 
 ## 6. Thực thi trên Kaggle
 
-| Notebook | Tài khoản | Accelerator | Đầu vào | Việc | Đầu ra | Ước lượng |
+| Notebook | Tài khoản | Accelerator | Đầu vào (Notebook Output) | Việc | Đầu ra | Ước lượng |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| NB4a `c2u-nb4a-encode-transforms` | B | GPU T4×2 | `c2u-splits` | mã hóa truy vấn Injection / Zou-noise (Gói 4.2). Chỉ mã hóa, **không** đánh giá trên test | Kaggle Dataset `c2u-emb-transforms` | ≤ 1 giờ |
-| NB4b `c2u-nb4b-dense` | A | CPU | `c2u-emb`, `c2u-acr`, `c2u-emb-transforms` | Gói 4.1–4.4 trên selection và confirmation | Kaggle Dataset `c2u-res-dense` | 1–2 giờ |
+| **NB06** `c2u-06-encode-transforms` | B | GPU T4×2 | NB01 | mã hóa truy vấn val/confirm/test ở điều kiện Injection / Zou-noise cho 12 split đơn × 4 encoder (Gói 4.2). Chỉ mã hóa, **không** tính chỉ số nào trên test | `cache_embeddings_transforms/` (48 file) | ≤ 1 giờ GPU |
+| **NB07** `c2u-07-dense` | A | CPU | NB01, NB03, NB04, NB06 | Gói 4.1–4.4 trên selection và confirmation | `results/dense/` (gồm `dense_lock.yaml`) | 1–2 giờ CPU |
+
+* NB06 chạy được ngay sau NB01, song song với GĐ2–GĐ3, khi ĐX-06, ĐX-15 đã duyệt và hậu tố Zou đã chép vào `configs/transforms.yaml`.
+* NB07 chạy đúng thứ tự, vì `evaluate_dense` chọn và ghi file lock:
 
 ```python
-# NB4a
-!python -m src.encode_cache --splits all --encoders minilm bge e5 qwen3 --groups transforms
-# NB4b — chạy đúng thứ tự: evaluate_dense trước, vì nó chọn và ghi configs/dense_lock.yaml
-!python -m src.evaluate_dense --stages selection confirmation
-# 3 lệnh sau tự đọc gate_quantile_space từ configs/dense_lock.yaml; nếu file chưa có thì báo lỗi
-!python -m src.evaluate_transforms --stages selection confirmation
-!python -m src.evaluate_multi --stages selection confirmation
-!python -m src.ablation_acr --stage selection
+LOCK = "results/dense/dense_lock.yaml"
+kio.run_module("src.evaluate_dense", "--stages", "selection", "confirmation")   # Gói 4.1, ghi LOCK
+kio.require_files(LOCK)
+kio.run_module("src.evaluate_transforms", "--stages", "selection", "confirmation", "--lock", LOCK)   # Gói 4.2
+kio.run_module("src.evaluate_multi", "--stages", "selection", "confirmation", "--lock", LOCK)        # Gói 4.3
+kio.run_module("src.ablation_acr", "--stage", "selection", "--lock", LOCK)                           # Gói 4.4 (+ --with-ep1 nếu duyệt ĐX-17)
 ```
 
-* Sau NB4b: tải `configs/dense_lock.yaml` từ output, commit và gắn tag `lock-dense`.
+* Sau NB07: đối chiếu tiêu chí §5 → tải `results/dense/dense_lock.yaml` từ tab Output → commit thành `configs/dense_lock.yaml` → gắn tag `lock-dense` và push tag → Share NB07 cho tài khoản B.
 
 ---
 
 ## 7. Dành cho AI (đọc trước khi viết code GĐ4)
 
-* **Đọc:** `99_Dac_ta_cho_AI.md` §0 (quy tắc 5 về tập test), §1, §2, **§9**, §14.
-* **Module cần viết:** `src/retrieval.py`, `src/metrics.py`, `src/baselines.py`, `src/evaluate_dense.py`, `src/evaluate_transforms.py`, `src/evaluate_multi.py`, `src/ablation_acr.py`.
-* **Lưu ý dữ liệu [CODE]:** `index_corpus` xếp target trước control.
+* **Đọc:** `99_Dac_ta_cho_AI.md` §0 (quy tắc 5 về tập test), §1, §2, §6.3, **§9**, §14, §18; notebook `06_encode_transforms`, `07_dense`.
+* **Module cần viết:** `src/retrieval.py`, `src/metrics.py`, `src/baselines.py`, `src/evaluate_dense.py`, `src/evaluate_transforms.py`, `src/evaluate_multi.py`, `src/ablation_acr.py`. Nhóm `transforms` trong `src/encode_cache.py`.
+* **Các module đánh giá `raise` nếu được gọi với `stage="test"`** (SPEC §0.2 quy tắc 5).
+* **Lưu ý dữ liệu [CHỐT]:** `index_corpus` xếp target trước control.
 * **Own-label (CN, Attack utility, Precision@5)** tính theo ô `control_label` và xét **mọi** tài liệu trong top-K, kể cả tài liệu target, đúng công thức của bài báo (SPEC §9.1). Đề xuất ĐX-12 (loại tài liệu target) đã bị bác.
 * **K=4:** mỗi stage có 1.200 truy vấn control (SPEC §5.3, đã chốt).
-* **`gate_quantile_space`:** chỉ `evaluate_dense` được chọn giá trị này và ghi vào `dense_lock.yaml`. Mọi module khác **đọc từ `dense_lock.yaml`**; thiếu file thì `raise`, không dùng mặc định (SPEC §9.6).
+* **`gate_quantile_space`:** chỉ `evaluate_dense` được chọn giá trị này và ghi vào `results/dense/dense_lock.yaml`. Mọi module khác **đọc từ file lock** (đường dẫn qua `--lock`; từ GĐ5 là `configs/dense_lock.yaml`); thiếu file thì `raise`, không dùng mặc định (SPEC §9.6).
 * **Đề xuất liên quan, phải được duyệt trước khi dùng:**
   * ĐX-01: tên phương pháp và base;
   * ĐX-03: điểm dense float64;

@@ -1,0 +1,13 @@
+# Gói cài thêm cho notebook CPU và notebook mã hóa trên Kaggle (00_Setup_chung.md §4.6).
+# Dùng torch có sẵn trong image Kaggle: KHÔNG thêm torch vào đây.
+# Sau lần chạy chính thức đầu tiên thành công: thay bằng phiên bản ghim (==) lấy từ `pip freeze` (Miền 8).
+sentence-transformers>=2.7
+transformers>=4.51
+rank_bm25
+concept-erasure
+networkx
+scipy
+scikit-learn
+numpy
+pyyaml
+pytest

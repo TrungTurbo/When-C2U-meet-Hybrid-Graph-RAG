@@ -1,17 +1,23 @@
-# 00 — SETUP CHUNG: DỮ LIỆU, MÔ HÌNH, MÔI TRƯỜNG & SƠ ĐỒ NOTEBOOK KAGGLE
+# 00 — SETUP CHUNG: DỮ LIỆU, MÔ HÌNH, GITHUB + KAGGLE & BỘ NOTEBOOK
 
-> Đọc file này **trước** 6 file giai đoạn. File này chỉ bổ sung phần setup, **không đổi phương pháp** của plan.
-> Công thức, hằng số và cấu trúc file nằm ở `99_Dac_ta_cho_AI.md` (gọi tắt **SPEC**).
+> Đọc file này **trước** 6 file giai đoạn. Phương pháp nằm ở 6 file giai đoạn. Công thức, hằng số và cấu trúc file nằm ở `99_Dac_ta_cho_AI.md` (gọi tắt **SPEC**).
+>
+> **v4 (06/12/2026):** dự án bắt đầu lại từ đầu và chỉ dùng hai nơi:
+> * **GitHub:** code, cấu hình, file khóa, nhãn chấm tay.
+> * **Kaggle:** dữ liệu nguồn, mọi lần chạy, mọi kết quả.
+>
+> Không chạy gì trên máy cá nhân. Output của notebook trước là input của notebook sau. Phương pháp giữ nguyên.
 
 ## 0. Bộ tài liệu
 
 | File | Nội dung | Người đọc chính |
 | :--- | :--- | :--- |
-| `00_Setup_chung.md` | Link dữ liệu và mô hình, môi trường, sơ đồ notebook Kaggle, phân công 2 người | Người |
-| `Plan_trien_khai_giai_doan_1..6.md` | Việc cần làm ở từng giai đoạn (nội dung v2, có thêm mục Kaggle và mục cho AI) | Người + AI |
-| `99_Dac_ta_cho_AI.md` | Đặc tả kỹ thuật. Có 3 loại nhãn: [PLAN] lấy từ plan, [CODE] mô tả code hiện có, [ĐX] đề xuất chờ duyệt | AI (người dùng để tra cứu và duyệt đề xuất) |
+| `00_Setup_chung.md` | Dữ liệu, mô hình, GitHub + Kaggle, bộ notebook, phân công 2 tài khoản, checklist | Người |
+| `Plan_trien_khai_giai_doan_1..6.md` | Việc cần làm ở từng giai đoạn. Mỗi file có mục **Thực thi trên Kaggle** (dùng notebook nào) và mục **Dành cho AI** | Người + AI |
+| `99_Dac_ta_cho_AI.md` | Đặc tả kỹ thuật. Có 3 loại nhãn: [PLAN] lấy từ plan hoặc bài báo; [CHỐT] đặc tả dự án đã chốt; [ĐX] đề xuất chờ duyệt | AI (người dùng để tra cứu và duyệt đề xuất) |
+| `notebooks/01_split.ipynb` … `17_report.ipynb` | 17 notebook Kaggle, mỗi notebook một bước (§5) | Người chạy |
 
-**Quy ước:** GĐ = giai đoạn; NB = notebook Kaggle; **A** = tài khoản Kaggle của bạn (chủ repo); **B** = tài khoản Kaggle của người cùng làm.
+**Quy ước:** GĐ = giai đoạn; NBxx = notebook số xx (§5); **A**, **B** = hai tài khoản Kaggle của nhóm.
 
 ---
 
@@ -24,19 +30,23 @@
 
 ## 2. Dữ liệu
 
-| File trong `data/` | Nguồn gốc (đã xác nhận) | Link | Số dòng | Giấy phép |
-| :--- | :--- | :--- | ---: | :--- |
-| `tofu_retrieval.jsonl` | TOFU (Maini et al. 2024), subset `full` | <https://huggingface.co/datasets/locuslab/TOFU> | 4.000 | MIT |
-| `amazon_test_retrieval.jsonl` | `amazon_polarity`, split `test` | <https://huggingface.co/datasets/fancyzhx/amazon_polarity> | 400.000 | Apache-2.0 |
-| `mnli_retrieval.jsonl` | `multi_nli`, split `validation_matched` | <https://huggingface.co/datasets/nyu-mll/multi_nli> | 9.815 | xem dataset card |
-| `arxiv-metadata-oai-snapshot.json` | Cornell-University/arxiv | <https://www.kaggle.com/datasets/Cornell-University/arxiv> | ~2,9 triệu | CC0 |
-| ~~IMDB~~ | — | — | — | Loại, lý do ở GĐ1 |
+| Khóa | Kaggle Dataset (Add Input) | File | Kích thước | Version | Nguồn gốc | Số dòng | Giấy phép gốc |
+| :--- | :--- | :--- | ---: | :--- | :--- | ---: | :--- |
+| `tofu` | [minhchuh/tofu-data-set](https://www.kaggle.com/datasets/minhchuh/tofu-data-set) | `tofu_retrieval.jsonl` | 1,1 MB | 1 | [locuslab/TOFU](https://huggingface.co/datasets/locuslab/TOFU), subset `full` | 4.000 | MIT |
+| `amazon` | [minhchuh/amazone-data](https://www.kaggle.com/datasets/minhchuh/amazone-data) | `amazon_test_retrieval.jsonl` | 188 MB | 1 | [fancyzhx/amazon_polarity](https://huggingface.co/datasets/fancyzhx/amazon_polarity), split `test` | 400.000 | Apache-2.0 |
+| `mnli` | [minhchuh/mnli-dataset](https://www.kaggle.com/datasets/minhchuh/mnli-dataset) | `mnli_retrieval.jsonl` | 2,3 MB | 1 | [nyu-mll/multi_nli](https://huggingface.co/datasets/nyu-mll/multi_nli), split `validation_matched` | 9.815 | xem dataset card |
+| `arxiv` | [Cornell-University/arxiv](https://www.kaggle.com/datasets/Cornell-University/arxiv) | `arxiv-metadata-oai-snapshot.json` | 5,8 GB | chọn khi chạy NB01 (mới nhất lúc viết: 315, ngày 05/12/2026) | Cornell University | ~2,9 triệu | CC0 |
+| ~~IMDB~~ | — | — | — | — | — | — | Loại, lý do ở GĐ1 |
 
-* Ba file `.jsonl` là bản chuyển định dạng thẳng từ các split trên. Tên trường của từng file: SPEC §4.1.
-* `processed_splits/` được tạo bằng `src/split_units.py` (seed 42/43/44).
-* Ngày 04/12/2026 đã chốt sửa `split_units.py` (C-01, C-02, C-03 ở SPEC §5.6). Phải **chạy lại** trước khi tải lên Kaggle.
-* **Cách người kia nhận dữ liệu:** bạn tải `data/` và `processed_splits/` lên Kaggle Datasets (§4.5), không cần ai tải lại từ HF.
-* **ArXiv:** Kaggle cập nhật file hàng tuần, nên phải chia sẻ **đúng file đã dùng** để chia split. Nên ghi sha256 của file này lại (SPEC §17, G-04).
+* Cả 4 dataset đều **public**, nên hai tài khoản Add Input trực tiếp, không cần chia sẻ.
+* Ba file `.jsonl` là bản chuyển định dạng thẳng từ các split ở cột "Nguồn gốc". Tên trường của từng file: SPEC §4.1. NB01 kiểm tên trường ở dòng đầu mỗi file.
+* Nên sửa mục *License* của 3 dataset `minhchuh/*` trên Kaggle (đang để "Unknown") theo cột "Giấy phép gốc".
+* **Chỉ NB01 đọc dữ liệu nguồn.** Mọi notebook sau dùng output của NB01 (`processed_splits/`). Vì vậy dataset nguồn có lên version mới cũng không ảnh hưởng các bước sau.
+* **ArXiv đổi version hàng tuần.**
+  * Khi Add Input cho NB01, chọn một version cố định và ghi số version vào biến `SOURCE_VERSIONS` của notebook.
+  * NB01 ghi version và sha256 của cả 4 file nguồn vào manifest (SPEC §5.5).
+  * Ai chạy lại NB01 phải chọn đúng version đó; sha256 phải khớp.
+* Câu hỏi của các dòng trong `index_corpus` (GĐ5 cần cho E2E) được NB01 ghi luôn vào `index_queries.jsonl`. Nhờ vậy GĐ5 không phải đọc lại file ArXiv (SPEC §5.5).
 
 ---
 
@@ -64,11 +74,11 @@ Yêu cầu Miền 3 của plan: tác nhân sinh câu hỏi, mô hình sinh câu 
 | **LLM-JUDGE** | Giám khảo Hidden-Fact Recall và Answer Recall (GĐ6) | Llama-3.1-8B-Instruct | [`hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4`](https://huggingface.co/hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4) (gốc: [`meta-llama/Llama-3.1-8B-Instruct`](https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct)) | AWQ INT4 | 1×T4 | Llama 3.1 (phải chấp nhận giấy phép trên HF) |
 | **LLM-ATK** | Kẻ tấn công thích ứng (GĐ6) | Phi-4-mini-instruct (3,8B) | [`microsoft/Phi-4-mini-instruct`](https://huggingface.co/microsoft/Phi-4-mini-instruct) | fp16 | 1×T4 | MIT |
 
-* **Giữ đúng plan v2:**
+* **Theo plan:**
   * Qwen2.5-7B sinh câu trả lời và trích bộ ba đồ thị.
   * Giám khảo thuộc họ Llama.
-* **Lấp các chỗ v2 để trống:**
-  * **Sinh câu hỏi 2-hop:** v2 chỉ yêu cầu mô hình này khác mô hình sinh câu trả lời. Chọn OLMo 3 vì mới, khác họ, và công bố mở toàn bộ code, checkpoint, chi tiết huấn luyện (thuận lợi cho kiểm chứng trong bài báo).
+* **Lấp các chỗ plan để trống:**
+  * **Sinh câu hỏi 2-hop:** plan chỉ yêu cầu mô hình này khác mô hình sinh câu trả lời. Chọn OLMo 3 vì mới, khác họ, và công bố mở toàn bộ code, checkpoint, chi tiết huấn luyện (thuận lợi cho kiểm chứng trong bài báo).
   * **Trích facts:** dùng Qwen2.5-7B. Facts và câu trả lời cùng mô hình có thể làm Hidden-Fact Recall cao lên một chút, nhưng mọi cấu hình dùng chung bộ sinh câu trả lời nên so sánh giữa các cấu hình không lệch. Người chấm (Llama) vẫn khác họ.
   * **Kẻ tấn công:** Phi-4-mini. Theo bảng của trang mô hình, nó ngang các mô hình 7–8B ra năm 2024.
 * T4 không hỗ trợ bf16, nên mọi mô hình chạy `dtype=float16`.
@@ -76,179 +86,256 @@ Yêu cầu Miền 3 của plan: tác nhân sinh câu hỏi, mô hình sinh câu 
   * Họ Gemma 3: chạy fp16 trên T4 cho đầu ra rỗng hoặc không ổn định.
   * Ministral 3 8B: bản Instruct phát hành dạng FP8 và kèm bộ mã hóa ảnh, rủi ro trên T4.
   * Mistral-7B v0.3 làm mô hình chính: cũ (2024).
-* **Dự phòng** (ghi vào log *deviation* nếu dùng):
-  * LLM-ATK → `mistralai/Mistral-7B-Instruct-v0.3` (2×T4), **chỉ** khi tỷ lệ từ chối đo ở NB0 vượt ngưỡng của đề xuất ĐX-32.
+* **Dự phòng** (ghi vào `DEVIATIONS.md` nếu dùng):
+  * LLM-ATK → `mistralai/Mistral-7B-Instruct-v0.3` (2×T4), **chỉ** khi tỷ lệ từ chối đo ở NB02 vượt ngưỡng của đề xuất ĐX-32.
   * vLLM không chạy được một mô hình trên T4 → chạy mô hình đó bằng `transformers` (`device_map="auto"`), cùng prompt và tham số giải mã.
 
 ### 3.3. Thư viện suy luận LLM
 
-* Dùng **vLLM** (offline `LLM.generate`, `dtype="half"`, giải mã greedy). Phiên bản được ghim sau NB0: chọn bản chạy được cả 4 mô hình trên T4.
+* Dùng **vLLM** (offline `LLM.generate`, `dtype="half"`, giải mã greedy). Phiên bản được ghim sau NB02: chọn bản chạy được cả 4 mô hình trên T4.
 * Fallback: `transformers` `generate` theo lô, cùng prompt và tham số giải mã.
-* Chỉ cài vLLM trong các notebook LLM (NB0, NB5a, NB6b/c/d), vì nó kéo theo phiên bản torch riêng.
+* Chỉ cài vLLM trong các notebook LLM (NB02, NB08, NB13, NB14, NB15), vì nó kéo theo phiên bản torch riêng.
 
-### 3.4. Ghim revision (plan GĐ1 Gói 1.3)
+### 3.4. Ghim revision (GĐ1 Gói 1.3)
 
-* NB0 lấy commit sha của 4 encoder và 4 LLM bằng `huggingface_hub.model_info(id).sha`, ghi vào `manifests/models.json`.
-* Người A commit các sha này vào config. Mọi lần nạp sau đều truyền `revision=<sha>`.
+* NB02 lấy commit sha của 4 encoder và 4 LLM (và Mistral dự phòng) bằng `huggingface_hub.model_info(id).sha`, ghi vào `env/models.json`.
+* Người tải file này từ tab Output và commit thành `configs/models_pinned.json`. Mọi lần nạp mô hình sau đó đều đọc file này và truyền `revision=<sha>`.
 
 ---
 
-## 4. Môi trường
+## 4. Môi trường: GitHub + Kaggle
 
-### 4.1. Repo GitHub (private) — một nguồn code chung
+### 4.1. Cái gì nằm ở đâu
+
+| Nơi | Chứa gì | Ai ghi |
+| :--- | :--- | :--- |
+| GitHub [`TrungTurbo/When-C2U-meet-Hybrid-Graph-RAG`](https://github.com/TrungTurbo/When-C2U-meet-Hybrid-Graph-RAG) | `src/`, `tests/`, `notebooks/`, `configs/` (gồm `models_pinned.json`, 3 file lock, prompt), `annotations/` (nhãn chấm tay), `records/` (bản sao nhỏ của manifest và báo cáo), `Plan/`, `OPEN_QUESTIONS.md`, `DEVIATIONS.md` | Người, qua Pull Request |
+| Kaggle Datasets | 4 file dữ liệu nguồn (§2) | Đã có |
+| Kaggle Notebook Output | mọi thứ notebook sinh ra: split, embedding, checkpoint, đồ thị, cache LLM, kết quả | Notebook |
+
+* Notebook **không** push lên GitHub, để token lưu trên Kaggle chỉ cần quyền đọc. Thứ gì cần vào git (file lock, revision đã ghim, mẫu đã chấm tay) thì người tải từ tab Output rồi commit.
+* Notebook sau đọc dữ liệu từ **Output của notebook trước** (Add Input → Notebook Output). Không cần tạo Kaggle Dataset trung gian.
+* Viết code ở đâu cũng được (GitHub web, Codespaces, máy cá nhân cùng trợ lý AI), nhưng mọi lần **chạy** đều trên Kaggle.
+* Tùy chọn: bật GitHub Actions để tự chạy các test không cần dữ liệu (ví dụ `tests/test_kaggle_io.py`) mỗi khi mở Pull Request.
+
+### 4.2. Repo GitHub
 
 ```text
-c2u-rag/                         # = ~/Documents/Project001
+When-C2U-meet-Hybrid-Graph-RAG/
 ├── src/
-│   ├── split_units.py           # ĐÃ CÓ (GĐ1 Gói 1.2) — chỉ sửa C-01, C-02, C-03 (SPEC §5.6)
-│   ├── encode_cache.py          # GĐ1 Gói 1.3 (+ nhóm mã hóa thêm ở GĐ4, GĐ5)
-│   ├── acr_dataset.py, acr_model.py, train_acr.py                                  # GĐ2
-│   ├── c2u_core.py                                                                  # GĐ3
-│   ├── retrieval.py, metrics.py, baselines.py                                       # GĐ4 dùng chung
-│   ├── evaluate_dense.py, evaluate_transforms.py, evaluate_multi.py, ablation_acr.py   # GĐ4
-│   ├── hybrid_retriever.py, build_kg.py, graph_retriever.py, build_e2e_data.py, llm_runner.py   # GĐ5
+│   ├── kaggle_io.py             # ĐÃ CÓ: hạ tầng cho notebook (SPEC §18)
+│   ├── split_units.py           # GĐ1 Gói 1.2: viết mới theo SPEC §2.2–§2.4, §4, §5
+│   ├── smoke.py, encode_cache.py                                                        # GĐ1
+│   ├── acr_dataset.py, acr_model.py, train_acr.py                                       # GĐ2
+│   ├── c2u_core.py                                                                      # GĐ3
+│   ├── retrieval.py, metrics.py, baselines.py                                           # GĐ4, dùng chung
+│   ├── evaluate_dense.py, evaluate_transforms.py, evaluate_multi.py, ablation_acr.py    # GĐ4
+│   ├── llm_runner.py, build_kg.py, build_e2e_data.py, hybrid_retriever.py, graph_retriever.py   # GĐ5
 │   └── eval_final_test.py, eval_e2e.py, eval_multi_turn_adversary.py,
-│       eval_profile_robustness.py, generate_final_report.py                         # GĐ6
-├── configs/                     # tofu_keywords.yaml, amazon_keywords.yaml, mnli_keywords.yaml, arxiv_keywords.yaml (đã có) + base.yaml ...
-├── tests/
-├── notebooks/                   # NB*.ipynb mỏng: chỉ gọi python -m src.<module>
-├── requirements/local.txt, kaggle-cpu.txt, kaggle-llm.txt
+│       eval_profile_robustness.py, generate_final_report.py                             # GĐ6
+├── tests/                       # test_kaggle_io.py (ĐÃ CÓ), test_data_integrity.py, test_dry_run.py, test_ppr.py
+├── notebooks/                   # 01_split.ipynb … 17_report.ipynb (ĐÃ CÓ, §5)
+├── configs/                     # base.yaml, 4 file *_keywords.yaml, encoders.yaml, llms.yaml, transforms.yaml,
+│   │                            # models_pinned.json (sau NB02), dense/hybrid/graph_lock.yaml (sau NB07, NB10, NB11)
+│   └── prompts/                 # P-KG, P-2HOP, P-FACT, P-GEN, P-JUDGE, P-ATK-BB, P-ATK-DA (.txt)
+├── requirements/                # kaggle-cpu.txt, kaggle-llm.txt (ĐÃ CÓ, chưa ghim phiên bản)
+├── annotations/                 # nhãn chấm tay (GĐ5, GĐ6)
+├── records/                     # bản sao nhỏ từ Output: ARTIFACT.json + manifest của NB01, báo cáo cuối, RUNS.md
 ├── Plan/                        # 8 file tài liệu này
-├── processed_splits/, manifests/   # ĐƯỢC commit (nhỏ, cần để kiểm tra đồng thuận và tái lập)
 ├── OPEN_QUESTIONS.md, DEVIATIONS.md
-└── (gitignore) data/ cache_embeddings/ checkpoints/ results/
+└── .gitignore                   # chặn mọi thư mục dữ liệu (SPEC §18.2)
 ```
 
-* `data/` (có file ArXiv vài GB), `cache_embeddings/`, `checkpoints/`, `results/`: **không** đưa lên git; chuyển qua Kaggle Datasets (§4.5).
-* `processed_splits/` và `manifests/`: **được commit vào git**, vì nhỏ và cần cho tái lập. Đồng thời vẫn tải lên Kaggle Dataset `c2u-splits` để notebook dùng.
 * Các tag theo plan: `lock-dense` (GĐ4), `lock-ext` (GĐ5), `prereg-test` (GĐ6).
-
-### 4.2. Máy local (Linux, Fish shell) — viết code và test
-
-```fish
-cd ~/Documents/Project001
-source .venv/bin/activate.fish
-pip install -r requirements/local.txt
-pytest -q tests/
-```
+* Chạy chính thức luôn dùng một tag hoặc commit cố định (§6).
 
 ### 4.3. Kaggle — thiết lập một lần cho mỗi tài khoản
 
 1. Xác minh số điện thoại (bắt buộc để bật Internet và GPU).
-2. **Add-ons → Secrets:** tạo `HF_TOKEN` (tài khoản HF đã chấp nhận giấy phép Llama 3.1) và `GITHUB_TOKEN` (chỉ đọc repo `c2u-rag`).
-3. **Settings của notebook:** Internet = On. Accelerator = **GPU T4 ×2** cho notebook GPU, **None** cho notebook CPU.
-4. Giới hạn cần nhớ:
+2. **Add-ons → Secrets:**
+   * `HF_TOKEN`: token của tài khoản HF đã chấp nhận giấy phép Llama 3.1.
+   * `GITHUB_TOKEN`: fine-grained token, **chỉ đọc** (`Contents: Read-only`) đúng repo này. Repo để public thì không cần.
+3. **Mỗi notebook:**
+   * Settings → Internet = On.
+   * Accelerator = **GPU T4 ×2** hoặc **None** theo bảng §5. Notebook CPU **không** tốn hạn mức GPU.
+   * Add-ons → Secrets → bật hai Secret cho notebook đó.
+4. **Tạo notebook từ file trong repo:** Kaggle → Create → New Notebook → **File → Import Notebook** → chọn file `.ipynb` tải từ GitHub. Đặt tên notebook **đúng như cột "Tên trên Kaggle"** ở §5.
+5. Giới hạn cần nhớ:
    * Kaggle đã bỏ P100 từ 15/9/2026, chỉ còn T4×2.
    * Mỗi phiên tối đa **12 giờ**.
    * Hạn mức GPU khoảng **30 giờ/tuần** cho mỗi tài khoản; con số này thả nổi, xem trong Settings.
-   * Thư mục `/kaggle/working` tối đa 20 GB.
-   * Notebook CPU **không** tốn hạn mức GPU.
-5. Chạy thật bằng **Save Version → Save & Run All (Commit)**: notebook chạy nền, không cần mở trình duyệt.
+   * Thư mục `/kaggle/working` (Output) tối đa 20 GB; nên giữ dưới khoảng 500 file mỗi Output.
+6. Chạy thật bằng **Save Version → Save & Run All (Commit)**: notebook chạy nền, không cần mở trình duyệt.
 
-### 4.4. Ô khởi động chuẩn (dán vào đầu mọi notebook)
+### 4.4. Ba ô đầu của mọi notebook và `src/kaggle_io.py`
 
-```python
-import os
-from kaggle_secrets import UserSecretsClient
-sec = UserSecretsClient()
-os.environ["HF_TOKEN"] = sec.get_secret("HF_TOKEN")
-GH = sec.get_secret("GITHUB_TOKEN")
-REPO_REF = "v3.4"            # tag/commit; ghi vào manifest đầu ra
-# Clone vào /tmp để token KHÔNG nằm trong /kaggle/working (thư mục output có thể được chia sẻ)
-!git clone -q https://{GH}@github.com/<owner>/c2u-rag.git /tmp/c2u-rag
-%cd /tmp/c2u-rag
-!git checkout -q {REPO_REF}
-!pip install -q -r requirements/kaggle-cpu.txt      # notebook LLM: requirements/kaggle-llm.txt
-# Đầu vào: /kaggle/input/<tên dataset>/... ; đầu ra: /kaggle/working/out/...
-```
+1. **Cấu hình:** `REPO`, `REPO_REF`, `DEV_RUN`, `NOTEBOOK`, `ARTIFACT`, `REQS` và tham số riêng của notebook.
+2. **Khởi động chuẩn** (giống hệt ở mọi notebook):
+   * đọc Secrets;
+   * clone repo vào `/tmp/c2u` (nằm ngoài `/kaggle/working`, nên token và code không lọt vào Output), checkout `REPO_REF`;
+   * cài `requirements/kaggle-<REQS>.txt`;
+   * gọi `kio.init(...)`.
+3. **Đầu vào, đầu ra:** `kio.require_*` kiểm điều kiện; `kio.attach(...)` gắn output của notebook trước; `kio.prepare_outputs(...)` tạo thư mục đầu ra.
 
-### 4.5. Chuyển dữ liệu bằng Kaggle Datasets (private, chia sẻ cho tài khoản kia)
+Sau đó notebook chỉ gọi `kio.run_module("src.<module>", ...)` hoặc `kio.run_sharded(...)`. Ô cuối gọi `kio.finalize()` để ghi `ARTIFACT.json`. Hợp đồng đầy đủ: SPEC §18.
 
-* **Tải từ máy local:** trang Kaggle → **Datasets → New Dataset** → kéo thả thư mục; hoặc dùng `kaggle datasets create`.
-* **Từ output của notebook:** mở version đã chạy → tab **Output** → **New Dataset** (hoặc **New Version**).
-* Sau khi tạo: **Settings → Sharing** → thêm tài khoản còn lại. Notebook sau dùng **Add Input → Datasets** và chọn đúng version.
+| Hàm trong `src/kaggle_io.py` | Việc |
+| :--- | :--- |
+| `link_source_data` | (NB01) nối 4 file nguồn vào `data/`, ghi version và sha256 |
+| `attach(*keys)` | tìm output của notebook trước theo `ARTIFACT.json`, symlink vào repo. Báo lỗi nếu thiếu, gắn trùng, là bản chạy thử, hoặc sinh từ bộ split khác |
+| `prepare_outputs(*folders)` | tạo thư mục trong `/kaggle/working` và symlink vào repo |
+| `require_approved(*ĐX)` | dừng nếu ĐX chưa "Đã duyệt" ở SPEC §16 (chạy thử: chỉ cảnh báo) |
+| `require_tag`, `require_files` | dừng nếu `REPO_REF` chưa chứa tag, hoặc thiếu file |
+| `run_module`, `run_sharded` | chạy `python -m src.<module>`, dừng notebook khi lỗi. `run_sharded` chạy mỗi GPU (hoặc mỗi lõi CPU) một tiến trình |
+| `resume_from_previous(folder)` | chép cache LLM từ version trước của chính notebook đó |
+| `finalize()` | ghi `ARTIFACT.json`: commit, đầu vào, sha256 từng file, `split_fingerprint` |
+| `compare_with_peer()` | (NB01) so output với bản cùng loại từ tài khoản kia (ĐX-31) |
 
-| Kaggle Dataset | Tạo bởi | Nội dung |
-| :--- | :--- | :--- |
-| `c2u-data` | A, tải từ local | 4 file trong `data/` (gồm đúng file ArXiv đã dùng) |
-| `c2u-splits` | A, tải từ local | `processed_splits/` + `manifests/` |
-| `c2u-emb` | A (NB1) | `cache_embeddings/*.pt` |
-| `c2u-acr` | B (NB2) | `checkpoints/acr_*.pt` |
-| `c2u-emb-transforms` | B (NB4a) | embedding truy vấn Injection / Zou-noise |
-| `c2u-res-dense` | A (NB4b) | kết quả GĐ4 + `dense_lock.yaml` |
-| `c2u-kg` | A (NB5a) | đồ thị, câu hỏi 2-hop, facts, cache LLM |
-| `c2u-emb-ext` | B (NB5b) | embedding nút thực thể, 2-hop, e2e |
-| `c2u-res-ext` | B (NB5c) | kết quả GĐ5 + `hybrid_lock.yaml`, `graph_lock.yaml` |
-| `c2u-res-test`, `c2u-e2e`, `c2u-adv`, `c2u-report` | GĐ6 | kết quả cuối |
+* **Không** chạy module bằng `!python ...`: lệnh `!` lỗi thì notebook vẫn chạy tiếp, và version vẫn được lưu với kết quả hỏng.
+
+### 4.5. Chuyền dữ liệu giữa các notebook
+
+1. Notebook trước chạy chính thức xong. Output nằm trong version đó.
+2. Ở notebook sau: **Add Input → Notebook Output** → chọn notebook và **version**. `kio.attach` tìm đầu vào theo `ARTIFACT.json`, nên không phụ thuộc đường dẫn mount.
+3. Notebook nằm ở tài khoản khác: chủ notebook **Share** → thêm tài khoản kia làm Collaborator. Quyền View đủ để Add Input; kiểm ngay ở NB01.
+4. Muốn chạy lại notebook trước (ví dụ sửa bug): chạy version mới, rồi ở các notebook sau đổi Input sang version mới. Mỗi `ARTIFACT.json` ghi commit và `run_id` của đầu vào, nên luôn truy được nguồn gốc.
 
 ### 4.6. Requirements
 
-Ghim bằng `pip freeze` sau lần chạy thành công đầu tiên, theo yêu cầu tái lập của plan (Miền 8).
-
-* `requirements/local.txt`: gói ở GĐ1 Gói 1.1 + `pytest`.
-* `requirements/kaggle-cpu.txt`: như trên nhưng **không** cài lại torch (dùng torch có sẵn của Kaggle).
-* `requirements/kaggle-llm.txt`: `vllm==<ghim ở NB0>` + `transformers`.
+* `requirements/kaggle-cpu.txt`: gói thêm cho notebook CPU và notebook mã hóa. Dùng torch có sẵn của Kaggle, **không** cài lại torch.
+* `requirements/kaggle-llm.txt`: `-r kaggle-cpu.txt` + `vllm` (ghim sau NB02) + `transformers ≥ 4.57`.
+* Ghim phiên bản bằng `pip freeze` sau lần chạy chính thức đầu tiên thành công, theo yêu cầu tái lập của plan (Miền 8).
 
 ---
 
-## 5. Sơ đồ notebook Kaggle
+## 5. Bộ notebook
 
-> Thời gian là **ước lượng**. NB0 đo thông lượng thật; cập nhật bảng này trước GĐ5–GĐ6.
+> Thời gian là **ước lượng**. NB02 đo thông lượng thật; cập nhật bảng này trước GĐ5–GĐ6.
 
-| NB | Tên notebook | GĐ | Tài khoản | Accelerator | Đầu vào | Đầu ra | Ước lượng |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| NB0 | `c2u-nb0-smoke` | 0 | A **và** B | GPU T4×2 | `c2u-splits` | `env_*.json`, `models.json`, bản vLLM ghim, thông lượng, tỷ lệ từ chối của Phi-4-mini (ĐX-32) | 1–2 giờ GPU |
-| NB1 | `c2u-nb1-encode` | 1 | A | GPU T4×2 | `c2u-splits` | `c2u-emb` | 1–2 giờ GPU |
-| NB2 | `c2u-nb2-acr` | 2 | B | CPU | `c2u-splits`, `c2u-emb` | `c2u-acr` | 1–3 giờ CPU |
-| — | (máy local) | 3 | A + B | CPU | dữ liệu tải về | test PASS | — |
-| NB4a | `c2u-nb4a-encode-transforms` | 4 | B | GPU T4×2 | `c2u-splits` | `c2u-emb-transforms` | ≤ 1 giờ GPU |
-| NB4b | `c2u-nb4b-dense` | 4 | A | CPU | `c2u-emb`, `c2u-acr`, `c2u-emb-transforms` | `c2u-res-dense` → tag `lock-dense` | 1–2 giờ CPU |
-| NB5a | `c2u-nb5a-kg-build` | 5 | A | GPU T4×2 | `c2u-splits`, `c2u-data` | `c2u-kg` | 2–4 giờ GPU |
-| NB5b | `c2u-nb5b-encode-ext` | 5 | B | GPU T4×2 | `c2u-kg`, `c2u-splits` | `c2u-emb-ext` | ≤ 1 giờ GPU |
-| NB5c | `c2u-nb5c-hybrid-graph` | 5 | B | CPU | tất cả ở trên | `c2u-res-ext` → tag `lock-ext` | 2–4 giờ CPU |
-| NB6a | `c2u-nb6a-final-test` | 6 | A | CPU | tất cả, sau tag `prereg-test` | `c2u-res-test` | 1–3 giờ CPU |
-| NB6b | `c2u-nb6b-e2e-gen` | 6 | A (TOFU), B (ArXiv) | GPU T4×2 | … | `c2u-e2e` | 3–5 giờ GPU mỗi người |
-| NB6c | `c2u-nb6c-e2e-judge` | 6 | B | GPU T4×2 | câu trả lời | `c2u-e2e` | 3–4 giờ GPU |
-| NB6d | `c2u-nb6d-adversary` | 6 | A (TOFU), B (ArXiv) | GPU T4×2 | … | `c2u-adv` | 3–5 giờ GPU mỗi người |
-| NB6e | `c2u-nb6e-robustness` | 6 | B | CPU | … | `c2u-res-test` | 1–2 giờ CPU |
-| NB6f | `c2u-nb6f-report` | 6 | A | CPU | tất cả | `c2u-report` | < 1 giờ CPU |
+| NB | File trong `notebooks/` | Tên trên Kaggle | GĐ (Gói) | Tài khoản | Accelerator | Đầu vào (Notebook Output) | Đầu ra | Ước lượng |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 01 | `01_split.ipynb` | `c2u-01-split` | 1 (1.2) | A; B chạy lại để kiểm đồng thuận | CPU | 4 Kaggle Dataset (§2) | `processed_splits/`, `manifests/` | ≤ 1 giờ CPU |
+| 02 | `02_smoke.ipynb` | `c2u-02-smoke` | 0–1 | A (`full`), B (`env`) | GPU T4×2 | 01 (chỉ khi đo tỷ lệ từ chối) | `env/` → commit `configs/models_pinned.json` | 1–2 giờ GPU; B ≤ 20 phút |
+| 03 | `03_encode.ipynb` | `c2u-03-encode` | 1 (1.3–1.4) | A | GPU T4×2 | 01 | `cache_embeddings/` | 1–2 giờ GPU |
+| 04 | `04_acr.ipynb` | `c2u-04-acr` | 2 | B | CPU | 01, 03 | `checkpoints/` | 1–3 giờ CPU |
+| 05 | `05_dryrun.ipynb` | `c2u-05-dryrun` | 3 (3.5) | B | CPU | 01, 03, 04 | `dryrun/` | < 30 phút CPU |
+| 06 | `06_encode_transforms.ipynb` | `c2u-06-encode-transforms` | 4 (4.2) | B | GPU T4×2 | 01 | `cache_embeddings_transforms/` | ≤ 1 giờ GPU |
+| 07 | `07_dense.ipynb` | `c2u-07-dense` | 4 (4.1–4.4) | A | CPU | 01, 03, 04, 06 | `results/dense/` → tag `lock-dense` | 1–2 giờ CPU |
+| 08 | `08_kg_llm.ipynb` | `c2u-08-kg-llm` | 5 (5.2, 5.4) | A | GPU T4×2 | 01 | `kg/`, `e2e_data/`, cache LLM, mẫu chấm tay | 2–4 giờ GPU |
+| 09 | `09_encode_ext.ipynb` | `c2u-09-encode-ext` | 5 | B | GPU T4×2 | 01, 08 | `cache_embeddings_ext/` | ≤ 1 giờ GPU |
+| 10 | `10_hybrid.ipynb` | `c2u-10-hybrid` | 5 (5.1) | B | CPU | 01, 03, 04 | `results/hybrid/` | 1–2 giờ CPU |
+| 11 | `11_graph.ipynb` | `c2u-11-graph` | 5 (5.3) | A | CPU | 01, 03, 04, 08, 09 | `results/graph/` → tag `lock-ext` | 1–3 giờ CPU |
+| 12 | `12_final_test.ipynb` | `c2u-12-final-test` | 6 (6.1) | A | CPU | 01, 03, 04, 06, 08, 09 | `results/test/` | 1–3 giờ CPU |
+| 13 | `13_e2e_gen.ipynb` | `c2u-13-e2e-gen-tofu` (A), `c2u-13-e2e-gen-arxiv` (B) | 6 (6.2) | A, B | GPU T4×2 | 01, 03, 04, 08, 09 | `e2e/gen_<dataset>/` | 3–5 giờ GPU mỗi người |
+| 14 | `14_e2e_judge.ipynb` | `c2u-14-e2e-judge` | 6 (6.2) | B | GPU T4×2 | 01, 08, cả hai bản 13 | `e2e/judged/`, `results/e2e/` | 3–4 giờ GPU |
+| 15 | `15_adversary.ipynb` | `c2u-15-adversary-tofu` (A), `c2u-15-adversary-arxiv` (B) | 6 (6.3) | A, B | GPU T4×2 | 01, 03, 04, 08, 09 | `adv/<dataset>/` | 3–5 giờ GPU mỗi người |
+| 16 | `16_robustness.ipynb` | `c2u-16-robustness` | 6 (6.4) | B | CPU | 01, 03, 04, 08, 09 | `results/robust/` | 1–2 giờ CPU |
+| 17 | `17_report.ipynb` | `c2u-17-report` | 6 (6.5) | A | CPU | 01, 07, 08, 10, 11, 12, 14, cả hai bản 15, 16 | `report/` | < 1 giờ CPU |
 
-**NB0 kiểm tra những gì:**
-* Nạp được 4 encoder và 4 LLM trên T4 bằng fp16 (LLM-QGEN chạy 2×T4).
-* Mỗi LLM sinh thử vài mẫu và đo thông lượng.
-* Đo tỷ lệ từ chối của Phi-4-mini theo ĐX-32.
+```mermaid
+flowchart LR
+  D[(4 Kaggle Dataset)] --> N01[01 split]
+  N01 --> N02[02 smoke]
+  N02 -. revision ghim qua git .-> N03
+  N01 --> N03[03 encode] --> N04[04 acr] --> N05[05 dryrun]
+  N01 --> N06[06 transforms]
+  N03 & N04 & N06 --> N07[07 dense]
+  N01 --> N08[08 kg-llm] --> N09[09 encode-ext]
+  N07 -. tag lock-dense .-> N10[10 hybrid] & N11[11 graph]
+  N08 & N09 --> N11
+  N10 & N11 -. tag lock-ext rồi prereg-test .-> N12[12 final-test] & N13[13 e2e-gen x2] & N15[15 adversary x2] & N16[16 robustness]
+  N13 --> N14[14 e2e-judge]
+  N12 & N14 & N15 & N16 --> N17[17 report]
+```
 
-**Tổng GPU ước lượng:** mỗi tài khoản khoảng 11–18 giờ, dưới hạn mức một tuần. Nên rải GĐ5–GĐ6 qua 2 tuần để còn dư khi phải chạy lại.
+**Mỗi notebook gồm:**
+* ô tiêu đề: đầu vào cần Add Input, đầu ra, module cần có trong repo, ĐX phải duyệt, điều kiện;
+* 3 ô đầu chuẩn (§4.4);
+* các bước, mỗi bước một lệnh `kio.run_module` hoặc `kio.run_sharded`;
+* ô kiểm tra số file, số dòng hoặc test;
+* `kio.finalize()`;
+* mục "Sau khi chạy": việc cần làm trên GitHub và notebook kế tiếp.
 
-**Thứ tự:** tải `c2u-data`, `c2u-splits` → NB0 → NB1 → NB2 → (GĐ3 trên local) → NB4a → NB4b → `lock-dense` → NB5a → NB5b → NB5c → `lock-ext` → `prereg-test` → NB6a, NB6b → NB6c, NB6d, NB6e → NB6f.
+**Thứ tự chạy** (dấu ∥ = chạy song song được):
+1. NB01 (A) → B chạy NB01 để kiểm đồng thuận ∥ NB02 `env` (B); NB02 `full` (A).
+2. Commit `configs/models_pinned.json`, ghim vLLM.
+3. NB03 (A) → NB04 (B) → NB05 (B). Song song được:
+   * NB06 (B), khi ĐX-15 đã duyệt và hậu tố Zou đã chép vào `configs/transforms.yaml`;
+   * NB08 (A), khi các prompt (ĐX-23) đã duyệt. NB08 chỉ đọc tài liệu index nên không phụ thuộc kết quả GĐ2–GĐ4.
+4. NB07 (A) → commit `dense_lock.yaml` → tag `lock-dense`.
+5. NB09 (B, sau NB08) → NB10 (B) ∥ NB11 (A) → commit 2 file lock → tag `lock-ext`.
+6. Đăng ký trước (§8.2) → tag `prereg-test`.
+7. NB12 (A) ∥ NB13-tofu (A) ∥ NB13-arxiv (B) ∥ NB16 (B) → NB14 (B) ∥ NB15-tofu (A) ∥ NB15-arxiv (B) → NB17 (A).
+
+**Ngân sách GPU ước lượng:**
+
+| Tài khoản | Notebook GPU | Tổng |
+| :--- | :--- | :--- |
+| A | 02 (1–2), 03 (1–2), 08 (2–4), 13-tofu (3–5), 15-tofu (3–5) | 10–18 giờ |
+| B | 02 `env` (≤ 0,5), 06 (≤ 1), 09 (≤ 1), 13-arxiv (3–5), 14 (3–4), 15-arxiv (3–5) | 10–16,5 giờ |
+
+Mỗi tài khoản đều dưới hạn mức một tuần. Nên rải GĐ5–GĐ6 qua 2 tuần để còn dư khi phải chạy lại.
 
 ---
 
-## 6. Làm việc hai người, hai AI (gợi ý)
+## 6. Quy trình chạy một notebook
+
+1. Đọc ô tiêu đề: đầu vào, ĐX phải duyệt, điều kiện.
+2. **Chạy thử:** `DEV_RUN = True`, `REPO_REF = "main"` hoặc nhánh đang sửa. Khi chạy thử:
+   * ĐX chưa duyệt chỉ bị cảnh báo;
+   * notebook GĐ6 tự chạy trên selection hoặc confirmation, **không** chạm tập test;
+   * output mang cờ `dev_run`, và notebook chính thức phía sau sẽ từ chối dùng nó.
+3. Sửa code qua Pull Request, merge vào `main`.
+4. **Chạy chính thức:**
+   * gắn tag hoặc lấy commit sha;
+   * đặt `DEV_RUN = False`, `REPO_REF = "<tag hoặc sha>"`;
+   * đổi Input sang version **chính thức** của các notebook trước;
+   * Save Version → **Save & Run All (Commit)**.
+5. Ghi version Kaggle vừa chạy vào `records/RUNS.md` (NB, version, commit, ngày, ghi chú).
+6. Làm mục "Sau khi chạy" ở cuối notebook.
+
+**Phiên bị ngắt** (giới hạn 12 giờ):
+* Module phải bỏ qua unit đã xong (SPEC §18.4), nên chạy lại chỉ làm phần còn thiếu.
+* Notebook LLM tiếp tục được nhờ cache: Add Input → Output của version bị ngắt (nếu version đó lưu được Output), `kio.resume_from_previous` chép cache sang.
+
+---
+
+## 7. Làm việc hai người, hai AI (gợi ý)
 
 1. **Chia module** theo cột "Tài khoản" ở §5: ai chạy notebook nào thì viết module của notebook đó. Người còn lại review qua Pull Request.
-2. **Trước khi code mỗi giai đoạn:** hai người duyệt các đề xuất [ĐX] liên quan trong bảng SPEC §16 và sửa cột "Trạng thái". AI chỉ dùng đề xuất đã duyệt.
+2. **Trước khi code mỗi giai đoạn:** hai người duyệt các đề xuất [ĐX] liên quan trong bảng SPEC §16 và sửa cột "Trạng thái". AI chỉ dùng đề xuất đã duyệt. Notebook chạy chính thức tự dừng nếu ĐX nó cần chưa duyệt.
 3. **Gặp chỗ chưa rõ:** ghi vào `OPEN_QUESTIONS.md`, thống nhất xong mới code tiếp.
 4. **Mẫu prompt giao việc cho AI** (dùng chung cho cả hai người):
 
 ```text
-Bạn là trợ lý viết code cho dự án C2U-RAG.
-Tài liệu đính kèm: 99_Dac_ta_cho_AI.md (SPEC v3.4) và Plan_trien_khai_giai_doan_<n>.md.
-Nhiệm vụ: viết module src/<tên>.py theo SPEC §<số mục>.
-Quy tắc: làm đúng các mục [PLAN] và [CODE]; chỉ dùng mục [ĐX] có trạng thái "Đã duyệt" trong SPEC §16;
-với src/split_units.py chỉ sửa đúng C-01, C-02, C-03 ở SPEC §5.6; chỗ nào SPEC không nói thì dừng lại và hỏi, không tự đoán.
+Bạn là trợ lý viết code cho dự án C2U-RAG (repo TrungTurbo/When-C2U-meet-Hybrid-Graph-RAG).
+Tài liệu đính kèm: 99_Dac_ta_cho_AI.md (SPEC v4.0), Plan_trien_khai_giai_doan_<n>.md và notebooks/<NB>.ipynb.
+Nhiệm vụ: viết module src/<tên>.py theo SPEC §<số mục>, chạy được bằng đúng lệnh mà notebook gọi.
+Quy tắc: làm đúng các mục [PLAN] và [CHỐT]; chỉ dùng mục [ĐX] có trạng thái "Đã duyệt" trong SPEC §16;
+tuân thủ hợp đồng chạy trên Kaggle ở SPEC §18 (đường dẫn tương đối, --shard, chạy tiếp được sau khi bị ngắt);
+chỗ nào SPEC không nói thì dừng lại và hỏi, không tự đoán.
 ```
 
 ---
 
-## 7. Checklist bắt đầu
+## 8. Checklist
 
-- [ ] Tạo repo `c2u-rag` (private), mời người cùng làm, commit code hiện có và 8 file tài liệu vào `Plan/`.
-- [ ] Trước khi sửa: đo ảnh hưởng của C-03 (khớp nguyên từ) và lưu `manifests/keyword_check.json` (SPEC §5.6).
-- [ ] Sửa `src/split_units.py` theo C-01, C-02, C-03 (SPEC §5.6), chạy lại, kiểm tra theo §5.6, rồi commit code, `processed_splits/` và `manifests/`.
-- [ ] Tải `data/` → Kaggle Dataset `c2u-data`; `processed_splits/` + `manifests/` (bản vừa chạy lại) → `c2u-splits`. Chia sẻ cho tài khoản B.
-- [ ] Cả hai tài khoản: xác minh điện thoại, tạo 2 Secrets, chấp nhận giấy phép Llama 3.1 trên HF.
-- [ ] Duyệt ĐX-32 (ngưỡng từ chối của kẻ tấn công) **trước** khi chạy NB0.
-- [ ] Chạy NB0 trên cả A và B; ghim vLLM và revision mô hình; ghi tỷ lệ từ chối của Phi-4-mini.
-- [ ] Duyệt đề xuất [ĐX] trước giai đoạn cần tới nó. Mục cuối "Dành cho AI" của mỗi file GĐ liệt kê các ĐX liên quan.
-- [ ] ~~Trả lời Q-01~~: đã chốt ngày 04/12/2026 (K=4 dùng 1.200 truy vấn control).
+### 8.1. Bắt đầu
+
+- [ ] Repo GitHub: mời người cùng làm; commit bộ khung hiện có (`Plan/`, `notebooks/`, `src/kaggle_io.py`, `tests/test_kaggle_io.py`, `requirements/`, `.gitignore`, `OPEN_QUESTIONS.md`, `DEVIATIONS.md`).
+- [ ] Tạo và khóa `configs/base.yaml` (SPEC §3) và 4 file `configs/*_keywords.yaml` (schema ở SPEC §3.1). Commit **trước** khi chạy NB01 chính thức.
+- [ ] Cả hai tài khoản Kaggle: xác minh điện thoại, tạo 2 Secrets, chấp nhận giấy phép Llama 3.1 trên HF.
+- [ ] (Nên) Sửa License của 3 dataset `minhchuh/*` trên Kaggle theo giấy phép gốc.
+- [ ] Viết `src/split_units.py` → NB01 chạy thử → chạy chính thức → share cho B → B kiểm đồng thuận (mục 5 của NB01).
+- [ ] Viết `src/smoke.py` → NB02 (A `full`, B `env`) → commit `configs/models_pinned.json`, ghim vLLM.
+- [ ] Duyệt ĐX trước giai đoạn cần tới nó. Mục cuối "Dành cho AI" của mỗi file GĐ liệt kê các ĐX liên quan; ô tiêu đề của mỗi notebook cũng vậy.
+- [ ] Duyệt ĐX-22, ĐX-23, ĐX-32, rồi chạy NB02 với `RUN_REFUSAL = True`; ghi quyết định vào `DEVIATIONS.md`.
+
+### 8.2. Đăng ký trước (trước tag `prereg-test`; GĐ6 §2)
+
+- [ ] `configs/dense_lock.yaml`, `hybrid_lock.yaml`, `graph_lock.yaml` đã commit (tag `lock-dense`, `lock-ext`).
+- [ ] `configs/prompts/*.txt` đã khóa (ĐX-23).
+- [ ] Danh sách chỉ số và giả thuyết H1–H5 (GĐ6 §2) đã commit vào `records/prereg.md`.
+- [ ] Hash của mọi file test: `records/split/ARTIFACT.json` (từ NB01 chính thức) đã commit.
+- [ ] Quyết định ĐX-32 đã ghi trong `DEVIATIONS.md`.
+- [ ] Gắn tag `prereg-test` và push tag.

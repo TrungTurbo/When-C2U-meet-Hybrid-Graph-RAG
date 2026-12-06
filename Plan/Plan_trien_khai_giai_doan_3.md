@@ -1,21 +1,14 @@
-# KẾ HOẠCH TRIỂN KHAI GIAI ĐOẠN 3 (v3): TOÁN TỬ HIỆU CHỈNH TRUY VẤN TRỰC TUYẾN C2U
+# KẾ HOẠCH TRIỂN KHAI GIAI ĐOẠN 3 (v4): TOÁN TỬ HIỆU CHỈNH TRUY VẤN TRỰC TUYẾN C2U
 
-> **Bổ sung ở v3 (không đổi phương pháp):**
-> * Mục **Thực thi** và mục **Dành cho AI**.
-> * Mã giả của toàn bộ gói này ở `99_Dac_ta_cho_AI.md` §8. Mã giả đã được chạy thử: góc thực tế tối đa 0,19999998 rad; lệch so với dạng đóng cỡ $3\cdot10^{-8}$.
+> **v4 (06/12/2026):** kiểm thử khô chạy trên Kaggle bằng **NB05** (CPU), code trên GitHub (`00_Setup_chung.md` §4–§6). Phương pháp giữ nguyên.
 >
-> **Thay đổi so với v1:**
-> * Bổ sung nhánh phần dư nhỏ bị thiếu (append $r = p/\|p\|$ với hệ số 0) và quy tắc *fail-closed*.
-> * Mô tả chính xác `G0 fallback`, cố định $\epsilon_{\text{plane}}$, quy tắc ép kiểu FP32 khi trừ.
-> * Tách rõ không gian tính hướng (tài liệu) và không gian tính phân vị cổng (truy vấn).
-> * Thêm bộ so sánh *averaged-direction* cho đa khái niệm.
-> * Mở rộng giao diện đầu ra (hàm cổng dùng lại được, cờ nhánh).
-> * Chuyển dry-run từ GĐ1 sang **Gói 3.5**, thêm kiểm thử tương đương dạng đóng.
+> * Mã giả của toàn bộ gói này ở `99_Dac_ta_cho_AI.md` §8. Mã giả đã được chạy thử: góc thực tế tối đa 0,19999998 rad; lệch so với dạng đóng cỡ $3\cdot10^{-8}$.
+> * Kiểm thử khô ở **Gói 3.5** cần code của GĐ2–GĐ3, nên nằm ở giai đoạn này chứ không ở GĐ1.
 
 ## 1. Mục tiêu & Phạm vi Giai đoạn 3
 
 * **Mục tiêu:** xây toán tử hiệu chỉnh truy vấn trực tuyến, đặt giữa *Frozen Encoder* và *Retrieval*. Toán tử **mù với vai trò truy vấn**: nhãn vai trò và nhãn tài liệu chỉ dùng để đánh giá, không bao giờ là đầu vào (Mục 2).
-* **Môi trường:** Local (CPU, kiểm thử số học `float64`) và Kaggle phải cho kết quả tương đương.
+* **Môi trường:** Kaggle Notebook CPU (NB05), số học `float64`. Hai tài khoản phải cho kết quả tương đương (SPEC §15.2).
 * **Điều chỉnh cho dự án mở rộng:** đầu ra gồm $q'$ cùng các tín hiệu điều phối là $s(q)$, $g$, $\mu_t$, và **hàm cổng `gate_fn` để GĐ5 tái sử dụng** trên vector ngữ cảnh và vector nút đồ thị.
 
 ---
@@ -49,7 +42,7 @@
 3. **Bổ sung nguyên tử phần dư** (Mục 3, A.6, `float64`):
    * Giải $a = \text{lstsq}(A^\top, g)$, rồi đặt $p = A^\top a$ và $e = g - p$.
    * **Nhánh phần dư** ($\|e\| > 10^{-6}$): $r = e/\|e\|$, $A' = [A; r]$, $b_\beta = [a;\, \beta\|e\|]$ với $\beta = 1$.
-   * **Nhánh phần dư nhỏ** ($\|e\| \le 10^{-6}$, bị thiếu ở v1): $r = p/\|p\|$, $b_\beta = [a;\, 0]$. Hàng này chỉ để giữ kích thước, không phải hướng mới.
+   * **Nhánh phần dư nhỏ** ($\|e\| \le 10^{-6}$): $r = p/\|p\|$, $b_\beta = [a;\, 0]$. Hàng này chỉ để giữ kích thước, không phải hướng mới.
    * **Fail-closed:** nếu $\|p\|$ suy biến thì vô hiệu khái niệm.
    * Thực tế: TOFU/Amazon/MNLI ($N > d$) gần như luôn đi nhánh phần dư nhỏ, ArXiv ($N=64 < d$) đi nhánh phần dư. Bài báo ghi nhận 96/120 hướng được phủ hoàn toàn.
    * **Hệ quả:** trong cả hai nhánh $h = A'^\top b_\beta \approx g$ (xem GĐ2, Mục 0).
@@ -110,9 +103,9 @@ class C2UEditResult:
     branch: list[str]        # "gate_off" | "zero_delta" | "full_step" | "bisect"
 ```
 
-### Gói 3.5: Kiểm thử khô trên local trước khi lên Kaggle (`tests/test_dry_run.py`)
+### Gói 3.5: Kiểm thử khô trước khi đánh giá (`tests/test_dry_run.py`, NB05)
 
-Gói này được chuyển từ GĐ1. Chạy trên `tofu_seed1_minilm` ($N=768$, nhánh phần dư nhỏ) và `arxiv_seed1_minilm` ($N=64$, nhánh phần dư), với ACR huấn luyện nhanh 1 epoch trên CPU.
+Chạy trên `tofu_seed1_minilm` ($N=768$, nhánh phần dư nhỏ) và `arxiv_seed1_minilm` ($N=64$, nhánh phần dư), với checkpoint ACR bản 1 epoch (`acr_<unit>_ep1.pt` từ NB04). Đây là cổng kiểm tra trước khi chạy đánh giá ở GĐ4 (NB07).
 
 * [ ] **ACR:** forward/backward ổn, đúng 3 thành phần loss, gradient khác 0 trên $A$ và $W$.
 * [ ] **Đại số:** `lstsq` `float64` chạy được ở cả hai nhánh, không `NaN`/`Inf`.
@@ -133,24 +126,30 @@ Gói này được chuyển từ GĐ1. Chạy trên `tofu_seed1_minilm` ($N=768$
 * [ ] Toàn bộ mục của Gói 3.5 đều PASS.
 * [ ] `C2UProfile.gate_fn` và `C2UEditResult` xuất đủ các trường ở Gói 3.4, có unit test riêng.
 * [ ] Avg-Direction hoạt động, cho kết quả khác Compose trên ArXiv K=4.
-* [ ] Đóng gói `src/` và `processed_splits/` để lên Kaggle.
+* [ ] NB05 chạy chính thức với kết quả PASS; code `src/c2u_core.py` đã merge vào `main`.
 
 ---
 
-## 4. Thực thi
+## 4. Thực thi trên Kaggle
 
-* GĐ3 chạy **trên máy local** (CPU). Không cần notebook Kaggle riêng; code GĐ3 được dùng lại trong NB4b và NB5c.
-* **Dữ liệu cho dry-run** (đúng luồng của plan v2: dry-run chạy *trước* khi lên Kaggle):
-  * Embedding: dùng `cache_embeddings/tofu_seed1_minilm.pt` và `arxiv_seed1_minilm.pt` **sinh trên máy local** ở GĐ1 (Gói 1.3, mục 6).
-  * ACR: **huấn luyện nhanh 1 epoch trên CPU local** cho hai unit này (Gói 3.5), không lấy từ Kaggle.
-  * Không cần Kaggle Datasets `c2u-emb`, `c2u-acr` cho bước này.
-* "Đóng gói lên Kaggle" = push code lên repo và gắn tag, rồi chạy NB1 trở đi.
+| Notebook | Tài khoản | Accelerator | Đầu vào (Notebook Output) | Đầu ra | Ước lượng |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **NB05** `c2u-05-dryrun` | B | CPU | NB01 `c2u-01-split`, NB03 `c2u-03-encode`, NB04 `c2u-04-acr` | `dryrun/test_dry_run.xml`; bảng Raw so với C2U trong log | < 30 phút CPU |
+
+```python
+kio.run_module("pytest", "-q", "-s", "tests/test_dry_run.py", "--junitxml=dryrun/test_dry_run.xml")
+```
+
+* GĐ3 không có module chạy riêng: `src/c2u_core.py` là thư viện, được dùng lại ở NB07 (GĐ4), NB10–NB11 (GĐ5) và GĐ6.
+* Một số test thuần đại số (biên số học, tương đương dạng đóng trên dữ liệu tổng hợp) không cần dữ liệu thật, nên có thể chạy luôn trên GitHub Actions khi mở Pull Request (`00_Setup_chung.md` §4.1).
+* Có lỗi: sửa code qua Pull Request, chạy lại NB05. Tiếp theo: NB06, NB07 (GĐ4).
 
 ---
 
 ## 5. Dành cho AI (đọc trước khi viết code GĐ3)
 
-* **Đọc:** `99_Dac_ta_cho_AI.md` §0, §2.1, §2.6, §3 (khối `c2u`), §7.5, **§8**, §15.1.
+* **Đọc:** `99_Dac_ta_cho_AI.md` §0, §2.1, §2.6, §3 (khối `c2u`), §7.5, **§8**, §15.1, §18.2; notebook `05_dryrun`.
+* Test đọc dữ liệu theo đường dẫn tương đối (`cache_embeddings/…`, `checkpoints/…`), không viết cứng `/kaggle/...`.
 * **Module cần viết:** `src/c2u_core.py`, `tests/test_dry_run.py`.
 * **Bất biến [PLAN]:**
   * gate-off trả bản sao nguyên bit (float32);

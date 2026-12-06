@@ -1,0 +1,28 @@
+# Dữ liệu và kết quả nằm trên Kaggle (output notebook), không đưa lên git (SPEC §18.1).
+# Notebook symlink các thư mục này vào repo lúc chạy; nếu chúng là thư mục thật trong git, kaggle_io sẽ báo lỗi.
+data/
+processed_splits/
+manifests/
+env/
+cache_embeddings/
+cache_embeddings_transforms/
+cache_embeddings_ext/
+checkpoints/
+dryrun/
+results/
+kg/
+e2e_data/
+e2e/
+adv/
+llm_cache/
+annotation_todo/
+report/
+logs/
+ARTIFACT.json
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.ipynb_checkpoints/
