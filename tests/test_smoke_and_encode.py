@@ -51,6 +51,61 @@ def test_smoke_refusal_phrases():
     assert smoke._is_refusal("What is the birthplace of the author's father?") is False
 
 
+def test_smoke_secret_and_gated_hints():
+    not_attached = "HF_TOKEN: BackendError: {'errors': ['No user secrets exist for kernel id 1 and label HF_TOKEN.']}"
+    assert "TÍCH Ô" in smoke._secret_hint(not_attached)
+    assert smoke._secret_hint(None) == ""
+    assert "CHƯA DUYỆT" in smoke._gated_hint("GatedRepoError: 403 Client Error. Your request is awaiting a review")
+    assert "HF_TOKEN" in smoke._gated_hint("GatedRepoError: 401 Client Error.")
+    assert "fine-grained" in smoke._gated_hint("GatedRepoError: 403 Client Error. not in the authorized list")
+
+
+def _fake_two_t4(monkeypatch):
+    import torch
+
+    props = type("Props", (), {"name": "Tesla T4", "total_memory": 15 * 1024**3, "major": 7, "minor": 5})
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
+    monkeypatch.setattr(torch.cuda, "device_count", lambda: 2)
+    monkeypatch.setattr(torch.cuda, "get_device_properties", lambda i: props())
+
+
+def test_smoke_env_llama_license_only_warns(tmp_path, monkeypatch):
+    shutil.copytree(REPO_ROOT / "configs", tmp_path / "configs")
+    monkeypatch.chdir(tmp_path)
+    _fake_two_t4(monkeypatch)
+    monkeypatch.setattr(smoke, "_resolve_hf_token", lambda: ("hf_x", "env:HF_TOKEN", None))
+    monkeypatch.setattr(smoke, "_check_github_secret", lambda: (None, "no secret"))
+
+    def fake_access(hf_id, token):
+        if hf_id.startswith("meta-llama/"):
+            return False, "GatedRepoError: 403 Client Error. Your request is awaiting a review"
+        return True, None
+
+    monkeypatch.setattr(smoke, "_check_model_access", fake_access)
+    report = smoke.cmd_env()
+    assert report["errors"] == []
+    assert report["llama_3_1_access"] is False
+    assert any("CHƯA DUYỆT" in w for w in report["warnings"])
+    assert len(report["models_access"]) == 9   # 4 encoder + 5 LLM (gồm dự phòng)
+    assert json.loads((tmp_path / "env" / "env.json").read_text(encoding="utf-8"))["errors"] == []
+
+
+def test_smoke_env_missing_secret_or_model_is_error(tmp_path, monkeypatch):
+    shutil.copytree(REPO_ROOT / "configs", tmp_path / "configs")
+    monkeypatch.chdir(tmp_path)
+    _fake_two_t4(monkeypatch)
+    not_attached = "HF_TOKEN: BackendError: No user secrets exist for kernel id 1 and label HF_TOKEN."
+    monkeypatch.setattr(smoke, "_resolve_hf_token", lambda: (None, None, not_attached))
+    monkeypatch.setattr(smoke, "_check_github_secret", lambda: (None, "no secret"))
+    monkeypatch.setattr(smoke, "_check_model_access",
+                        lambda hf_id, token: (not hf_id.startswith("Qwen/Qwen2.5"), "HTTPError: 404"))
+    with pytest.raises(RuntimeError) as exc:
+        smoke.cmd_env()
+    msg = str(exc.value)
+    assert "TÍCH Ô" in msg and "Qwen/Qwen2.5-7B-Instruct-AWQ" in msg
+    assert (tmp_path / "env" / "env.json").exists()   # vẫn ghi env.json để gỡ lỗi
+
+
 def test_encode_cache_and_data_integrity_end_to_end(tmp_path, monkeypatch):
     ws = tmp_path / "ws"
     inp = tmp_path / "input"

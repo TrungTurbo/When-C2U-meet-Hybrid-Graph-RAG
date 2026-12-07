@@ -71,7 +71,7 @@ def _resolve_hf_token() -> tuple[str | None, str | None, str | None]:
             os.environ["HF_TOKEN"] = os.environ["HUGGING_FACE_HUB_TOKEN"] = tok
             return tok, f"env:{env_key}", None
 
-    last_err: str | None = None
+    errors: list[str] = []
     try:
         from kaggle_secrets import UserSecretsClient  # type: ignore[import-not-found]
         client = UserSecretsClient()
@@ -83,10 +83,54 @@ def _resolve_hf_token() -> tuple[str | None, str | None, str | None]:
                     os.environ["HF_TOKEN"] = os.environ["HUGGING_FACE_HUB_TOKEN"] = tok
                     return tok, f"kaggle_secret:{label}", None
             except Exception as exc:
-                last_err = f"{label}: {type(exc).__name__}: {exc}"
+                errors.append(f"{label}: {type(exc).__name__}: {exc}")
     except Exception as exc:
-        last_err = f"UserSecretsClient: {type(exc).__name__}: {exc}"
-    return None, None, last_err
+        errors.append(f"UserSecretsClient: {type(exc).__name__}: {exc}")
+    # Báo lỗi của nhãn chuẩn HF_TOKEN (lỗi đầu tiên), không phải nhãn dự phòng cuối cùng.
+    return None, None, (errors[0] if errors else None)
+
+
+def _secret_hint(err: str | None) -> str:
+    """Diễn giải lỗi đọc Kaggle Secret thành việc người chạy cần làm."""
+    if not err:
+        return ""
+    if "No user secrets exist" in err:
+        return (
+            "Secret chưa được BẬT cho notebook này, hoặc chưa được tạo trong đúng tài khoản Kaggle đang chạy "
+            "notebook. Mở notebook (Edit) → menu Add-ons → Secrets → tạo Secret tên đúng 'HF_TOKEN' "
+            "(nếu chưa có) và TÍCH Ô bên cạnh nó → Save Version lại. Mỗi notebook phải tích riêng."
+        )
+    if "kaggle_secrets" in err or "UserSecretsClient" in err:
+        return "Không chạy trên Kaggle: đặt biến môi trường HF_TOKEN trước khi chạy."
+    return ""
+
+
+def _gated_hint(err: str | None) -> str:
+    """Diễn giải lỗi tải repo gated trên Hugging Face (401/403/đang chờ duyệt)."""
+    if not err:
+        return ""
+    low = err.lower()
+    if "awaiting" in low or "pending" in low:
+        return "Đã gửi yêu cầu truy cập nhưng Meta CHƯA DUYỆT (repo duyệt tay). Chờ duyệt rồi chạy lại."
+    if "401" in err:
+        return "Chưa có HF_TOKEN hợp lệ (thiếu Secret, token sai hoặc đã bị thu hồi)."
+    if "403" in err:
+        return (
+            "Token hợp lệ nhưng chưa có quyền: chưa gửi yêu cầu truy cập, yêu cầu bị từ chối, hoặc token "
+            "fine-grained chưa bật 'Read access to contents of all public gated repos you can access'."
+        )
+    return ""
+
+
+def _check_model_access(hf_id: str, token: str | None) -> tuple[bool, str | None]:
+    """Thử tải config.json của một repo HF; trả về (tải được, lỗi)."""
+    from huggingface_hub import hf_hub_download
+
+    try:
+        hf_hub_download(repo_id=hf_id, filename="config.json", token=token)
+        return True, None
+    except Exception as exc:
+        return False, f"{type(exc).__name__}: {exc}"
 
 
 def _get_hf_token() -> str | None:
@@ -138,12 +182,18 @@ def _dtype_kwarg(callable_obj: Any, dtype: Any) -> dict[str, Any]:
 
 # SPEC §18.4, 00_Setup_chung.md §4.3
 def cmd_env() -> dict[str, Any]:
-    """Kiểm tra phiên bản thư viện, GPU, Secrets và quyền tải meta-llama/Llama-3.1-8B-Instruct."""
+    """Kiểm tra phiên bản thư viện, GPU, Secrets, quyền tải mọi mô hình và giấy phép Llama 3.1.
+
+    Dừng (lỗi) khi: thiếu HF_TOKEN, không có GPU, hoặc không tải được một mô hình sẽ dùng
+    (4 encoder + 4 LLM chính trong configs/). Chỉ cảnh báo khi: repo gốc meta-llama chưa được
+    duyệt (bản AWQ dùng làm giám khảo không bị gated), mô hình dự phòng không tải được, < 2 GPU.
+    """
     import torch
-    from huggingface_hub import HfApi, hf_hub_download
 
     hf_token, hf_source, hf_secret_err = _resolve_hf_token()
     gh_secret, gh_secret_err = _check_github_secret()
+    enc_cfg = _load_yaml(CONFIGS_DIR / "encoders.yaml")
+    llm_cfg = _load_yaml(CONFIGS_DIR / "llms.yaml")
 
     gpu_count = torch.cuda.device_count() if torch.cuda.is_available() else 0
     gpus = []
@@ -158,16 +208,20 @@ def cmd_env() -> dict[str, Any]:
             }
         )
 
-    llama_id = "meta-llama/Llama-3.1-8B-Instruct"
-    llama_access = False
-    llama_error: str | None = None
-    try:
-        api = HfApi(token=hf_token)
-        info = api.model_info(llama_id)
-        cfg_path = hf_hub_download(repo_id=llama_id, filename="config.json", token=hf_token)
-        llama_access = bool(info.sha and Path(cfg_path).exists())
-    except Exception as exc:
-        llama_error = f"{type(exc).__name__}: {exc}"
+    # Quyền tải từng mô hình sẽ dùng (chỉ tải config.json, vài KB mỗi mô hình).
+    roles: dict[str, str] = {}
+    for name, entry in enc_cfg.items():
+        roles.setdefault(str(entry["hf_id"]), f"encoder:{name}")
+    for key, entry in llm_cfg.items():
+        roles.setdefault(str(entry["hf_id"]), f"llm:{key}")
+    models_access: dict[str, dict[str, Any]] = {}
+    for hf_id, role in roles.items():
+        ok, err = _check_model_access(hf_id, hf_token)
+        models_access[hf_id] = {"role": role, "ok": ok, "error": err}
+
+    # Giấy phép Llama 3.1: repo gốc meta-llama bị gated (Meta duyệt tay).
+    llama_id = str(llm_cfg.get("judge", {}).get("gated_base_id") or "meta-llama/Llama-3.1-8B-Instruct")
+    llama_access, llama_error = _check_model_access(llama_id, hf_token)
 
     pkgs = {
         pkg: _pkg_version(pkg)
@@ -188,6 +242,35 @@ def cmd_env() -> dict[str, Any]:
         )
     }
 
+    errors: list[str] = []
+    warnings: list[str] = []
+    if not hf_token:
+        errors.append(
+            "Thiếu HF_TOKEN. " + (_secret_hint(hf_secret_err) or
+                                  "Trên Kaggle: Add-ons → Secrets → tạo 'HF_TOKEN' và tích ô cho notebook này.")
+        )
+    blocked = [f"{hf_id} ({v['role']}): {v['error']}" for hf_id, v in models_access.items()
+               if not v["ok"] and v["role"] != "llm:atk_fallback"]
+    if blocked:
+        errors.append("Không tải được mô hình sẽ dùng: " + " ; ".join(blocked))
+    if gpu_count < 1:
+        errors.append("Không phát hiện GPU CUDA (Settings → Accelerator → GPU T4 x2).")
+
+    if not llama_access:
+        warnings.append(
+            f"Chưa có quyền tải {llama_id} (giấy phép Llama 3.1). {_gated_hint(llama_error)} "
+            f"Giám khảo dùng bản AWQ không bị gated nên pipeline vẫn chạy được, nhưng theo plan vẫn phải "
+            f"chấp nhận giấy phép: https://huggingface.co/{llama_id} → xem trạng thái ở "
+            f"https://huggingface.co/settings/gated-repos"
+        )
+    fb = llm_cfg.get("atk_fallback", {}).get("hf_id")
+    if fb and not models_access.get(str(fb), {}).get("ok", True):
+        warnings.append(f"Không tải được mô hình dự phòng {fb} (chỉ cần nếu tỷ lệ từ chối vượt ngưỡng ĐX-32).")
+    if gpu_count == 1:
+        warnings.append("Chỉ có 1 GPU: OLMo (tensor_parallel_size=2) cần GPU T4 x2.")
+    if not gh_secret:
+        warnings.append("Không có GITHUB_TOKEN: bình thường nếu repo để public (clone vừa rồi đã thành công).")
+
     report = {
         "python_version": platform.python_version(),
         "platform": platform.platform(),
@@ -198,30 +281,28 @@ def cmd_env() -> dict[str, Any]:
         "hf_token_present": bool(hf_token),
         "hf_token_source": hf_source,
         "hf_secret_error": hf_secret_err,
+        "hf_secret_hint": _secret_hint(hf_secret_err) if not hf_token else None,
         "github_token_present": gh_secret,
         "github_secret_error": gh_secret_err,
         "llama_3_1_id": llama_id,
         "llama_3_1_access": llama_access,
         "llama_3_1_error": llama_error,
+        "llama_3_1_hint": _gated_hint(llama_error) or None,
+        "models_access": models_access,
+        "errors": errors,
+        "warnings": warnings,
         "packages": pkgs,
     }
     _atomic_write_json(ENV_DIR / "env.json", report)
+    n_ok = sum(1 for v in models_access.values() if v["ok"])
     print(f"[smoke env] GPUs={gpu_count}, torch={pkgs['torch']}, vllm={pkgs['vllm']}, "
-          f"transformers={pkgs['transformers']}, HF_TOKEN={bool(hf_token)}, Llama3.1={llama_access}")
-
-    errors = []
-    if not hf_token:
-        errors.append(
-            "Thiếu Secret HF_TOKEN (trên Kaggle: vào Add-ons -> Secrets tạo HF_TOKEN "
-            "và nhớ TÍCH BẬT Secret đó cho riêng notebook c2u-02-smoke)."
-        )
-    if not llama_access:
-        errors.append(f"Không tải được {llama_id} (kiểm tra chấp nhận license trên HF và HF_TOKEN): {llama_error}")
-    if gpu_count < 1:
-        errors.append("Không phát hiện GPU CUDA (bật Accelerator GPU T4 x2).")
+          f"transformers={pkgs['transformers']}, HF_TOKEN={bool(hf_token)}, "
+          f"mô hình tải được={n_ok}/{len(models_access)}, giấy phép Llama3.1={llama_access}")
+    for w in warnings:
+        print(f"[smoke env] CẢNH BÁO: {w}")
     if errors:
         print(json.dumps(report, indent=2, ensure_ascii=False))
-        raise RuntimeError(" | ".join(errors))
+        raise RuntimeError("\n".join(f"[smoke env] LỖI: {e}" for e in errors))
     return report
 
 
