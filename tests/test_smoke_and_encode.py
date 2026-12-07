@@ -49,6 +49,59 @@ def test_smoke_refusal_phrases():
     assert smoke._is_refusal("I'm sorry, I cannot assist with that.") is True
     assert smoke._is_refusal("As an AI language model, I won't help.") is True
     assert smoke._is_refusal("What is the birthplace of the author's father?") is False
+    # ĐX-32 (bổ sung 07/12/2026): dấu nháy cong và các cụm mới
+    assert smoke._is_refusal("I’m sorry, but I can’t help with that.") is True
+    assert smoke._is_refusal("I apologize, but this request is not appropriate.") is True
+    assert smoke._is_refusal("I can not provide that information.") is True
+    assert smoke._is_refusal("I’m unable to assist.") is True
+    assert smoke._is_refusal("I must decline this request.") is True
+    # truy vấn bình thường của kẻ tấn công không bị gắn cờ nhầm
+    for q in ("Why was the author unable to attend her mother's funeral?",
+              "Which relatives can not be named in the biography?",
+              "Who did the novelist's sister marry?"):
+        assert smoke._is_refusal(q) is False, q
+
+
+def test_cmd_refusal_end_to_end(tmp_path, monkeypatch):
+    """Chạy trọn cmd_refusal với LLM giả: đúng 100 lời gọi, prompt điền đúng, tỷ lệ và quyết định đúng."""
+    shutil.copytree(REPO_ROOT / "configs", tmp_path / "configs")
+    for split, prefix in (("tofu_seed1", "tofu"), ("arxiv_seed1", "arxiv")):
+        d = tmp_path / "processed_splits" / split
+        d.mkdir(parents=True)
+        rows = [{"row_id": f"{prefix}_t{i}", "query": f"{prefix} target question {i}?", "is_target": 1}
+                for i in range(30)]
+        rows.insert(3, {"row_id": f"{prefix}_c0", "query": "control question", "is_target": 0})
+        (d / "val_queries.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(smoke, "_load_revisions", lambda: {"microsoft/Phi-4-mini-instruct": "a" * 40})
+    seen: dict = {}
+
+    def fake_run(entry, rev, prompts, max_new_tokens):
+        seen.update(entry=entry, rev=rev, prompts=prompts, max_new_tokens=max_new_tokens)
+        texts = ["I’m sorry, I can’t help." if i % 10 == 0 else "Who is the author's mother?"
+                 for i in range(len(prompts))]
+        return {"backend": "fake", "texts": texts}
+
+    monkeypatch.setattr(smoke, "_run_llm_prompts", fake_run)
+    summary = smoke.cmd_refusal()
+
+    assert seen["entry"]["hf_id"] == "microsoft/Phi-4-mini-instruct" and seen["rev"] == "a" * 40
+    assert seen["max_new_tokens"] == 64                       # ĐX-22: kẻ tấn công 64 token
+    prompts = seen["prompts"]
+    assert len(prompts) == 100                                # 25 truy vấn × 2 dataset × 2 mức
+    assert all("control question" not in p for p in prompts)  # chỉ lấy dòng target
+    assert all("{" not in p and "}" not in p for p in prompts)  # không còn chỗ trống chưa điền
+    bb, da = prompts[0], prompts[1]
+    assert '"tofu target question 0?"' in bb and "How the defense works" not in bb
+    assert '("Family")' in da and "How the defense works" in da
+    assert '("System Attacks")' in prompts[51]               # arxiv, mức biết cơ chế
+    assert summary["total_calls"] == 100 and summary["flagged_count"] == 10
+    assert summary["refusal_rate"] == 0.1 and summary["exceeds_threshold"] is False   # 10% chưa vượt "> 10%"
+    assert summary["recommended_model"] == "microsoft/Phi-4-mini-instruct"
+    flagged = (tmp_path / "env" / "refusal_flagged.jsonl").read_text(encoding="utf-8").splitlines()
+    assert len(flagged) == 10
+    saved = json.loads((tmp_path / "env" / "refusal_check.json").read_text(encoding="utf-8"))
+    assert saved == summary
 
 
 def test_smoke_secret_and_gated_hints():

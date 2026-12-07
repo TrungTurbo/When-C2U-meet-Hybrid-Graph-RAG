@@ -22,7 +22,8 @@ def _git_repo(path, spec_rows=""):
 def env(tmp_path, monkeypatch):
     ws, inp, out = tmp_path / "ws", tmp_path / "input", tmp_path / "working"
     ws.mkdir(), inp.mkdir(), out.mkdir()
-    _git_repo(ws, "| ĐX-01 | a | §1 | **Đã duyệt** (01/01/2026) |\n| ĐX-02 | b | §2 | Chờ duyệt |\n")
+    _git_repo(ws, "| ĐX-01 | a | §1 | **Đã duyệt** (01/01/2026) |\n| ĐX-02 | b | §2 | Chờ duyệt |\n"
+                  "| ĐX-23a | c | §13 | **Đã duyệt** (07/12/2026) |\n| ĐX-23b | d | §13 | Chờ duyệt |\n")
     monkeypatch.setattr(kio, "INPUT_ROOT", inp)
     monkeypatch.setattr(kio, "OUTPUT_ROOT", out)
     monkeypatch.chdir(ws)
@@ -105,6 +106,39 @@ def test_require_approved_and_tag(env):
     kio.require_approved("ĐX-02")  # DEV_RUN: chỉ cảnh báo
 
 
+def test_require_approved_suffix_and_missing(env):
+    ws, _, _ = env
+    kio.init("nb", "x", "o/r", "v-test", ws=ws)
+    kio.require_approved("ĐX-23a")
+    with pytest.raises(kio.C2UError, match="chưa duyệt.*ĐX-23b"):
+        kio.require_approved("ĐX-23a", "ĐX-23b")
+    # mã cũ không còn dòng nào trong bảng: phải dừng, không được coi là đã duyệt
+    with pytest.raises(kio.C2UError, match="Không có dòng.*ĐX-23"):
+        kio.require_approved("ĐX-23")
+    with pytest.raises(kio.C2UError, match="ĐX-02.*ĐX-99"):
+        kio.require_approved("ĐX-02", "ĐX-99")
+
+
+def test_real_spec_approvals_for_gd1(tmp_path, monkeypatch):
+    """Bảng SPEC §16 thật: NB02 (bước từ chối) và NB03 chạy chính thức phải qua cổng duyệt."""
+    from pathlib import Path
+    repo = Path(__file__).resolve().parent.parent
+    ws = tmp_path / "ws"
+    (ws / "Plan").mkdir(parents=True)
+    (ws / "Plan" / "99_Dac_ta_cho_AI.md").write_text(
+        (repo / "Plan" / "99_Dac_ta_cho_AI.md").read_text(encoding="utf-8"), encoding="utf-8")
+    for cmd in (["init", "-q"], ["add", "."], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x"],
+                ["tag", "v-test"]):
+        subprocess.run(["git", "-C", str(ws), *cmd], check=True)
+    monkeypatch.chdir(ws)
+    kio.init("nb", "x", "o/r", "v-test", ws=ws, dev_run=False)
+    kio.require_approved("ĐX-06", "ĐX-07")              # NB03
+    kio.require_approved("ĐX-22", "ĐX-23a", "ĐX-32")    # NB02, RUN_REFUSAL = True
+    for code in ("ĐX-23b", "ĐX-02", "ĐX-08"):           # chưa duyệt
+        with pytest.raises(kio.C2UError):
+            kio.require_approved(code)
+
+
 def test_use_pinned_models(env):
     ws, inp, _ = env
     kio.init("nb", "emb", "o/r", "v-test", ws=ws, dev_run=True)
@@ -131,6 +165,26 @@ def test_run_sharded_cpu(env):
     assert len(logs) == 2 and "--shard" in logs[0].read_text()
     with pytest.raises(kio.C2UError, match="shard"):
         kio.run_sharded("probe", "--fail", n=2, gpus=False, poll=1)
+
+
+def test_run_sharded_fail_fast_and_per_shard_time(env):
+    """Shard 1 lỗi ngay: shard 0 (đang chạy dài) phải bị dừng, không chờ hết; thời gian ghi riêng từng shard."""
+    import time
+    ws, _, _ = env
+    (ws / "probe2.py").write_text(
+        "import sys, time\n"
+        "i = sys.argv[sys.argv.index('--shard') + 1].split('/')[0]\n"
+        "if '--fail' in sys.argv and i == '1':\n"
+        "    sys.exit(3)\n"
+        "time.sleep(2 if i == '1' else (120 if '--fail' in sys.argv else 0))\n")
+    kio.init("nb", "x", "o/r", "v-test", ws=ws)
+    kio.run_sharded("probe2", n=2, gpus=False, poll=1)
+    sec = {c["cmd"][-1]: c["seconds"] for c in kio._S["commands"]}
+    assert sec["0/2"] < sec["1/2"] and sec["1/2"] >= 2   # mỗi shard ghi thời gian của chính nó
+    t = time.time()
+    with pytest.raises(kio.C2UError, match=r"shard \[1\]"):
+        kio.run_sharded("probe2", "--fail", n=2, gpus=False, poll=1)
+    assert time.time() - t < 60   # shard 0 (ngủ 120s) đã bị dừng sớm
 
 
 if __name__ == "__main__":

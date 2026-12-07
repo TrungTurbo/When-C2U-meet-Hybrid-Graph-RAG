@@ -319,15 +319,21 @@ def require_approved(*codes: str) -> None:
     spec = _S["ws"] / "Plan" / "99_Dac_ta_cho_AI.md"
     status = {}
     for line in spec.read_text(encoding="utf-8").splitlines():
-        m = re.match(r"\|\s*(ĐX-\d+)\s*\|", line)
+        m = re.match(r"\|\s*(ĐX-\d+[a-z]?)\s*\|", line)   # mã có thể có hậu tố chữ, vd. ĐX-23a
         if m:
             cells = [c.strip() for c in line.strip().strip("|").split("|")]
             status[m.group(1)] = cells[-1]
-    pending = [c for c in codes if "đã duyệt" not in status.get(c, "").lower()]
-    if not pending:
+    missing = [c for c in codes if c not in status]
+    pending = [c for c in codes if c in status and "đã duyệt" not in status[c].lower()]
+    if not missing and not pending:
         print(f"[c2u] ĐX đã duyệt: {', '.join(codes)}")
         return
-    msg = f"Đề xuất chưa duyệt trong SPEC §16: {', '.join(pending)}"
+    parts = []
+    if pending:
+        parts.append(f"Đề xuất chưa duyệt trong SPEC §16: {', '.join(pending)}")
+    if missing:
+        parts.append(f"Không có dòng nào trong bảng SPEC §16 cho: {', '.join(missing)}")
+    msg = "; ".join(parts)
     if _S["dev_run"]:
         print(f"[c2u] CẢNH BÁO (DEV_RUN): {msg}")
     else:
@@ -384,21 +390,48 @@ def run_sharded(module: str, *args, n: int = 2, gpus: bool = True, poll: int = 6
         f = open(log, "w", encoding="utf-8")
         print("$", " ".join(cmd[1:]), f"→ logs/{log.name}", flush=True)
         procs.append((i, subprocess.Popen(cmd, cwd=_S["ws"], env=env, stdout=f, stderr=subprocess.STDOUT), f, log))
+    def _last_line(log):
+        lines = log.read_text(encoding="utf-8", errors="replace").splitlines()
+        return lines[-1].split("\r")[-1][:150] if lines else ""   # tqdm ghi nhiều bản cập nhật trên 1 dòng (\r)
+
+    ended: dict[int, float] = {}   # shard → thời điểm kết thúc, để ghi thời gian thật của từng shard
+    stopped: list[int] = []        # shard bị dừng vì shard khác đã lỗi
     last = time.time()
-    while any(p.poll() is None for _, p, _, _ in procs):
+    while len(ended) < n:
         time.sleep(min(5, poll))
-        if time.time() - last < poll and any(p.poll() is None for _, p, _, _ in procs):
+        newly = [(i, p, log) for i, p, _, log in procs if i not in ended and p.poll() is not None]
+        for i, p, log in newly:
+            ended[i] = time.time()
+            print(f"  [shard {i}] xong (mã {p.returncode}) sau {ended[i] - t:.0f}s | {_last_line(log)}", flush=True)
+        if any(p.returncode not in (None, 0) for _, p, _, _ in procs):
+            # Một shard lỗi thì cả lệnh sẽ lỗi: dừng các shard còn chạy ngay để khỏi tốn quota GPU.
+            # Các module ghi file nguyên tử (tmp + os.replace), nên dừng giữa chừng không để lại file hỏng.
+            for i, p, _, _ in procs:
+                if p.poll() is None:
+                    p.terminate()
+                    stopped.append(i)
+            for i, p, _, _ in procs:
+                try:
+                    p.wait(timeout=30)
+                except subprocess.TimeoutExpired:
+                    p.kill()
+                    p.wait()
+                ended.setdefault(i, time.time())
+            break
+        if time.time() - last < poll:
             continue
         last = time.time()
         for i, p, _, log in procs:
-            lines = log.read_text(encoding="utf-8", errors="replace").splitlines()
-            state = "đang chạy" if p.poll() is None else f"xong (mã {p.returncode})"
-            print(f"  [shard {i}] {state} | {lines[-1][:150] if lines else ''}", flush=True)
+            if i not in ended:
+                print(f"  [shard {i}] đang chạy {time.time() - t:.0f}s | {_last_line(log)}", flush=True)
     failed = []
     for i, p, f, log in procs:
         f.close()
         _S["commands"].append({"cmd": [module, *map(str, args), "--shard", f"{i}/{n}"],
-                               "rc": p.returncode, "seconds": round(time.time() - t, 1)})
+                               "rc": p.returncode, "seconds": round(ended[i] - t, 1)})
+        if i in stopped:
+            print(f"----- shard {i} bị dừng vì shard khác lỗi -----")
+            continue
         if p.returncode != 0:
             failed.append(i)
             tail = log.read_text(encoding="utf-8", errors="replace").splitlines()[-40:]

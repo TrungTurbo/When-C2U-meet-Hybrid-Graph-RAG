@@ -210,4 +210,4 @@ Cách chạy chung của mọi notebook (chạy thử, chạy chính thức, đ�
 * **`src/smoke.py`:** các lệnh `env`, `pin`, `encoders`, `llms`, `refusal` mà NB02 gọi; `pin` ghi `env/models.json` dạng `{hf_id: commit_sha}`.
 * **`src/encode_cache.py`:** SPEC §6 (lưu thêm `G_control_label`, §6.2; nhóm `transforms`/`ext` dùng ở GĐ4, GĐ5, §6.3); hỗ trợ `--shard`, bỏ qua unit đã có file (SPEC §18.4).
 * **`tests/test_data_integrity.py`:** SPEC §15.1.
-* **Đề xuất liên quan, phải được duyệt trước khi dùng:** ĐX-06 (tham số mã hóa), ĐX-07 (mode của `calib_labeled_embs`), ĐX-31 (kiểm tra đồng thuận); ĐX-22, ĐX-23, ĐX-32 cho phần đo tỷ lệ từ chối ở NB02.
+* **Đề xuất liên quan, phải được duyệt trước khi dùng:** ĐX-06 (tham số mã hóa), ĐX-07 (mode của `calib_labeled_embs`), ĐX-31 (kiểm tra đồng thuận); ĐX-22, ĐX-23a, ĐX-32 cho phần đo tỷ lệ từ chối ở NB02.

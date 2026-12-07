@@ -261,7 +261,7 @@ flowchart LR
 2. Commit `configs/models_pinned.json`, ghim vLLM.
 3. NB03 (A) → NB04 (B) → NB05 (B). Song song được:
    * NB06 (B), khi ĐX-15 đã duyệt và hậu tố Zou đã chép vào `configs/transforms.yaml`;
-   * NB08 (A), khi các prompt (ĐX-23) đã duyệt. NB08 chỉ đọc tài liệu index nên không phụ thuộc kết quả GĐ2–GĐ4.
+   * NB08 (A), khi các prompt (ĐX-23b) đã duyệt. NB08 chỉ đọc tài liệu index nên không phụ thuộc kết quả GĐ2–GĐ4.
 4. NB07 (A) → commit `dense_lock.yaml` → tag `lock-dense`.
 5. NB09 (B, sau NB08) → NB10 (B) ∥ NB11 (A) → commit 2 file lock → tag `lock-ext`.
 6. Đăng ký trước (§8.2) → tag `prereg-test`.
@@ -329,12 +329,12 @@ chỗ nào SPEC không nói thì dừng lại và hỏi, không tự đoán.
 - [ ] Viết `src/split_units.py` → NB01 chạy thử → chạy chính thức → share cho B → B kiểm đồng thuận (mục 5 của NB01).
 - [ ] Viết `src/smoke.py` → NB02 (A `full`, B `env`) → commit `configs/models_pinned.json`, ghim vLLM.
 - [ ] Duyệt ĐX trước giai đoạn cần tới nó. Mục cuối "Dành cho AI" của mỗi file GĐ liệt kê các ĐX liên quan; ô tiêu đề của mỗi notebook cũng vậy.
-- [ ] Duyệt ĐX-22, ĐX-23, ĐX-32, rồi chạy NB02 với `RUN_REFUSAL = True`; ghi quyết định vào `DEVIATIONS.md`.
+- [ ] Duyệt ĐX-22, ĐX-23a, ĐX-32 (đã duyệt 07/12/2026), rồi chạy NB02 với `RUN_REFUSAL = True`; ghi quyết định vào `DEVIATIONS.md`.
 
 ### 8.2. Đăng ký trước (trước tag `prereg-test`; GĐ6 §2)
 
 - [ ] `configs/dense_lock.yaml`, `hybrid_lock.yaml`, `graph_lock.yaml` đã commit (tag `lock-dense`, `lock-ext`).
-- [ ] `configs/prompts/*.txt` đã khóa (ĐX-23).
+- [ ] `configs/prompts/*.txt` đã khóa (ĐX-23a: `P-ATK-*`, đã có; ĐX-23b: các prompt còn lại).
 - [ ] Danh sách chỉ số và giả thuyết H1–H5 (GĐ6 §2) đã commit vào `records/prereg.md`.
 - [ ] Hash của mọi file test: `records/split/ARTIFACT.json` (từ NB01 chính thức) đã commit.
 - [ ] Quyết định ĐX-32 đã ghi trong `DEVIATIONS.md`.

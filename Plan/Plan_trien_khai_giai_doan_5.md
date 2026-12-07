@@ -204,4 +204,4 @@ kio.run_sharded("src.build_e2e_data", "--datasets", *DATASETS, n=2, gpus=True)  
   * Từ khóa khớp theo **nguyên từ** bằng hàm `kw_match` (SPEC §2.3). Dùng cho bộ lọc câu hỏi 2-hop và phân tầng ArXiv.
   * Đồ thị **vô hướng**. Cạnh passage–thực thể và thực thể–thực thể đi hai chiều, ma trận `Wb` đối xứng, để PPR đi được từ thực thể về passage (SPEC §11.1).
 * **Các module đánh giá `raise` nếu được gọi với `stage="test"`** (SPEC §0.2 quy tắc 5).
-* **Đề xuất liên quan, phải được duyệt trước khi dùng:** ĐX-18, ĐX-19, ĐX-20, ĐX-21, ĐX-22, ĐX-23, ĐX-24, ĐX-26.
+* **Đề xuất liên quan, phải được duyệt trước khi dùng:** ĐX-18, ĐX-19, ĐX-20, ĐX-21, ĐX-22, ĐX-23b, ĐX-24, ĐX-26.

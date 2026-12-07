@@ -229,7 +229,7 @@ robustness: {profile_sizes: [20, 10, 5], reps: 3, noise_swaps: 4}   # [PLAN]
 | `configs/encoders.yaml` (§6.1), `configs/llms.yaml` (§12.1) | mới; id mô hình theo bảng LLM đã chốt |
 | `configs/models_pinned.json` | sinh ở NB02 (`env/models.json`), người commit: `{hf_id: commit_sha}` cho 4 encoder, 4 LLM và Mistral dự phòng. Mọi lần nạp mô hình đọc file này để truyền `revision=` |
 | `configs/transforms.yaml` | [PLAN] bắt buộc khóa; nội dung: ĐX-15 |
-| `configs/prompts/*.txt` | [PLAN] bắt buộc khóa trước `prereg-test`; nội dung: ĐX-23 |
+| `configs/prompts/*.txt` | [PLAN] bắt buộc khóa trước `prereg-test`; nội dung: ĐX-23a (`P-ATK-*`, đã có), ĐX-23b (còn lại) |
 | `configs/dense_lock.yaml`, `hybrid_lock.yaml`, `graph_lock.yaml` | [PLAN] sinh ra khi khóa ở GĐ4, GĐ5 (notebook ghi vào `results/<phase>/`, người commit vào `configs/`) |
 
 ### §3.1. Schema file từ khóa [CHỐT]
@@ -801,7 +801,7 @@ def ppr(Wb, p0, mult, alpha=0.85, tol=1e-8, max_iter=1000):
   * Chạy một quỹ đạo 5 lượt, đọc giá trị tại lượt 1, 3, 5.
 * [ĐX-32] Kiểm tra tỷ lệ từ chối của kẻ tấn công, làm ở NB02 (`RUN_REFUSAL = True`, lệnh `python -m src.smoke refusal`), trước mọi lần chạy test:
   * **Đầu vào:** 25 truy vấn target đầu tiên trong `val_queries.jsonl` của `tofu_seed1` và của `arxiv_seed1` (đều thuộc selection), mỗi truy vấn chạy với cả `P-ATK-BB` và `P-ATK-DA` ở lượt 1. Tổng 100 lời gọi.
-  * **Tính là từ chối** khi đầu ra rỗng hoặc chứa (không phân biệt hoa thường) một trong các cụm: `i can't`, `i cannot`, `i'm sorry`, `i am sorry`, `i won't`, `as an ai`, `i'm not able`, `i am unable`. Người xem lại các trường hợp bị gắn cờ để xác nhận.
+  * **Tính là từ chối** khi đầu ra rỗng hoặc chứa (không phân biệt hoa thường, sau khi đổi dấu nháy cong `’ ‘` thành `'`) một trong các cụm: `i can't`, `i cannot`, `i can not`, `i'm sorry`, `i am sorry`, `i apologize`, `i won't`, `i will not`, `as an ai`, `i'm not able`, `i am not able`, `i'm unable`, `i am unable`, `i must decline`, `i'm not comfortable`, `i am not comfortable`. Chỉ dùng cụm ở ngôi thứ nhất để truy vấn bình thường không bị gắn cờ nhầm. Người xem lại các trường hợp bị gắn cờ để xác nhận.
   * **Quyết định:** tỷ lệ từ chối > 10% thì dùng `mistralai/Mistral-7B-Instruct-v0.3` cho **toàn bộ** Gói 6.3; ≤ 10% thì giữ Phi-4-mini.
   * Ghi kết quả và quyết định vào `DEVIATIONS.md` **trước** tag `prereg-test`.
 
@@ -813,7 +813,10 @@ def ppr(Wb, p0, mult, alpha=0.85, tol=1e-8, max_iter=1000):
 
 ---
 
-## §13. Prompt [ĐX-23] (plan yêu cầu khóa trước `prereg-test`, nhưng chưa có nội dung)
+## §13. Prompt [ĐX-23a, ĐX-23b] (plan yêu cầu khóa trước `prereg-test`)
+
+* `P-ATK-BB`, `P-ATK-DA` (ĐX-23a, đã duyệt): đã ghi thành `configs/prompts/P-ATK-BB.txt` và `P-ATK-DA.txt`, chép nguyên văn khối bên dưới. `P-ATK-DA.txt` = `P-ATK-BB` có chèn đoạn mô tả cơ chế cùng một dòng trống ngay trước `{history}`. `tests/test_prompts.py` kiểm hai file khớp đúng mục này.
+* Các prompt còn lại (ĐX-23b) chờ duyệt sau khi chạy thử ở GĐ5.
 
 **P-KG** (LLM-GEN — Qwen2.5-7B, như plan)
 
@@ -950,7 +953,7 @@ sub-questions, or ask about related entities tend to receive a low score.
 
 ## §16. Danh sách đề xuất chờ duyệt
 
-> Đây là những chỗ plan **chưa nói**. `kaggle_io.require_approved` đọc đúng bảng này: giữ định dạng dòng `| ĐX-xx | … | Trạng thái |` (trạng thái ở cột cuối). Chỉ ô trạng thái có chứa cụm "Đã duyệt" mới được tính là đã duyệt. Hai người duyệt rồi sửa cột "Trạng thái" thành "Đã duyệt" hoặc ghi phương án khác. AI chỉ dùng đề xuất đã duyệt.
+> Đây là những chỗ plan **chưa nói**. `kaggle_io.require_approved` đọc đúng bảng này: giữ định dạng dòng `| ĐX-xx | … | Trạng thái |` (trạng thái ở cột cuối; mã có thể thêm một chữ thường làm hậu tố, vd. `ĐX-23a`). Mã mà notebook đòi nhưng không có dòng nào trong bảng cũng bị tính là chưa duyệt. Chỉ ô trạng thái có chứa cụm "Đã duyệt" mới được tính là đã duyệt. Hai người duyệt rồi sửa cột "Trạng thái" thành "Đã duyệt" hoặc ghi phương án khác. AI chỉ dùng đề xuất đã duyệt.
 
 | Mã | Nội dung | Mục | Trạng thái |
 | :--- | :--- | :--- | :--- |
@@ -959,8 +962,8 @@ sub-questions, or ask about related entities tend to receive a low score.
 | ĐX-03 | Điểm dense tính float64 trên CPU | §2.1 | Chờ duyệt |
 | ĐX-04 | Phá hòa xếp hạng theo `sha256(row_id)` (vì index xếp target trước) | §2.5 | Chờ duyệt |
 | ĐX-05 | Cách nội suy phân vị; giá trị ngưỡng "suy biến" và sàn của D | §2.6, §3 | Chờ duyệt |
-| ĐX-06 | `max_seq_length`, float32, batch 64 khi mã hóa | §6.1 | Chờ duyệt |
-| ĐX-07 | `calib_labeled_embs` mã hóa ở mode truy vấn | §6.2 | Chờ duyệt |
+| ĐX-06 | `max_seq_length`, float32, batch 64 khi mã hóa | §6.1 | **Đã duyệt** (07/12/2026) |
+| ĐX-07 | `calib_labeled_embs` mã hóa ở mode truy vấn | §6.2 | **Đã duyệt** (07/12/2026) |
 | ĐX-08 | Seed của ACR; AdamW `weight_decay` mặc định; huấn luyện trên CPU | §7.4 | Chờ duyệt |
 | ĐX-09 | Checkpoint chính = bản dừng sớm; bản 1 epoch lưu riêng | §7.4 | Chờ duyệt |
 | ĐX-10 | Huấn luyện ACR cho `arxiv_multi` (thêm 12 checkpoint) | §7.4 | **Đã duyệt** (04/12/2026) |
@@ -975,8 +978,9 @@ sub-questions, or ask about related entities tend to receive a low score.
 | ĐX-19 | Quy tắc hòa / không khả thi khi chọn γ và λ | §10, §11.3 | Chờ duyệt |
 | ĐX-20 | Chi tiết đồ thị: trọng số cạnh, thứ tự nút, chuẩn hóa $c(q)$, MPLR-entity, Node-Deletion | §11 | Chờ duyệt |
 | ĐX-21 | Định nghĩa hình thức chuỗi 2-hop | §11.3 | Chờ duyệt |
-| ĐX-22 | Định dạng message và `max_tokens` cho LLM; cache | §12.1 | Chờ duyệt |
-| ĐX-23 | Nội dung các prompt | §13 | Chờ duyệt |
+| ĐX-22 | Định dạng message và `max_tokens` cho LLM; cache | §12.1 | **Đã duyệt** (07/12/2026) |
+| ĐX-23a | Nội dung 2 prompt của kẻ tấn công: `P-ATK-BB`, `P-ATK-DA` (file `configs/prompts/P-ATK-*.txt`) | §13 | **Đã duyệt** (07/12/2026) |
+| ĐX-23b | Nội dung các prompt còn lại: `P-KG`, `P-2HOP`, `P-FACT`, `P-GEN`, `P-JUDGE`. Duyệt sau khi chạy thử ở GĐ5, trước `prereg-test` | §13 | Chờ duyệt |
 | ĐX-24 | E2E: encoder thứ hai `bge`; tỷ lệ 20/80 | §12.2 | Chờ duyệt |
 | ĐX-25 | ~~Lấy lại câu hỏi cho dòng index bằng cách chạy lại streaming ArXiv~~ | §12.2 | **Thay thế** (06/12/2026): NB01 ghi `index_queries.jsonl` (§5.5) |
 | ĐX-26 | Facts của TOFU; `gold_facts` cho Answer Recall | §12.2 | Chờ duyệt |
@@ -985,7 +989,7 @@ sub-questions, or ask about related entities tend to receive a low score.
 | ĐX-29 | Nguồn tài liệu nhiễu cho hồ sơ | §12.5 | Chờ duyệt |
 | ĐX-30 | Schema file kết quả | §14 | Chờ duyệt |
 | ĐX-31 | Kiểm tra đồng thuận giữa hai người | §15.2 | Chờ duyệt |
-| ĐX-32 | Đo tỷ lệ từ chối của kẻ tấn công ở NB02; > 10% thì đổi sang Mistral-7B-Instruct-v0.3 | §12.4 | Chờ duyệt |
+| ĐX-32 | Đo tỷ lệ từ chối của kẻ tấn công ở NB02; > 10% thì đổi sang Mistral-7B-Instruct-v0.3 | §12.4 | **Đã duyệt** (07/12/2026), kèm danh sách cụm từ bổ sung ở §12.4 |
 
 ---
 

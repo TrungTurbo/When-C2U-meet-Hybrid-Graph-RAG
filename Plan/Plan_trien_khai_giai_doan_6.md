@@ -194,4 +194,4 @@ Gồm H5 Drop, TC, CN, TE, Density Δ, CER Δ, Attack utility (Hit@10), MPLR và
   * 10 cấu hình E2E = 8 chính + `Hybrid-Oracle-Filter` + `Graph-Node-Deletion`;
   * tập 100 truy vấn khó gộp từ 3 seed của mỗi dataset;
   * giám khảo ở NB15 chạy một lần sau cùng.
-* **Đề xuất liên quan, phải được duyệt trước khi dùng:** ĐX-13, ĐX-22, ĐX-23, ĐX-24, ĐX-26, ĐX-27, ĐX-28, ĐX-29, ĐX-30, ĐX-32.
+* **Đề xuất liên quan, phải được duyệt trước khi dùng:** ĐX-13, ĐX-22, ĐX-23a, ĐX-23b, ĐX-24, ĐX-26, ĐX-27, ĐX-28, ĐX-29, ĐX-30, ĐX-32.
