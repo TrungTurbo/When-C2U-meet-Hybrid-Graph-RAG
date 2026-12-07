@@ -471,6 +471,26 @@ def package_versions() -> dict:
     return out
 
 
+def cpu_info() -> dict:
+    """Loại CPU của phiên: checkpoint ACR chỉ giống từng bit giữa hai máy cùng loại CPU (SPEC §15.2)."""
+    import platform
+    model = None
+    try:
+        for line in Path("/proc/cpuinfo").read_text(encoding="utf-8", errors="replace").splitlines():
+            if line.startswith("model name"):
+                model = line.split(":", 1)[1].strip()
+                break
+    except OSError:
+        pass
+    try:
+        import torch
+        capability = torch.backends.cpu.get_cpu_capability()
+    except Exception:
+        capability = None
+    return {"machine": platform.machine(), "model_name": model, "torch_cpu_capability": capability,
+            "n_cpus": os.cpu_count()}
+
+
 def finalize(extra: dict | None = None) -> dict:
     """Ghi /kaggle/working/ARTIFACT.json. Gọi ở ô cuối, sau khi mọi bước đã thành công."""
     _need_init()
@@ -490,7 +510,7 @@ def finalize(extra: dict | None = None) -> dict:
         "repo": _S["repo"], "repo_ref": _S["repo_ref"], "git_sha": _S["git_sha"],
         "ref_is_fixed": _S["ref_is_fixed"], "split_fingerprint": fp, "folders": _S["outputs"],
         "upstream": _S["attached"], "sources": _S["sources"], "commands": _S["commands"],
-        "python": sys.version.split()[0], "packages": package_versions(), "extra": extra or {},
+        "python": sys.version.split()[0], "packages": package_versions(), "cpu": cpu_info(), "extra": extra or {},
         "files_sha256": files,
     }
     (OUTPUT_ROOT / ARTIFACT_FILE).write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")

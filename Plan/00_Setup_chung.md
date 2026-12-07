@@ -217,7 +217,7 @@ Sau đó notebook chỉ gọi `kio.run_module("src.<module>", ...)` hoặc `kio.
 | 01 | `01_split.ipynb` | `c2u-01-split` | 1 (1.2) | A; B chạy lại để kiểm đồng thuận | CPU | 4 Kaggle Dataset (§2) | `processed_splits/`, `manifests/` | ≤ 1 giờ CPU |
 | 02 | `02_smoke.ipynb` | `c2u-02-smoke` | 0–1 | A (`full`), B (`env`) | GPU T4×2 | 01 (chỉ khi đo tỷ lệ từ chối) | `env/` (revision mô hình, notebook sau gắn làm Input) | ~25 phút GPU (đo 07/12/2026: 21 phút); B ≤ 20 phút |
 | 03 | `03_encode.ipynb` | `c2u-03-encode` | 1 (1.3–1.4) | A | GPU T4×2 | 01 | `cache_embeddings/` | 1–2 giờ GPU |
-| 04 | `04_acr.ipynb` | `c2u-04-acr` | 2 | B | CPU | 01, 03 | `checkpoints/` | 1–3 giờ CPU |
+| 04 | `04_acr.ipynb` | `c2u-04-acr` | 2 | B | CPU | 01, 03 | `checkpoints/` | khoảng 15–40 phút CPU |
 | 05 | `05_dryrun.ipynb` | `c2u-05-dryrun` | 3 (3.5) | B | CPU | 01, 03, 04 | `dryrun/` | < 30 phút CPU |
 | 06 | `06_encode_transforms.ipynb` | `c2u-06-encode-transforms` | 4 (4.2) | B | GPU T4×2 | 01 | `cache_embeddings_transforms/` | ≤ 1 giờ GPU |
 | 07 | `07_dense.ipynb` | `c2u-07-dense` | 4 (4.1–4.4) | A | CPU | 01, 03, 04, 06 | `results/dense/` → tag `lock-dense` | 1–2 giờ CPU |

@@ -99,7 +99,7 @@
 
 | Notebook | Tài khoản | Accelerator | Đầu vào (Notebook Output) | Đầu ra | Ước lượng |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **NB04** `c2u-04-acr` | B | CPU | NB01 `c2u-01-split`, NB03 `c2u-03-encode` | `checkpoints/`: 60 `acr_<unit>.pt` + 60 `acr_<unit>_ep1.pt` + `acr_summary.csv` | 1–3 giờ CPU |
+| **NB04** `c2u-04-acr` | B | CPU | NB01 `c2u-01-split`, NB03 `c2u-03-encode` | `checkpoints/`: 60 `acr_<unit>.pt` + 60 `acr_<unit>_ep1.pt` + `acr_summary.csv` | khoảng 15–40 phút CPU (máy local 4 tiến trình: 6,5 phút, 08/12/2026) |
 
 Notebook gọi (mỗi tiến trình CPU một luồng, unit chia theo `--shard`, SPEC §18.4):
 

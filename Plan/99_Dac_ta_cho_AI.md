@@ -496,6 +496,12 @@ L = (tri + 1.0 * align + 0.02 * ent).mean()
 * [PLAN] **Epoch 0 = đánh giá trước khi huấn luyện.**
   * Plan GĐ2 có tiêu chí nghiệm thu *"val total loss ở epoch tốt nhất thấp hơn epoch 0"*. Vì vậy phải tính loss train và val **trước** bước cập nhật đầu tiên và ghi vào `history[0]`. Các epoch huấn luyện đánh số từ 1.
   * Áp dụng cho cả bản dừng sớm lẫn bản `max_epochs=1`. Với bản 1 epoch, tiêu chí là "epoch 1 thấp hơn epoch 0".
+* [CHỐT 08/12/2026: người dùng quyết những chỗ plan không nói]
+  * **Chia 90/10 theo dòng**, kể cả MNLI (dù nhiều dòng chung premise): `n_val = round(0.1·n)`, `perm = rng.permutation(n)`, val = `perm[:n_val]`, train = phần còn lại (cả hai sắp tăng dần).
+  * **d⁻ bốc trong phần của chính nó:** bộ ba train bốc trong 90% train, bộ ba val bốc trong 10% val; d⁻ ≠ chính dòng đó. Mỗi lần bốc: `r = rng.integers(0, m-1)`, `j = r if r < pos else r+1`, duyệt các dòng theo thứ tự chỉ số.
+  * **d⁻ của val bốc một lần rồi giữ cố định** cho mọi epoch, để val loss giữa các epoch so được với nhau. Ở epoch 0, rng `acr_neg/0` bốc val trước, rồi train (bộ ba train này chỉ dùng cho số liệu epoch 0).
+  * **Loss train của epoch e ≥ 1** = trung bình theo dòng của loss các batch trong epoch đó (trong lúc cập nhật). Loss val = trung bình theo dòng trên cả tập val, sau epoch.
+  * **Dừng sớm và chọn bản chính:** sau mỗi epoch gọi `scheduler.step(val_total)`. Bản chính là epoch có val total **nhỏ nhất trong các epoch ≥ 1** (giảm chặt mới tính là tốt hơn). Dừng khi 2 epoch liên tiếp không tốt hơn. Tiêu chí "thấp hơn epoch 0" do `--summary` kiểm.
 * [ĐX-08] Seed:
   * chia 90/10: `derive_seed(k, dataset, "acr_split")`;
   * khởi tạo $A$: `derive_seed(k, dataset, encoder, "acr_init")`;
@@ -505,11 +511,11 @@ L = (tri + 1.0 * align + 0.02 * ent).mean()
   Các tham số AdamW còn lại để mặc định (`weight_decay=0.01`). Chạy CPU, `torch.use_deterministic_algorithms(True)`, 1 luồng, để kết quả giống từng bit giữa hai người.
 * [ĐX-09] Checkpoint dùng ở GĐ3–6 = bản dừng sớm (val loss thấp nhất); bản 1 epoch lưu thành `_ep1.pt`.
 * [ĐX-10 — **đã duyệt**] `arxiv_multi` cũng huấn luyện ACR trên `train_acr` của chính nó (2.000 dòng control). Thêm 12 checkpoint, **tổng 60 unit** (48 đơn + 12 K=4). Lý do: dữ liệu huấn luyện chắc chắn không trùng dữ liệu đánh giá của unit K=4. Nếu dùng lại ACR của unit đơn, hai split lấy mẫu riêng nên có thể trùng.
-* [ĐX-11] MNLI: $d^-$ phải có văn bản tài liệu khác $d^+$ (so `compute_text_hash`); nếu trùng thì bốc lại.
+* [ĐX-11] $d^-$ phải có văn bản tài liệu khác $d^+$ (so `compute_text_hash`); nếu trùng thì bốc lại. Áp cho **cả 4 bộ** (quyết định 08/12/2026). Trên bộ split chính thức chỉ MNLI có văn bản trùng (khoảng 610 văn bản cho 1.800 dòng, xác suất trùng khoảng 0,11% mỗi lần bốc), nên với 3 bộ còn lại kết quả giống hệt như khi không kiểm.
 
 ### §7.5. Checkpoint và head suy luận [PLAN]
 
-* `checkpoints/acr_<unit_id>.pt` gồm: $A$ đã chuẩn hóa hàng, $W$, config, lịch sử loss, sha256 của `train_acr.jsonl`.
+* `checkpoints/acr_<unit_id>.pt` gồm: $A$ đã chuẩn hóa hàng, $W$, config, lịch sử loss, sha256 của `train_acr.jsonl`. Thêm: sha256 của file cache embedding, `best_epoch`, `epochs_run`, `stopped_early`, công thức seed, `n_train`/`n_val`, số lần bốc lại d⁻ mỗi epoch, `cpu` (loại CPU, phiên bản torch, số luồng).
 * Head suy luận: `w_q = softmax(((q @ W) @ A.T) / 0.1)`, float32.
 
 ---
@@ -946,7 +952,7 @@ sub-questions, or ask about related entities tend to receive a low score.
 | :--- | :--- | :--- |
 | `processed_splits/*` | tài khoản B chạy NB01 trên cùng version 4 dataset nguồn, gắn thêm Output NB01 của A; `kaggle_io.compare_with_peer()` | `split_fingerprint` giống nhau, 0 file khác |
 | `cache_embeddings/tofu_seed1_minilm.pt` | mã hóa lại trên tài khoản kia | $\max\lvert\Delta\rvert \le 10^{-5}$ |
-| ACR `tofu_seed1_minilm` (CPU, nếu duyệt ĐX-08) | huấn luyện lại | giống từng bit |
+| ACR `tofu_seed1_minilm` (CPU, ĐX-08) | huấn luyện lại; `python -m src.train_acr --compare <a.pt> <b.pt>` | cùng loại CPU (`cpu.torch_cpu_capability` và `cpu.model_name` trong checkpoint): giống từng bit. Khác loại CPU: thư viện torch chọn đường tính theo CPU nên chấp nhận $\max\lvert\Delta A\rvert, \max\lvert\Delta W\rvert \le 10^{-4}$, val loss lệch $\le 10^{-5}$, cùng `best_epoch` và cùng sha256 đầu vào |
 | $g$, $z_0$, $z_1$, $q'$ của unit đó | tính lại | $\le 10^{-10}$; $q'$ $\le 10^{-6}$ |
 
 ---
@@ -967,7 +973,7 @@ sub-questions, or ask about related entities tend to receive a low score.
 | ĐX-08 | Seed của ACR; AdamW `weight_decay` mặc định; huấn luyện trên CPU | §7.4 | **Đã duyệt** (08/12/2026) |
 | ĐX-09 | Checkpoint chính = bản dừng sớm; bản 1 epoch lưu riêng | §7.4 | **Đã duyệt** (08/12/2026) |
 | ĐX-10 | Huấn luyện ACR cho `arxiv_multi` (thêm 12 checkpoint) | §7.4 | **Đã duyệt** (04/12/2026) |
-| ĐX-11 | MNLI: $d^-$ phải khác văn bản với $d^+$ | §7.4 | **Đã duyệt** (08/12/2026) |
+| ĐX-11 | $d^-$ phải khác văn bản với $d^+$ (cả 4 bộ; chỉ MNLI có văn bản trùng) | §7.4 | **Đã duyệt** (08/12/2026) |
 | ĐX-12 | ~~Own-label chỉ đếm tài liệu không phải target~~ | §9.1 | **Không duyệt** (04/12/2026): lệch công thức CN của bài báo |
 | ĐX-13 | Seed bootstrap; công thức p-value cho Holm | §9.3 | Chờ duyệt |
 | ĐX-14 | Định nghĩa vận hành các baseline | §9.4 | Chờ duyệt |

@@ -200,6 +200,7 @@ def test_pinned_models_from_official_nb02_like_later_notebooks(env):
     meta = kio.finalize()
     assert meta["upstream"]["env"]["notebook"] == "nb-env" and meta["upstream"]["env"]["dev_run"] is False
     assert meta["packages"]["pyyaml"] and "vllm" in meta["packages"]   # phiên bản gói được ghi lại
+    assert meta["cpu"]["machine"] and "torch_cpu_capability" in meta["cpu"]   # loại CPU (SPEC §15.2)
     # notebook ở chế độ DEV_RUN (NB13–15 chọn stage) cũng dùng được bản chính thức
     fresh(dev_run=True)
     assert kio.use_pinned_models() == "env"
