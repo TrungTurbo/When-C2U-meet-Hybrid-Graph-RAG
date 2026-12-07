@@ -105,6 +105,24 @@ def test_require_approved_and_tag(env):
     kio.require_approved("ĐX-02")  # DEV_RUN: chỉ cảnh báo
 
 
+def test_use_pinned_models(env):
+    ws, inp, _ = env
+    kio.init("nb", "emb", "o/r", "v-test", ws=ws, dev_run=True)
+    with pytest.raises(kio.C2UError, match="c2u-02-smoke"):
+        kio.use_pinned_models()
+    _fake_artifact(inp / "smoke", "env", ["env"], fp=None, dev=True)
+    (inp / "smoke" / "env" / "models.json").write_text(json.dumps({"BAAI/bge-base-en-v1.5": "a" * 40}))
+    assert kio.use_pinned_models() == "env"
+    assert json.loads((ws / kio.PINNED_FILE).read_text()) == {"BAAI/bge-base-en-v1.5": "a" * 40}
+    assert kio._S["attached"]["env"]["dev_run"] is True
+    assert kio.use_pinned_models() == "repo"  # đã có file thì không gắn lại
+    # chạy chính thức: không nhận bản DEV_RUN của NB02
+    (ws / kio.PINNED_FILE).unlink()
+    kio.init("nb", "emb", "o/r", "v-test", ws=ws, dev_run=False)
+    with pytest.raises(kio.C2UError, match="DEV_RUN"):
+        kio.use_pinned_models()
+
+
 def test_run_sharded_cpu(env):
     ws, _, out = env
     kio.init("nb", "x", "o/r", "v-test", ws=ws)

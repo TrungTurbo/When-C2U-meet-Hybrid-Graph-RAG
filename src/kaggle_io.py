@@ -271,6 +271,39 @@ def require_files(*paths: str) -> None:
         raise C2UError(f"Repo tại {_S['repo_ref']} thiếu: {missing}")
 
 
+PINNED_FILE = "configs/models_pinned.json"
+
+
+def use_pinned_models() -> str:
+    """Bảo đảm có ``configs/models_pinned.json`` trong WS; trả về nguồn đã dùng ("repo" hoặc "env").
+
+    Ưu tiên file đã commit trong repo. Repo chưa có thì lấy ``env/models.json`` từ output NB02
+    (Add Input → Notebook Output → c2u-02-smoke): gắn hiện vật 'env' (được ghi vào ``upstream``
+    của ARTIFACT.json; chạy chính thức không nhận bản DEV_RUN) rồi chép vào WS.
+    """
+    _need_init()
+    dst = _S["ws"] / PINNED_FILE
+    if dst.exists():
+        print(f"[c2u] revision mô hình ← {PINNED_FILE} (repo @ {_S['repo_ref']})")
+        return "repo"
+    if "env" not in scan_artifacts():
+        raise C2UError(
+            f"Repo tại {_S['repo_ref']} thiếu {PINNED_FILE}. Commit file này, hoặc "
+            f"Add Input → Notebook Output → {PRODUCERS['env']} (lấy env/models.json)."
+        )
+    attach("env")
+    src = _S["ws"] / "env" / "models.json"
+    if not src.exists():
+        raise C2UError(f"Hiện vật 'env' không có env/models.json: {PRODUCERS['env']} phải chạy bước 'pin' (MODE='full').")
+    data = json.loads(src.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or not data:
+        raise C2UError("env/models.json rỗng hoặc sai dạng {hf_id: sha}.")
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(src, dst)
+    print(f"[c2u] revision mô hình ← env/models.json của {PRODUCERS['env']} ({len(data)} mô hình) → {PINNED_FILE}")
+    return "env"
+
+
 def require_tag(tag: str) -> None:
     """REPO_REF phải chứa tag (vd. lock-dense, prereg-test)."""
     _need_init()
