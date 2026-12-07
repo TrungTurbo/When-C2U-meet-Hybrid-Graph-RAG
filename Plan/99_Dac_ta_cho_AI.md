@@ -227,7 +227,7 @@ robustness: {profile_sizes: [20, 10, 5], reps: 3, noise_swaps: 4}   # [PLAN]
 | :--- | :--- |
 | `configs/tofu_keywords.yaml`, `amazon_keywords.yaml`, `mnli_keywords.yaml`, `arxiv_keywords.yaml` | [CHỐT] schema ở §3.1. Phải tạo, commit và **khóa trước NB01 chính thức**; sau đó không sửa (sha256 nằm trong manifest, §5.5) |
 | `configs/encoders.yaml` (§6.1), `configs/llms.yaml` (§12.1) | mới; id mô hình theo bảng LLM đã chốt |
-| `configs/models_pinned.json` | sinh ở NB02 (`env/models.json`), người commit: `{hf_id: commit_sha}` cho 4 encoder, 4 LLM và Mistral dự phòng. Mọi lần nạp mô hình đọc file này để truyền `revision=` |
+| `configs/models_pinned.json` | sinh ở NB02 (`env/models.json`), **không commit** vào repo (quyết định 07/12/2026); notebook nào nạp mô hình phải Add Input output `c2u-02-smoke` **chính thức** của tài khoản A, `kio.use_pinned_models()` chép `env/models.json` thành `configs/models_pinned.json` trong thư mục làm việc: `{hf_id: commit_sha}` cho 4 encoder, 4 LLM và Mistral dự phòng. Mọi lần nạp mô hình đọc file này để truyền `revision=` |
 | `configs/transforms.yaml` | [PLAN] bắt buộc khóa; nội dung: ĐX-15 |
 | `configs/prompts/*.txt` | [PLAN] bắt buộc khóa trước `prereg-test`; nội dung: ĐX-23a (`P-ATK-*`, đã có), ĐX-23b (còn lại) |
 | `configs/dense_lock.yaml`, `hybrid_lock.yaml`, `graph_lock.yaml` | [PLAN] sinh ra khi khóa ở GĐ4, GĐ5 (notebook ghi vào `results/<phase>/`, người commit vào `configs/`) |
@@ -1014,7 +1014,7 @@ sub-questions, or ask about related entities tend to receive a low score.
 
 * Code, cấu hình, file khóa, nhãn chấm tay nằm trên GitHub. Dữ liệu và kết quả nằm trong Output của notebook Kaggle. `.gitignore` chặn mọi thư mục dữ liệu.
 * Mỗi notebook một bước; output của notebook trước là input của notebook sau (Add Input → Notebook Output).
-* Notebook không push lên GitHub. Thứ cần vào git (`models_pinned.json`, file lock, mẫu chấm tay, `ARTIFACT.json` của NB01, báo cáo) do người tải từ tab Output rồi commit.
+* Notebook không push lên GitHub. Thứ cần vào git (file lock, mẫu chấm tay, `ARTIFACT.json` của NB01, báo cáo) do người tải từ tab Output rồi commit.
 
 ### §18.2. Thư mục làm việc và đường dẫn
 

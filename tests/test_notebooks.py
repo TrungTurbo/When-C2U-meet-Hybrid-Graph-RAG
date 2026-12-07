@@ -68,6 +68,16 @@ def test_checks_before_first_heavy_step(name):
     assert not late, late
 
 
+@pytest.mark.parametrize("name", ALL)
+def test_model_notebooks_list_nb02_input(name):
+    """Repo không commit models_pinned.json: notebook nào gọi use_pinned_models phải ghi c2u-02-smoke ở dòng Đầu vào."""
+    code = "".join(_src(c) for c in _cells(name)[3:] if c["cell_type"] == "code")
+    if "kio.use_pinned_models(" not in code:
+        return
+    row = next(l for l in _cells(name)[0]["source"] if l.startswith("| Đầu vào |"))
+    assert "`c2u-02-smoke`" in row, row
+
+
 def test_nb02_refusal_on_by_default_for_account_a():
     cfg = _config("02_smoke")
     assert cfg["MODE"] == "full" and cfg["RUN_REFUSAL"] is True

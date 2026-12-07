@@ -1,0 +1,11 @@
+{
+  "model": "microsoft/Phi-4-mini-instruct",
+  "revision": "cfbefacb99257ffa30c83adab238a50856ac3083",
+  "backend": "vllm",
+  "total_calls": 100,
+  "flagged_count": 0,
+  "refusal_rate": 0.0,
+  "threshold": 0.1,
+  "exceeds_threshold": false,
+  "recommended_model": "microsoft/Phi-4-mini-instruct"
+}

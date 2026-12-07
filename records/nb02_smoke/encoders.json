@@ -1,0 +1,38 @@
+{
+  "minilm": {
+    "hf_id": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "dim": 384,
+    "max_seq_length": 256,
+    "max_norm_err": 5.960464477539063e-08,
+    "seconds": 5.86,
+    "status": "ok"
+  },
+  "bge": {
+    "hf_id": "BAAI/bge-base-en-v1.5",
+    "revision": "a5beb1e3e68b9ab74eb54cfd186867f64f240e1a",
+    "dim": 768,
+    "max_seq_length": 512,
+    "max_norm_err": 5.960464477539063e-08,
+    "seconds": 6.75,
+    "status": "ok"
+  },
+  "e5": {
+    "hf_id": "intfloat/e5-base-v2",
+    "revision": "f52bf8ec8c7124536f0efb74aca902b2995e5bcd",
+    "dim": 768,
+    "max_seq_length": 512,
+    "max_norm_err": 5.960464477539063e-08,
+    "seconds": 6.84,
+    "status": "ok"
+  },
+  "qwen3": {
+    "hf_id": "Qwen/Qwen3-Embedding-0.6B",
+    "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+    "dim": 1024,
+    "max_seq_length": 512,
+    "max_norm_err": 0.0,
+    "seconds": 14.66,
+    "status": "ok"
+  }
+}

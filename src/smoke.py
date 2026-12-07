@@ -480,7 +480,6 @@ def _generate_with_vllm(
     if llm_entry.get("quantization"):
         llm_kwargs["quantization"] = str(llm_entry["quantization"])
 
-    t0 = time.time()
     llm = LLM(**llm_kwargs)
     try:
         params = SamplingParams(temperature=0.0, max_tokens=max_new_tokens)
@@ -490,6 +489,8 @@ def _generate_with_vllm(
                 gen_kwargs["use_tqdm"] = False
         except Exception:
             pass
+        # Chỉ đo thời gian sinh (giống nhánh transformers): tải trọng số và khởi tạo engine không tính vào tok/s.
+        t0 = time.time()
         outputs = llm.generate(formatted, params, **gen_kwargs)
         elapsed = time.time() - t0
 

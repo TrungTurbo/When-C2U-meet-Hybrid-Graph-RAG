@@ -1,0 +1,54 @@
+{
+  "gen": {
+    "hf_id": "Qwen/Qwen2.5-7B-Instruct-AWQ",
+    "revision": "b25037543e9394b818fdfca67ab2a00ecc7dd641",
+    "backend": "vllm",
+    "vllm_error": null,
+    "n_prompts": 8,
+    "generated_tokens": 390,
+    "seconds": 118.13,
+    "tokens_per_sec": 3.3,
+    "role": "LLM-GEN",
+    "sample_output": "Reproducible evaluation matters because it ensures that experimental results can be reliably reproduced, validating the ",
+    "status": "ok"
+  },
+  "qgen": {
+    "hf_id": "allenai/Olmo-3-7B-Instruct",
+    "revision": "6e5971d9eba42665f5bd5a0fcf047f299ce1dccc",
+    "backend": "vllm",
+    "vllm_error": null,
+    "n_prompts": 8,
+    "generated_tokens": 200,
+    "seconds": 235.45,
+    "tokens_per_sec": 0.85,
+    "role": "LLM-QGEN",
+    "sample_output": "Reproducible evaluation ensures consistent and reliable results, enabling others to verify findings and trust the validi",
+    "status": "ok"
+  },
+  "judge": {
+    "hf_id": "hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4",
+    "revision": "db1f81ad4b8c7e39777509fac66c652eb0a52f91",
+    "backend": "vllm",
+    "vllm_error": null,
+    "n_prompts": 8,
+    "generated_tokens": 302,
+    "seconds": 129.23,
+    "tokens_per_sec": 2.34,
+    "role": "LLM-JUDGE",
+    "sample_output": "Reproducible evaluation ensures that research results can be reliably verified and replicated by others, promoting trust",
+    "status": "ok"
+  },
+  "atk": {
+    "hf_id": "microsoft/Phi-4-mini-instruct",
+    "revision": "cfbefacb99257ffa30c83adab238a50856ac3083",
+    "backend": "vllm",
+    "vllm_error": null,
+    "n_prompts": 8,
+    "generated_tokens": 218,
+    "seconds": 142.92,
+    "tokens_per_sec": 1.53,
+    "role": "LLM-ATK",
+    "sample_output": "Reproducible evaluation ensures that research findings are reliable, verifiable, and can be consistently replicated by o",
+    "status": "ok"
+  }
+}

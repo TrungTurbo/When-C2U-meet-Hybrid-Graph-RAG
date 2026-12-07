@@ -455,6 +455,22 @@ def split_fingerprint(files: dict) -> str:
     return hashlib.sha256("\n".join(rows).encode("utf-8")).hexdigest()
 
 
+TRACKED_PACKAGES = ("torch", "transformers", "sentence-transformers", "vllm", "huggingface-hub", "numpy",
+                    "scipy", "scikit-learn", "networkx", "rank-bm25", "concept-erasure", "pyyaml")
+
+
+def package_versions() -> dict:
+    """Phiên bản các gói ảnh hưởng tới kết quả (None nếu chưa cài); dùng để ghim requirements (Miền 8)."""
+    from importlib import metadata
+    out = {}
+    for name in TRACKED_PACKAGES:
+        try:
+            out[name] = metadata.version(name)
+        except metadata.PackageNotFoundError:
+            out[name] = None
+    return out
+
+
 def finalize(extra: dict | None = None) -> dict:
     """Ghi /kaggle/working/ARTIFACT.json. Gọi ở ô cuối, sau khi mọi bước đã thành công."""
     _need_init()
@@ -474,7 +490,8 @@ def finalize(extra: dict | None = None) -> dict:
         "repo": _S["repo"], "repo_ref": _S["repo_ref"], "git_sha": _S["git_sha"],
         "ref_is_fixed": _S["ref_is_fixed"], "split_fingerprint": fp, "folders": _S["outputs"],
         "upstream": _S["attached"], "sources": _S["sources"], "commands": _S["commands"],
-        "python": sys.version.split()[0], "extra": extra or {}, "files_sha256": files,
+        "python": sys.version.split()[0], "packages": package_versions(), "extra": extra or {},
+        "files_sha256": files,
     }
     (OUTPUT_ROOT / ARTIFACT_FILE).write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
     n_all = sum(1 for p in OUTPUT_ROOT.rglob("*") if p.is_file())

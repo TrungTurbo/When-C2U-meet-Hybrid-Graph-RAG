@@ -9,5 +9,5 @@ Ghi mọi chỗ làm khác plan hoặc SPEC: dùng mô hình dự phòng, chạy
 
 Điền sau khi chạy NB02 với `RUN_REFUSAL = True`, **trước** tag `prereg-test`:
 
-* Tỷ lệ từ chối của Phi-4-mini: …% (… / 100 lời gọi; người đã xem lại các trường hợp bị gắn cờ: …)
-* Quyết định: giữ `microsoft/Phi-4-mini-instruct` / đổi sang `mistralai/Mistral-7B-Instruct-v0.3`
+* Tỷ lệ từ chối của Phi-4-mini: **0%** (0 / 100 lời gọi; NB02 `c2u-02-smoke` chính thức, commit `b3fbfe7`, 07/12/2026, backend vLLM 0.34.0). Không có trường hợp nào bị gắn cờ (`refusal_flagged.jsonl` rỗng) nên không có gì phải xem lại. Số liệu: `records/nb02_smoke/refusal_check.json`.
+* Quyết định: **giữ `microsoft/Phi-4-mini-instruct`** (0% ≤ ngưỡng 10%).

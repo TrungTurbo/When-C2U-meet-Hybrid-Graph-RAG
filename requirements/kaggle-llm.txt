@@ -1,5 +1,5 @@
-# Notebook LLM trên Kaggle (NB02, NB08, NB13, NB14, NB15). vLLM tự kéo phiên bản torch riêng.
-# Sau NB02: thay dòng `vllm` bằng `vllm==<bản chạy được cả 4 LLM trên T4>` (00_Setup_chung.md §3.3).
+# Notebook LLM trên Kaggle (NB02, NB08, NB13, NB14, NB15). vLLM tự kéo phiên bản torch riêng (2.14.0).
+# Ghim theo NB02 chính thức (commit b3fbfe7, 07/12/2026): cả 4 LLM chạy bằng vLLM trên 2×T4 (records/nb02_smoke/env.json).
 -r kaggle-cpu.txt
-vllm
-transformers>=4.57
+vllm==0.34.0
+transformers==5.20.2

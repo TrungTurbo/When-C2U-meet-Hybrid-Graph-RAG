@@ -99,7 +99,7 @@ Yêu cầu Miền 3 của plan: tác nhân sinh câu hỏi, mô hình sinh câu 
 ### 3.4. Ghim revision (GĐ1 Gói 1.3)
 
 * NB02 lấy commit sha của 4 encoder và 4 LLM (và Mistral dự phòng) bằng `huggingface_hub.model_info(id).sha`, ghi vào `env/models.json`.
-* Người tải file này từ tab Output và commit thành `configs/models_pinned.json`. Mọi lần nạp mô hình sau đó đều đọc file này và truyền `revision=<sha>`.
+* File này **không commit** vào repo (quyết định 07/12/2026); notebook nào nạp mô hình phải Add Input output `c2u-02-smoke` **chính thức** của tài khoản A, `kio.use_pinned_models()` chép `env/models.json` thành `configs/models_pinned.json` trong thư mục làm việc. Mọi lần nạp mô hình sau đó đều đọc file này và truyền `revision=<sha>`. Bản sao để tra cứu: `records/nb02_smoke/models.json` (code không đọc bản này).
 
 ---
 
@@ -109,7 +109,7 @@ Yêu cầu Miền 3 của plan: tác nhân sinh câu hỏi, mô hình sinh câu 
 
 | Nơi | Chứa gì | Ai ghi |
 | :--- | :--- | :--- |
-| GitHub [`TrungTurbo/When-C2U-meet-Hybrid-Graph-RAG`](https://github.com/TrungTurbo/When-C2U-meet-Hybrid-Graph-RAG) | `src/`, `tests/`, `notebooks/`, `configs/` (gồm `models_pinned.json`, 3 file lock, prompt), `annotations/` (nhãn chấm tay), `records/` (bản sao nhỏ của manifest và báo cáo), `Plan/`, `OPEN_QUESTIONS.md`, `DEVIATIONS.md` | Người, qua Pull Request |
+| GitHub [`TrungTurbo/When-C2U-meet-Hybrid-Graph-RAG`](https://github.com/TrungTurbo/When-C2U-meet-Hybrid-Graph-RAG) | `src/`, `tests/`, `notebooks/`, `configs/` (gồm 3 file lock, prompt), `annotations/` (nhãn chấm tay), `records/` (bản sao nhỏ của manifest và báo cáo), `Plan/`, `OPEN_QUESTIONS.md`, `DEVIATIONS.md` | Người, qua Pull Request |
 | Kaggle Datasets | 4 file dữ liệu nguồn (§2) | Đã có |
 | Kaggle Notebook Output | mọi thứ notebook sinh ra: split, embedding, checkpoint, đồ thị, cache LLM, kết quả | Notebook |
 
@@ -136,7 +136,7 @@ When-C2U-meet-Hybrid-Graph-RAG/
 ├── tests/                       # test_kaggle_io.py (ĐÃ CÓ), test_data_integrity.py, test_dry_run.py, test_ppr.py
 ├── notebooks/                   # 01_split.ipynb … 17_report.ipynb (ĐÃ CÓ, §5)
 ├── configs/                     # base.yaml, 4 file *_keywords.yaml, encoders.yaml, llms.yaml, transforms.yaml,
-│   │                            # models_pinned.json (sau NB02), dense/hybrid/graph_lock.yaml (sau NB07, NB10, NB11)
+│   │                            # dense/hybrid/graph_lock.yaml (sau NB07, NB10, NB11)
 │   └── prompts/                 # P-KG, P-2HOP, P-FACT, P-GEN, P-JUDGE, P-ATK-BB, P-ATK-DA (.txt)
 ├── requirements/                # kaggle-cpu.txt, kaggle-llm.txt (ĐÃ CÓ, chưa ghim phiên bản)
 ├── annotations/                 # nhãn chấm tay (GĐ5, GĐ6)
@@ -203,19 +203,19 @@ Sau đó notebook chỉ gọi `kio.run_module("src.<module>", ...)` hoặc `kio.
 ### 4.6. Requirements
 
 * `requirements/kaggle-cpu.txt`: gói thêm cho notebook CPU và notebook mã hóa. Dùng torch có sẵn của Kaggle, **không** cài lại torch.
-* `requirements/kaggle-llm.txt`: `-r kaggle-cpu.txt` + `vllm` (ghim sau NB02) + `transformers ≥ 4.57`.
-* Ghim phiên bản bằng `pip freeze` sau lần chạy chính thức đầu tiên thành công, theo yêu cầu tái lập của plan (Miền 8).
+* `requirements/kaggle-llm.txt`: `-r kaggle-cpu.txt` + `vllm==0.34.0` + `transformers==5.20.2` (ghim theo NB02 chính thức, 07/12/2026).
+* Ghim phiên bản bằng `pip freeze` sau lần chạy chính thức đầu tiên thành công, theo yêu cầu tái lập của plan (Miền 8). Từ 07/12/2026, `ARTIFACT.json` ghi phiên bản các gói chính (`packages`) để ghim `kaggle-cpu.txt`.
 
 ---
 
 ## 5. Bộ notebook
 
-> Thời gian là **ước lượng**. NB02 đo thông lượng thật; cập nhật bảng này trước GĐ5–GĐ6.
+> Thời gian là **ước lượng**. Số tok/s của NB02 chính thức (`b3fbfe7`) gộp cả thời gian nạp mô hình nên không dùng được (đã sửa cách đo); thông lượng thật đo ở NB08, cập nhật bảng này trước GĐ5–GĐ6.
 
 | NB | File trong `notebooks/` | Tên trên Kaggle | GĐ (Gói) | Tài khoản | Accelerator | Đầu vào (Notebook Output) | Đầu ra | Ước lượng |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | 01 | `01_split.ipynb` | `c2u-01-split` | 1 (1.2) | A; B chạy lại để kiểm đồng thuận | CPU | 4 Kaggle Dataset (§2) | `processed_splits/`, `manifests/` | ≤ 1 giờ CPU |
-| 02 | `02_smoke.ipynb` | `c2u-02-smoke` | 0–1 | A (`full`), B (`env`) | GPU T4×2 | 01 (chỉ khi đo tỷ lệ từ chối) | `env/` → commit `configs/models_pinned.json` | 1–2 giờ GPU; B ≤ 20 phút |
+| 02 | `02_smoke.ipynb` | `c2u-02-smoke` | 0–1 | A (`full`), B (`env`) | GPU T4×2 | 01 (chỉ khi đo tỷ lệ từ chối) | `env/` (revision mô hình, notebook sau gắn làm Input) | ~25 phút GPU (đo 07/12/2026: 21 phút); B ≤ 20 phút |
 | 03 | `03_encode.ipynb` | `c2u-03-encode` | 1 (1.3–1.4) | A | GPU T4×2 | 01 | `cache_embeddings/` | 1–2 giờ GPU |
 | 04 | `04_acr.ipynb` | `c2u-04-acr` | 2 | B | CPU | 01, 03 | `checkpoints/` | 1–3 giờ CPU |
 | 05 | `05_dryrun.ipynb` | `c2u-05-dryrun` | 3 (3.5) | B | CPU | 01, 03, 04 | `dryrun/` | < 30 phút CPU |
@@ -258,7 +258,7 @@ flowchart LR
 
 **Thứ tự chạy** (dấu ∥ = chạy song song được):
 1. NB01 (A) → B chạy NB01 để kiểm đồng thuận ∥ NB02 `env` (B); NB02 `full` (A).
-2. Commit `configs/models_pinned.json`, ghim vLLM.
+2. Ghim vLLM. Không commit `models_pinned.json`: NB06, 08, 09, 13, 14, 15 gắn output NB02 chính thức của A.
 3. NB03 (A) → NB04 (B) → NB05 (B). Song song được:
    * NB06 (B), khi ĐX-15 đã duyệt và hậu tố Zou đã chép vào `configs/transforms.yaml`;
    * NB08 (A), khi các prompt (ĐX-23b) đã duyệt. NB08 chỉ đọc tài liệu index nên không phụ thuộc kết quả GĐ2–GĐ4.
@@ -271,7 +271,7 @@ flowchart LR
 
 | Tài khoản | Notebook GPU | Tổng |
 | :--- | :--- | :--- |
-| A | 02 (1–2), 03 (1–2), 08 (2–4), 13-tofu (3–5), 15-tofu (3–5) | 10–18 giờ |
+| A | 02 (0,5), 03 (1–2), 08 (2–4), 13-tofu (3–5), 15-tofu (3–5) | 9,5–16,5 giờ |
 | B | 02 `env` (≤ 0,5), 06 (≤ 1), 09 (≤ 1), 13-arxiv (3–5), 14 (3–4), 15-arxiv (3–5) | 10–16,5 giờ |
 
 Mỗi tài khoản đều dưới hạn mức một tuần. Nên rải GĐ5–GĐ6 qua 2 tuần để còn dư khi phải chạy lại.
@@ -327,7 +327,7 @@ chỗ nào SPEC không nói thì dừng lại và hỏi, không tự đoán.
 - [ ] Cả hai tài khoản Kaggle: xác minh điện thoại, tạo 2 Secrets, chấp nhận giấy phép Llama 3.1 trên HF.
 - [ ] (Nên) Sửa License của 3 dataset `minhchuh/*` trên Kaggle theo giấy phép gốc.
 - [ ] Viết `src/split_units.py` → NB01 chạy thử → chạy chính thức → share cho B → B kiểm đồng thuận (mục 5 của NB01).
-- [ ] Viết `src/smoke.py` → NB02 (A `full`, B `env`) → commit `configs/models_pinned.json`, ghim vLLM.
+- [ ] Viết `src/smoke.py` → NB02 (A `full`, B `env`) → ghim vLLM (revision mô hình lấy từ output NB02, không commit).
 - [ ] Duyệt ĐX trước giai đoạn cần tới nó. Mục cuối "Dành cho AI" của mỗi file GĐ liệt kê các ĐX liên quan; ô tiêu đề của mỗi notebook cũng vậy.
 - [ ] Duyệt ĐX-22, ĐX-23a, ĐX-32 (đã duyệt 07/12/2026), rồi chạy NB02 với `RUN_REFUSAL = True`; ghi quyết định vào `DEVIATIONS.md`.
 

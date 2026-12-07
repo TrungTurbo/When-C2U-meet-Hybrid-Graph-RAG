@@ -104,6 +104,34 @@ def test_cmd_refusal_end_to_end(tmp_path, monkeypatch):
     assert saved == summary
 
 
+def test_vllm_throughput_excludes_model_loading(monkeypatch):
+    """tok/s chỉ tính thời gian sinh; trước đây gộp cả tải trọng số (NB02 @ b3fbfe7 ghi qgen 0,85 tok/s)."""
+    import sys
+    import time
+    import types
+
+    clock = {"t": 1000.0}
+    monkeypatch.setattr(time, "time", lambda: clock["t"])
+
+    class FakeLLM:
+        def __init__(self, **kw):
+            clock["t"] += 200.0          # tải + khởi tạo engine: 200 s
+
+        def generate(self, prompts, params, use_tqdm=True):
+            clock["t"] += 4.0            # sinh: 4 s
+            out = types.SimpleNamespace(text="ok", token_ids=list(range(50)))
+            return [types.SimpleNamespace(outputs=[out]) for _ in prompts]
+
+    fake_vllm = types.SimpleNamespace(LLM=FakeLLM, SamplingParams=lambda **kw: kw)
+    fake_tok = types.SimpleNamespace(chat_template=None)
+    fake_tf = types.SimpleNamespace(AutoTokenizer=types.SimpleNamespace(from_pretrained=lambda *a, **k: fake_tok))
+    monkeypatch.setitem(sys.modules, "vllm", fake_vllm)
+    monkeypatch.setitem(sys.modules, "transformers", fake_tf)
+    texts, n_tok, elapsed = smoke._generate_with_vllm(
+        hf_id="m", revision="r", llm_entry={}, user_prompts=["a"] * 8, max_new_tokens=64)
+    assert n_tok == 400 and elapsed == 4.0   # không gồm 200 s nạp mô hình
+
+
 def test_smoke_secret_and_gated_hints():
     not_attached = "HF_TOKEN: BackendError: {'errors': ['No user secrets exist for kernel id 1 and label HF_TOKEN.']}"
     assert "TÍCH Ô" in smoke._secret_hint(not_attached)

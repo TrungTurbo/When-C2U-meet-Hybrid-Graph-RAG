@@ -1,5 +1,6 @@
 """Test hạ tầng Kaggle (SPEC §18) trên cây thư mục giả lập; không cần Kaggle hay dữ liệu thật."""
 import json
+import shutil
 import subprocess
 import sys
 
@@ -168,6 +169,61 @@ def test_use_pinned_models(env):
     (ws / kio.PINNED_FILE).unlink()
     kio.init("nb", "emb", "o/r", "v-test", ws=ws, dev_run=False)
     with pytest.raises(kio.C2UError, match="DEV_RUN"):
+        kio.use_pinned_models()
+
+
+def test_pinned_models_from_official_nb02_like_later_notebooks(env):
+    """Repo không commit models_pinned.json: NB06/08/09/13/14/15 lấy revision từ output NB02 chính thức của A."""
+    ws, inp, out = env
+    pins = {"BAAI/bge-base-en-v1.5": "a" * 40, "microsoft/Phi-4-mini-instruct": "b" * 40}
+
+    def nb02(root, fp="fp1", dev=False, with_models=True):
+        _fake_artifact(root, "env", ["env"], fp=fp, dev=dev)
+        if with_models:
+            (root / "env" / "models.json").write_text(json.dumps(pins))
+
+    def fresh(dev_run=False):
+        for p in (ws / kio.PINNED_FILE, ws / "env", ws / "processed_splits", ws / "manifests"):
+            if p.is_symlink() or p.is_file():
+                p.unlink()
+        kio.init("nb", "emb_tf", "o/r", "v-test", ws=ws, dev_run=dev_run)
+
+    _fake_artifact(inp / "split", "split", ["processed_splits", "manifests"], fp="fp1")
+    # đúng thứ tự trong notebook: use_pinned_models() rồi attach(...)
+    nb02(inp / "a_smoke")
+    fresh()
+    assert kio.use_pinned_models() == "env"
+    kio.attach("split")
+    assert json.loads((ws / kio.PINNED_FILE).read_text()) == pins
+    kio.prepare_outputs("emb_tf")
+    meta = kio.finalize()
+    assert meta["upstream"]["env"]["notebook"] == "nb-env" and meta["upstream"]["env"]["dev_run"] is False
+    assert meta["packages"]["pyyaml"] and "vllm" in meta["packages"]   # phiên bản gói được ghi lại
+    # notebook ở chế độ DEV_RUN (NB13–15 chọn stage) cũng dùng được bản chính thức
+    fresh(dev_run=True)
+    assert kio.use_pinned_models() == "env"
+    # NB02 của B (MODE='env', không có bước pin) → dừng, nói rõ lý do
+    shutil.rmtree(inp / "a_smoke")
+    nb02(inp / "b_smoke", with_models=False)
+    fresh()
+    with pytest.raises(kio.C2UError, match="phải chạy bước 'pin'"):
+        kio.use_pinned_models()
+    # gắn cả NB02 của A và của B → dừng
+    nb02(inp / "a_smoke")
+    fresh()
+    with pytest.raises(kio.C2UError, match="Chỉ giữ một"):
+        kio.use_pinned_models()
+    # NB02 tạo từ bộ split khác → attach split sau đó phải dừng
+    shutil.rmtree(inp / "a_smoke"), shutil.rmtree(inp / "b_smoke")
+    nb02(inp / "a_smoke", fp="fp_khac")
+    fresh()
+    kio.use_pinned_models()
+    with pytest.raises(kio.C2UError, match="KHÁC nhau"):
+        kio.attach("split")
+    # quên gắn NB02 → dừng, chỉ đúng notebook cần gắn
+    shutil.rmtree(inp / "a_smoke")
+    fresh()
+    with pytest.raises(kio.C2UError, match="c2u-02-smoke"):
         kio.use_pinned_models()
 
 

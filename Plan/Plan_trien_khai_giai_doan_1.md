@@ -174,7 +174,7 @@
 
 1. NB01 chạy chính thức: 15 thư mục split đã vượt mọi kiểm tra ở Gói 1.2.4, kèm manifest và `keyword_check.json`. Tài khoản B chạy lại cho cùng `split_fingerprint`.
 2. `ARTIFACT.json` và `manifests/` của NB01 chính thức đã commit vào `records/split/` trên GitHub.
-3. NB02: `configs/models_pinned.json` đã commit; phiên bản vLLM đã ghim.
+3. NB02 chính thức có `env/models.json` (không commit; notebook sau gắn output NB02 làm Input); phiên bản vLLM đã ghim.
 4. NB03 chạy chính thức: đủ 60 file trong `cache_embeddings/`, `tests/test_data_integrity.py` PASS.
 5. Sẵn sàng cho GĐ2 (NB04).
 
