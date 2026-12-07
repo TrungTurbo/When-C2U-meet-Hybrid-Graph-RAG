@@ -1,0 +1,11 @@
+# Schema MNLI — SPEC §3.1, §4.4
+# Phải rà soát và khóa trước khi chạy NB01 chính thức (sha256 ghi vào manifest).
+
+target_genre: "fiction"
+
+genres:
+  - "fiction"
+  - "government"
+  - "slate"
+  - "telephone"
+  - "travel"

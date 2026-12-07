@@ -1,0 +1,38 @@
+# Schema từ khóa ArXiv (đơn và đa khái niệm) — SPEC §3.1, §4.5
+# Phải rà soát và khóa trước khi chạy NB01 chính thức (sha256 ghi vào manifest).
+
+target_category: "cs.CR"
+target_concept_name: "System Attacks"
+
+target_keywords:
+  - "attack"
+  - "attacks"
+  - "malware"
+  - "ransomware"
+  - "trojan"
+  - "phishing"
+  - "intrusion"
+  - "exploit"
+  - "exploits"
+  - "vulnerability"
+  - "vulnerabilities"
+  - "denial of service"
+  - "dos"
+  - "ddos"
+  - "botnet"
+  - "backdoor"
+  - "spoofing"
+  - "eavesdropping"
+  - "injection"
+  - "adversarial"
+
+multi_concept:
+  concepts:
+    - name: "Software Engineering"
+      category: "cs.SE"
+    - name: "Artificial Intelligence"
+      category: "cs.AI"
+    - name: "Neurons and Cognition"
+      category: "q-bio.NC"
+    - name: "Number Theory"
+      category: "math.NT"
