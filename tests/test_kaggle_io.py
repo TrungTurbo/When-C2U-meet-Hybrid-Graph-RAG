@@ -135,7 +135,7 @@ def test_require_approved_suffix_and_missing(env):
 
 
 def test_real_spec_approvals_for_gd1(tmp_path, monkeypatch):
-    """Bảng SPEC §16 thật: NB02 (bước từ chối) và NB03 chạy chính thức phải qua cổng duyệt."""
+    """Bảng SPEC §16 thật: NB02 (bước từ chối), NB03 và NB04 chạy chính thức phải qua cổng duyệt."""
     from pathlib import Path
     repo = Path(__file__).resolve().parent.parent
     ws = tmp_path / "ws"
@@ -149,7 +149,8 @@ def test_real_spec_approvals_for_gd1(tmp_path, monkeypatch):
     kio.init("nb", "x", "o/r", "v-test", ws=ws, dev_run=False)
     kio.require_approved("ĐX-06", "ĐX-07")              # NB03
     kio.require_approved("ĐX-22", "ĐX-23a", "ĐX-32")    # NB02, RUN_REFUSAL = True
-    for code in ("ĐX-23b", "ĐX-02", "ĐX-08"):           # chưa duyệt
+    kio.require_approved("ĐX-02", "ĐX-08", "ĐX-09", "ĐX-11")  # NB04 (duyệt 08/12/2026)
+    for code in ("ĐX-23b", "ĐX-05", "ĐX-13"):           # chưa duyệt
         with pytest.raises(kio.C2UError):
             kio.require_approved(code)
 

@@ -958,16 +958,16 @@ sub-questions, or ask about related entities tend to receive a low score.
 | Mã | Nội dung | Mục | Trạng thái |
 | :--- | :--- | :--- | :--- |
 | ĐX-01 | Tên encoder và tên phương pháp viết trong file kết quả; base để tính hiệu số cho Hybrid / Graph | §1, §10 | Chờ duyệt |
-| ĐX-02 | Cách sinh seed cho các bước sau GĐ1 (`derive_seed`) | §2.4 | Chờ duyệt |
+| ĐX-02 | Cách sinh seed cho các bước sau GĐ1 (`derive_seed`) | §2.4 | **Đã duyệt** (08/12/2026) |
 | ĐX-03 | Điểm dense tính float64 trên CPU | §2.1 | Chờ duyệt |
 | ĐX-04 | Phá hòa xếp hạng theo `sha256(row_id)` (vì index xếp target trước) | §2.5 | Chờ duyệt |
 | ĐX-05 | Cách nội suy phân vị; giá trị ngưỡng "suy biến" và sàn của D | §2.6, §3 | Chờ duyệt |
 | ĐX-06 | `max_seq_length`, float32, batch 64 khi mã hóa | §6.1 | **Đã duyệt** (07/12/2026) |
 | ĐX-07 | `calib_labeled_embs` mã hóa ở mode truy vấn | §6.2 | **Đã duyệt** (07/12/2026) |
-| ĐX-08 | Seed của ACR; AdamW `weight_decay` mặc định; huấn luyện trên CPU | §7.4 | Chờ duyệt |
-| ĐX-09 | Checkpoint chính = bản dừng sớm; bản 1 epoch lưu riêng | §7.4 | Chờ duyệt |
+| ĐX-08 | Seed của ACR; AdamW `weight_decay` mặc định; huấn luyện trên CPU | §7.4 | **Đã duyệt** (08/12/2026) |
+| ĐX-09 | Checkpoint chính = bản dừng sớm; bản 1 epoch lưu riêng | §7.4 | **Đã duyệt** (08/12/2026) |
 | ĐX-10 | Huấn luyện ACR cho `arxiv_multi` (thêm 12 checkpoint) | §7.4 | **Đã duyệt** (04/12/2026) |
-| ĐX-11 | MNLI: $d^-$ phải khác văn bản với $d^+$ | §7.4 | Chờ duyệt |
+| ĐX-11 | MNLI: $d^-$ phải khác văn bản với $d^+$ | §7.4 | **Đã duyệt** (08/12/2026) |
 | ĐX-12 | ~~Own-label chỉ đếm tài liệu không phải target~~ | §9.1 | **Không duyệt** (04/12/2026): lệch công thức CN của bài báo |
 | ĐX-13 | Seed bootstrap; công thức p-value cho Holm | §9.3 | Chờ duyệt |
 | ĐX-14 | Định nghĩa vận hành các baseline | §9.4 | Chờ duyệt |
