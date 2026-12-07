@@ -40,11 +40,25 @@ def _fake_artifact(root, key, folders, fp="fp1", dev=False):
     (root / kio.ARTIFACT_FILE).write_text(json.dumps(meta))
 
 
-def test_official_run_needs_fixed_ref(env):
-    ws, _, _ = env
-    with pytest.raises(kio.C2UError, match="tag hoặc commit"):
-        kio.init("nb", "emb", "o/r", "master", ws=ws, dev_run=False)
-    kio.init("nb", "emb", "o/r", "v-test", ws=ws, dev_run=False)  # tag: hợp lệ
+def test_official_run_pins_branch_to_commit(env, capsys):
+    ws, _, out = env
+    sha = subprocess.run(["git", "-C", str(ws), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    branch = subprocess.run(["git", "-C", str(ws), "branch", "--show-current"],
+                            capture_output=True, text=True).stdout.strip()
+    kio.init("nb", "emb", "o/r", branch, ws=ws, dev_run=False)   # nhánh (như "main"): chạy chính thức được
+    assert "CHÍNH THỨC" in capsys.readouterr().out
+    assert kio._S["git_sha"] == sha and kio._S["ref_is_fixed"] is False
+    kio.prepare_outputs("emb")
+    (ws / "emb" / "a.txt").write_text("x")
+    meta = kio.finalize()
+    assert meta["git_sha"] == sha and meta["repo_ref"] == branch and meta["dev_run"] is False
+    kio.init("nb", "emb", "o/r", "v-test", ws=ws, dev_run=False)   # tag: hợp lệ
+    assert kio._S["ref_is_fixed"] is True
+    # bản clone bị sửa thì không được gọi là chính thức
+    (ws / "probe.py").write_text("print('sửa tay')\n")
+    with pytest.raises(kio.C2UError, match="không sạch"):
+        kio.init("nb", "emb", "o/r", branch, ws=ws, dev_run=False)
+    kio.init("nb", "emb", "o/r", branch, ws=ws, dev_run=True)      # chạy thử thì vẫn cho
 
 
 def test_attach_links_and_checks_lineage(env):

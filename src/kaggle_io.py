@@ -129,13 +129,13 @@ def init(notebook: str, artifact: str, repo: str, repo_ref: str, ws=".", dev_run
     )
     _S["git_sha"] = _git("rev-parse", "HEAD")
     _S["ref_is_fixed"] = _is_fixed_ref(repo_ref, _S["git_sha"])
-    if not _S["dev_run"] and not _S["ref_is_fixed"]:
-        raise C2UError(
-            f"Chạy chính thức (DEV_RUN=False) phải đặt REPO_REF là tag hoặc commit sha, "
-            f"không phải nhánh ({repo_ref!r}). Đặt DEV_RUN=True nếu chỉ chạy thử."
-        )
+    if not _S["dev_run"] and _git("status", "--porcelain", "--untracked-files=no"):
+        raise C2UError("Chạy chính thức trên bản clone đã bị sửa (git status không sạch); code phải đúng như commit.")
     mode = "CHẠY THỬ (DEV_RUN)" if _S["dev_run"] else "CHÍNH THỨC"
-    print(f"[c2u] {notebook} → hiện vật '{artifact}' | {mode} | {repo}@{repo_ref} ({_S['git_sha'][:10]})")
+    # REPO_REF là nhánh (vd. "main") vẫn chạy chính thức được: code được ghim về đúng commit đã checkout,
+    # và git_sha (40 ký tự) ghi vào ARTIFACT.json, nên luôn lần lại được code đã chạy.
+    pin = "" if _S["ref_is_fixed"] else f" → ghim commit {_S['git_sha']}"
+    print(f"[c2u] {notebook} → hiện vật '{artifact}' | {mode} | {repo}@{repo_ref}{pin} ({_S['git_sha'][:10]})")
 
 
 # ----------------------------------------------------------------------------- đầu vào

@@ -147,7 +147,7 @@ When-C2U-meet-Hybrid-Graph-RAG/
 ```
 
 * Các tag theo plan: `lock-dense` (GĐ4), `lock-ext` (GĐ5), `prereg-test` (GĐ6).
-* Chạy chính thức luôn dùng một tag hoặc commit cố định (§6).
+* Chạy chính thức luôn ghi commit sha đầy đủ vào `ARTIFACT.json` (§6); `REPO_REF = "main"` được ghim về commit đã checkout.
 
 ### 4.3. Kaggle — thiết lập một lần cho mỗi tài khoản
 
@@ -281,16 +281,16 @@ Mỗi tài khoản đều dưới hạn mức một tuần. Nên rải GĐ5–G�
 ## 6. Quy trình chạy một notebook
 
 1. Đọc ô tiêu đề: đầu vào, ĐX phải duyệt, điều kiện.
-2. **Chạy thử:** `DEV_RUN = True`, `REPO_REF = "main"` hoặc nhánh đang sửa. Khi chạy thử:
-   * ĐX chưa duyệt chỉ bị cảnh báo;
-   * notebook GĐ6 tự chạy trên selection hoặc confirmation, **không** chạm tập test;
-   * output mang cờ `dev_run`, và notebook chính thức phía sau sẽ từ chối dùng nó.
-3. Sửa code qua Pull Request, merge vào `main`.
-4. **Chạy chính thức:**
-   * gắn tag hoặc lấy commit sha;
-   * đặt `DEV_RUN = False`, `REPO_REF = "<tag hoặc sha>"`;
-   * đổi Input sang version **chính thức** của các notebook trước;
+2. **Chạy chính thức** (mặc định của NB01–NB11 và NB17; quota GPU chỉ 30 giờ/tuần nên không chạy thử notebook GPU):
+   * code đã test kỹ ở máy (`pytest`) và đã merge vào `main`;
+   * giữ `DEV_RUN = False`, `REPO_REF = "main"`: lúc chạy notebook ghim về commit đang ở `main` và ghi sha vào `ARTIFACT.json` (muốn cố định hơn thì đặt tag hoặc sha);
+   * Input là version **chính thức** của các notebook trước (bản chạy thử bị từ chối ngay ở ô đầu);
    * Save Version → **Save & Run All (Commit)**.
+3. **Chạy thử** (chỉ khi cần thử code đang sửa): `DEV_RUN = True`, có thể đặt `REPO_REF` là nhánh đang sửa. Khi chạy thử:
+   * ĐX chưa duyệt chỉ bị cảnh báo;
+   * notebook GĐ6 tự chạy trên selection hoặc confirmation, **không** chạm tập test (NB12–NB16 vẫn mặc định `DEV_RUN = True` vì biến này chọn stage);
+   * output mang cờ `dev_run`, và notebook chính thức phía sau sẽ từ chối dùng nó.
+4. Sửa code qua Pull Request hoặc commit thẳng, merge vào `main` trước khi chạy chính thức.
 5. Ghi version Kaggle vừa chạy vào `records/RUNS.md` (NB, version, commit, ngày, ghi chú).
 6. Làm mục "Sau khi chạy" ở cuối notebook.
 

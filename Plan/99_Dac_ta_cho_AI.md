@@ -1091,7 +1091,8 @@ Lệnh notebook gọi (xem trong từng notebook):
 
 * Notebook có biến `DEV_RUN`.
   * **Chạy thử** (`True`): `require_approved` chỉ cảnh báo; output mang `dev_run: true`; notebook GĐ6 chạy với `--stage confirmation` (hoặc `selection` cho E2E và kẻ tấn công).
-  * **Chạy chính thức** (`False`): `REPO_REF` phải là tag hoặc commit sha; `attach` từ chối đầu vào `dev_run`; ĐX chưa duyệt thì dừng; GĐ6 kiểm tag `prereg-test`.
+  * **Chạy chính thức** (`False`, mặc định của NB01–NB11 và NB17 từ 07/12/2026): `REPO_REF` là nhánh, tag hoặc commit sha. Nhánh được ghim về commit đã checkout; `git_sha` đầy đủ và `ref_is_fixed` ghi vào `ARTIFACT.json`. Bản clone phải sạch (`git status`). `attach` từ chối đầu vào `dev_run`; ĐX chưa duyệt thì dừng; GĐ6 kiểm tag `prereg-test`.
+  * Notebook kiểm duyệt ĐX và đầu vào **trước** bước tốn GPU đầu tiên, để lỗi cấu hình không làm mất quota.
 * Module tự bảo vệ, không dựa vào notebook:
   * module GĐ4–GĐ5 `raise` nếu nhận `stage="test"` (§0.2 quy tắc 5);
   * module GĐ6 nhận được `test` hoặc stage khác, và ghi stage vào tên file kết quả.

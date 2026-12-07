@@ -55,14 +55,14 @@ Danh sách đầy đủ và lý do chọn ở [`Plan/00_Setup_chung.md` §3](Pla
 
 * **GitHub (repo này)** chứa code, cấu hình, file khóa cấu hình, nhãn chấm tay và bản sao nhỏ của các kết quả quan trọng.
 * **Kaggle** chứa dữ liệu nguồn, mọi lần chạy và mọi kết quả. Không chạy thí nghiệm trên máy cá nhân.
-* Mỗi notebook clone repo theo một tag hoặc commit cố định, rồi chạy `python -m src.<module>`. Kết quả nằm trong Output của notebook.
+* Mỗi notebook clone repo (mặc định nhánh `main`, ghim về commit đang checkout), rồi chạy `python -m src.<module>`. Kết quả nằm trong Output của notebook.
 * **Output của notebook trước là Input của notebook sau** (Add Input → Notebook Output). Mỗi Output có `ARTIFACT.json` ghi commit, đầu vào và sha256 từng file, nên luôn lần lại được nguồn gốc của một kết quả.
 * Notebook không push lên GitHub. File nào cần vào git (revision mô hình đã ghim, file khóa, mẫu chấm tay) thì người tải từ tab Output về rồi commit.
 * Nhóm dùng hai tài khoản Kaggle (A và B) để chia việc và hạn mức GPU.
 
 ```mermaid
 flowchart LR
-  GH[("GitHub<br/>code · configs · lock")] -->|clone theo tag hoặc commit| N1
+  GH[("GitHub<br/>code · configs · lock")] -->|clone, ghim commit sha| N1
   DS[("4 Kaggle Dataset")] --> N1
   subgraph Kaggle["Kaggle (Output → Input)"]
     N1["NB01–NB03<br/>chia unit · mã hóa"] --> N2["NB04–NB05<br/>ACR · kiểm thử khô"]
@@ -111,7 +111,7 @@ GĐ4 và GĐ5 chỉ dùng selection và confirmation. Tập test bị khóa đ�
    * tạo Secret `HF_TOKEN` từ tài khoản Hugging Face đã chấp nhận giấy phép Llama 3.1;
    * tạo Secret `GITHUB_TOKEN` chỉ có quyền đọc, nếu repo để private.
 3. Import notebook từ `notebooks/` lên Kaggle và đặt tên đúng như bảng trong §5.
-4. Chạy thử với `DEV_RUN = True`. Chạy chính thức với `DEV_RUN = False` và `REPO_REF` là một tag hoặc commit cố định, rồi ghi version Kaggle vào `records/RUNS.md`.
+4. Notebook mặc định chạy chính thức (`DEV_RUN = False`, `REPO_REF = "main"`, commit sha ghi vào `ARTIFACT.json`). Chỉ đặt `DEV_RUN = True` khi cần thử code đang sửa. Sau khi chạy, ghi version Kaggle vào `records/RUNS.md`.
 
 Test không cần dữ liệu chạy được ở bất kỳ đâu:
 

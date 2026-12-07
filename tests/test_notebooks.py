@@ -1,0 +1,132 @@
+"""Kiểm notebook trong notebooks/: mặc định chạy chính thức, ô khởi động giống nhau, kiểm đầu vào trước bước tốn GPU."""
+from __future__ import annotations
+
+import ast
+import json
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from src import kaggle_io as kio
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+NB_DIR = REPO_ROOT / "notebooks"
+ALL = sorted(p.stem for p in NB_DIR.glob("*.ipynb"))
+# NB12–NB16: DEV_RUN chọn stage (selection/confirmation hay test, SPEC §18.6) nên vẫn mặc định True.
+STAGE_BY_DEV = {"12_final_test", "13_e2e_gen", "14_e2e_judge", "15_adversary", "16_robustness"}
+OFFICIAL = [n for n in ALL if n not in STAGE_BY_DEV]
+CHECKS = re.compile(r"kio\.(attach|require_approved|require_tag|use_pinned_models)\(")
+WORK = re.compile(r"kio\.(run_module|run_sharded)\(")
+
+
+def _cells(name: str) -> list[dict]:
+    return json.loads((NB_DIR / f"{name}.ipynb").read_text(encoding="utf-8"))["cells"]
+
+
+def _src(cell: dict) -> str:
+    return "".join(cell["source"])
+
+
+def _config(name: str) -> dict:
+    ns: dict = {}
+    exec(_src(_cells(name)[1]), ns)
+    return ns
+
+
+def test_all_notebooks_present_and_parse():
+    assert len(ALL) == 17
+    boot = {_src(_cells(n)[2]) for n in ALL}
+    assert len(boot) == 1 and "KHỞI ĐỘNG CHUẨN" in boot.pop()   # ô khởi động giống hệt nhau
+    for n in ALL:
+        for c in _cells(n):
+            if c["cell_type"] == "code":
+                ast.parse(_src(c))
+
+
+@pytest.mark.parametrize("name", OFFICIAL)
+def test_default_is_official_run(name):
+    cfg = _config(name)
+    assert cfg["DEV_RUN"] is False and cfg["REPO_REF"] == "main"
+    assert "Mặc định là **chạy chính thức**" in _src(_cells(name)[0])
+
+
+@pytest.mark.parametrize("name", sorted(STAGE_BY_DEV))
+def test_stage_notebooks_unchanged(name):
+    cfg = _config(name)
+    assert cfg["DEV_RUN"] is True and cfg["STAGE"] != "test"   # không mở tập test khi chưa chủ động
+
+
+@pytest.mark.parametrize("name", ALL)
+def test_checks_before_first_heavy_step(name):
+    """attach / require_* / use_pinned_models phải đứng trước run_module/run_sharded đầu tiên."""
+    lines = [l for c in _cells(name)[3:] if c["cell_type"] == "code" for l in _src(c).splitlines()]
+    first_work = next((i for i, l in enumerate(lines) if WORK.search(l)), len(lines))
+    late = [l.strip() for l in lines[first_work:] if CHECKS.search(l)]
+    assert not late, late
+
+
+def test_nb02_refusal_on_by_default_for_account_a():
+    cfg = _config("02_smoke")
+    assert cfg["MODE"] == "full" and cfg["RUN_REFUSAL"] is True
+    ns: dict = {}
+    exec(_src(_cells("02_smoke")[1]).replace('MODE        = "full"', 'MODE        = "env"'), ns)
+    assert ns["RUN_REFUSAL"] is False   # tài khoản B không cần Input NB01
+
+
+# ----------------------------------------------------------------------------- NB02 trên Kaggle giả lập
+
+def _fake_kaggle(tmp_path, monkeypatch, dev_split: bool):
+    ws, inp, out = tmp_path / "ws", tmp_path / "input", tmp_path / "working"
+    inp.mkdir(), out.mkdir()
+    shutil.copytree(REPO_ROOT / "configs", ws / "configs")
+    (ws / "Plan").mkdir()
+    shutil.copy(REPO_ROOT / "Plan" / "99_Dac_ta_cho_AI.md", ws / "Plan")
+    for cmd in (["init", "-q", "-b", "main"], ["add", "."],
+                ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x"]):
+        subprocess.run(["git", "-C", str(ws), *cmd], check=True)
+    split = inp / "c2u-01-split"
+    for f in ("processed_splits", "manifests"):
+        (split / f).mkdir(parents=True)
+        (split / f / "x.txt").write_text(f)
+    (split / kio.ARTIFACT_FILE).write_text(json.dumps({
+        "artifact": "split", "notebook": "c2u-01-split", "run_id": "r", "git_sha": "abc", "dev_run": dev_split,
+        "split_fingerprint": "d54f4382", "folders": ["processed_splits", "manifests"], "files_sha256": {}}))
+    monkeypatch.setattr(kio, "INPUT_ROOT", inp)
+    monkeypatch.setattr(kio, "OUTPUT_ROOT", out)
+    monkeypatch.chdir(ws)
+    calls: list = []
+    monkeypatch.setattr(kio, "run_module", lambda *a, **k: calls.append(a))
+    return ws, out, calls
+
+
+def _run_nb02(ws):
+    cells = _cells("02_smoke")
+    ns: dict = {}
+    exec(_src(cells[1]), ns)
+    kio.init(notebook=ns["NOTEBOOK"], artifact=ns["ARTIFACT"], repo=ns["REPO"], repo_ref=ns["REPO_REF"],
+             ws=ws, dev_run=ns["DEV_RUN"])
+    ns.update(kio=kio, WS=ws)
+    for c in cells[3:]:
+        if c["cell_type"] == "code":
+            exec(_src(c), ns)
+    return ns
+
+
+def test_nb02_rejects_dev_split_before_any_gpu_step(tmp_path, monkeypatch):
+    ws, _, calls = _fake_kaggle(tmp_path, monkeypatch, dev_split=True)
+    with pytest.raises(kio.C2UError, match="DEV_RUN"):
+        _run_nb02(ws)
+    assert calls == []   # dừng trước cả bước env, chưa đụng GPU
+
+
+def test_nb02_official_run_end_to_end(tmp_path, monkeypatch):
+    ws, out, calls = _fake_kaggle(tmp_path, monkeypatch, dev_split=False)
+    ns = _run_nb02(ws)
+    assert [a[1] for a in calls] == ["env", "pin", "encoders", "llms", "refusal"]
+    meta = json.loads((out / kio.ARTIFACT_FILE).read_text())
+    assert meta["dev_run"] is False and meta["repo_ref"] == "main" and len(meta["git_sha"]) == 40
+    assert meta["split_fingerprint"] == "d54f4382" and meta["extra"]["run_refusal"] is True
+    assert ns["meta"] == meta
