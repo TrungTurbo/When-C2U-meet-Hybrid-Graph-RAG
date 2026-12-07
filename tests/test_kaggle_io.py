@@ -235,6 +235,12 @@ def test_run_sharded_cpu(env):
     kio.run_sharded("probe", "--y", n=2, gpus=False, poll=1)
     logs = sorted((out / "logs").glob("*.log"))
     assert len(logs) == 2 and "--shard" in logs[0].read_text()
+    kio.run_sharded("probe", "--z", n=2, gpus=False, poll=1)          # lượt 2 cùng module: không ghi đè log lượt 1
+    names = sorted(p.name for p in (out / "logs").glob("*.log"))
+    assert names == ["x_probe_run2_shard0of2.log", "x_probe_run2_shard1of2.log",
+                     "x_probe_shard0of2.log", "x_probe_shard1of2.log"]
+    assert "--y" in (out / "logs" / "x_probe_shard0of2.log").read_text()
+    assert "--z" in (out / "logs" / "x_probe_run2_shard0of2.log").read_text()
     with pytest.raises(kio.C2UError, match="shard"):
         kio.run_sharded("probe", "--fail", n=2, gpus=False, poll=1)
 

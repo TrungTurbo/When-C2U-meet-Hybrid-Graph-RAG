@@ -380,13 +380,19 @@ def run_sharded(module: str, *args, n: int = 2, gpus: bool = True, poll: int = 6
     logdir.mkdir(parents=True, exist_ok=True)
     procs = []
     t = time.time()
+    # Lượt thứ 2 trở đi của cùng module (vd NB04: bản chính rồi bản ep1) ghi log tên khác, không ghi đè lượt trước.
+    stem = f"{_S['artifact']}_{module.rsplit('.', 1)[-1]}"
+    k = 1
+    while any((logdir / f"{stem}{'' if k == 1 else f'_run{k}'}_shard{i}of{n}.log").exists() for i in range(n)):
+        k += 1
+    stem += "" if k == 1 else f"_run{k}"
     for i in range(n):
         # PYTHONUNBUFFERED: stdout ghi vào file nên mặc định bị gom; thiếu nó thì log chỉ hiện khi shard kết thúc.
         env = {**os.environ, "CUDA_VISIBLE_DEVICES": str(i) if gpus else "", "PYTHONUNBUFFERED": "1"}
         if not gpus:
             env.update(OMP_NUM_THREADS="1", MKL_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
         cmd = [sys.executable, "-m", module, *[str(a) for a in args], "--shard", f"{i}/{n}"]
-        log = logdir / f"{_S['artifact']}_{module.rsplit('.', 1)[-1]}_shard{i}of{n}.log"
+        log = logdir / f"{stem}_shard{i}of{n}.log"
         f = open(log, "w", encoding="utf-8")
         print("$", " ".join(cmd[1:]), f"→ logs/{log.name}", flush=True)
         procs.append((i, subprocess.Popen(cmd, cwd=_S["ws"], env=env, stdout=f, stderr=subprocess.STDOUT), f, log))
