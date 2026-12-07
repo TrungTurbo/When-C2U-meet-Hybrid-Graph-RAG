@@ -353,7 +353,7 @@ def run_module(module: str, *args, env: dict | None = None) -> None:
     cmd = [sys.executable, "-m", module, *[str(a) for a in args]]
     print("$", " ".join(cmd[1:]), flush=True)
     t = time.time()
-    p = subprocess.Popen(cmd, cwd=_S["ws"], env={**os.environ, **(env or {})},
+    p = subprocess.Popen(cmd, cwd=_S["ws"], env={**os.environ, "PYTHONUNBUFFERED": "1", **(env or {})},
                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
     for line in p.stdout:
         print(line, end="", flush=True)
@@ -375,7 +375,8 @@ def run_sharded(module: str, *args, n: int = 2, gpus: bool = True, poll: int = 6
     procs = []
     t = time.time()
     for i in range(n):
-        env = {**os.environ, "CUDA_VISIBLE_DEVICES": str(i) if gpus else ""}
+        # PYTHONUNBUFFERED: stdout ghi vào file nên mặc định bị gom; thiếu nó thì log chỉ hiện khi shard kết thúc.
+        env = {**os.environ, "CUDA_VISIBLE_DEVICES": str(i) if gpus else "", "PYTHONUNBUFFERED": "1"}
         if not gpus:
             env.update(OMP_NUM_THREADS="1", MKL_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
         cmd = [sys.executable, "-m", module, *[str(a) for a in args], "--shard", f"{i}/{n}"]

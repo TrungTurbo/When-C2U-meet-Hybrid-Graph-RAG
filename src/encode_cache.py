@@ -261,10 +261,12 @@ def run_encode(
     splits = _resolve_splits(split_args, splits_dir, base_cfg)
     shard_idx, shard_total = _parse_shard(shard)
 
-    # Xếp unit theo unit_id tăng dần rồi chia shard (SPEC §18.4)
+    # Thứ tự cố định rồi chia shard j % n (SPEC §18.4). Xếp theo (encoder, split), không theo unit_id:
+    # theo unit_id thì 4 encoder của mỗi split xen kẽ đều đặn, shard 0 luôn nhận bge+minilm, shard 1 nhận
+    # e5+qwen3 (nặng nhất) → một GPU ngồi không. Theo encoder trước thì mỗi shard nhận ~nửa unit của từng encoder.
     all_units = sorted(
         ((f"{sp}_{enc}", sp, enc) for sp in splits for enc in encoder_names),
-        key=lambda x: x[0],
+        key=lambda x: (x[2], x[1]),
     )
     shard_units = [u for j, u in enumerate(all_units) if j % shard_total == shard_idx]
     pending = [(uid, sp, enc) for uid, sp, enc in shard_units if not (out_dir / f"{uid}.pt").exists()]
