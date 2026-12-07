@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import gc
 import importlib.metadata
+import inspect
 import json
 import os
 from pathlib import Path
@@ -97,6 +98,16 @@ def _release_gpu() -> None:
         pass
 
 
+def _dtype_kwarg(callable_obj: Any, dtype: Any) -> dict[str, Any]:
+    """Chọn khóa dtype (transformers >= 4.56 / 5.x) hoặc torch_dtype cho tương thích."""
+    try:
+        if "dtype" in inspect.signature(callable_obj).parameters:
+            return {"dtype": dtype}
+    except Exception:
+        pass
+    return {"torch_dtype": dtype}
+
+
 # SPEC §18.4, 00_Setup_chung.md §4.3
 def cmd_env() -> dict[str, Any]:
     """Kiểm tra phiên bản thư viện, GPU, Secrets và quyền tải meta-llama/Llama-3.1-8B-Instruct."""
@@ -169,12 +180,16 @@ def cmd_env() -> dict[str, Any]:
 
     errors = []
     if not hf_token:
-        errors.append("Thiếu Secret HF_TOKEN.")
+        errors.append(
+            "Thiếu Secret HF_TOKEN (trên Kaggle: vào Add-ons -> Secrets tạo HF_TOKEN "
+            "và nhớ TÍCH BẬT Secret đó cho riêng notebook c2u-02-smoke)."
+        )
     if not llama_access:
-        errors.append(f"Không tải được {llama_id} (kiểm tra chấp nhận license trên HF): {llama_error}")
+        errors.append(f"Không tải được {llama_id} (kiểm tra chấp nhận license trên HF và HF_TOKEN): {llama_error}")
     if gpu_count < 1:
         errors.append("Không phát hiện GPU CUDA (bật Accelerator GPU T4 x2).")
     if errors:
+        print(json.dumps(report, indent=2, ensure_ascii=False))
         raise RuntimeError(" | ".join(errors))
     return report
 
@@ -215,10 +230,12 @@ def cmd_encoders() -> dict[str, Any]:
     import torch
     import torch.nn.functional as F
     from sentence_transformers import SentenceTransformer
+    from transformers import AutoModel
 
     enc_cfg = _load_yaml(CONFIGS_DIR / "encoders.yaml")
     revisions = _load_revisions()
     device = "cuda:0" if torch.cuda.is_available() else "cpu"
+    model_dtype_kw = _dtype_kwarg(AutoModel.from_pretrained, torch.float32)
 
     sample_queries = [
         "What is the author's family background?",
@@ -241,7 +258,7 @@ def cmd_encoders() -> dict[str, Any]:
             hf_id,
             revision=rev,
             device=device,
-            model_kwargs={"torch_dtype": torch.float32},
+            model_kwargs=model_dtype_kw,
         )
         model.eval()
         model.max_seq_length = max_seq_len
@@ -342,7 +359,13 @@ def _generate_with_vllm(
     t0 = time.time()
     llm = LLM(**llm_kwargs)
     params = SamplingParams(temperature=0.0, max_tokens=max_new_tokens)
-    outputs = llm.generate(formatted, params, use_tqdm=False)
+    gen_kwargs: dict[str, Any] = {}
+    try:
+        if "use_tqdm" in inspect.signature(llm.generate).parameters:
+            gen_kwargs["use_tqdm"] = False
+    except Exception:
+        pass
+    outputs = llm.generate(formatted, params, **gen_kwargs)
     elapsed = time.time() - t0
 
     texts = [out.outputs[0].text if out.outputs else "" for out in outputs]
@@ -371,8 +394,8 @@ def _generate_with_transformers(
     model = AutoModelForCausalLM.from_pretrained(
         hf_id,
         revision=revision,
-        torch_dtype=torch.float16,
         device_map="auto",
+        **_dtype_kwarg(AutoModelForCausalLM.from_pretrained, torch.float16),
     )
     model.eval()
 

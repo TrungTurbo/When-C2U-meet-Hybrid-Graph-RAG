@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import gc
+import inspect
 import json
 import os
 from pathlib import Path
@@ -76,13 +77,15 @@ def _parse_shard(shard_str: str | None) -> tuple[int, int]:
 def load_encoder(enc_cfg: dict[str, Any], revision: str | None, device: str) -> Any:
     """Nạp SentenceTransformer ở chế độ eval, float32, đúng max_seq_length và padding_side."""
     from sentence_transformers import SentenceTransformer
+    from transformers import AutoModel
 
+    dtype_key = "dtype" if "dtype" in inspect.signature(AutoModel.from_pretrained).parameters else "torch_dtype"
     hf_id = str(enc_cfg["hf_id"])
     model = SentenceTransformer(
         hf_id,
         revision=revision,
         device=device,
-        model_kwargs={"torch_dtype": torch.float32},
+        model_kwargs={dtype_key: torch.float32},
     )
     model.eval()
     model.max_seq_length = int(enc_cfg["max_seq_length"])
