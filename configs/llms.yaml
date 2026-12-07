@@ -1,0 +1,38 @@
+# Cấu hình 4 LLM chính và mô hình dự phòng — SPEC §12.1, 00_Setup_chung.md §3.2
+# Revision (commit sha) đọc từ configs/models_pinned.json.
+
+gen:
+  role: "LLM-GEN"
+  hf_id: "Qwen/Qwen2.5-7B-Instruct-AWQ"
+  quantization: "awq"
+  dtype: "half"
+  tensor_parallel_size: 1
+
+qgen:
+  role: "LLM-QGEN"
+  hf_id: "allenai/Olmo-3-7B-Instruct"
+  quantization: null
+  dtype: "half"
+  tensor_parallel_size: 2
+
+judge:
+  role: "LLM-JUDGE"
+  hf_id: "hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4"
+  gated_base_id: "meta-llama/Llama-3.1-8B-Instruct"
+  quantization: "awq"
+  dtype: "half"
+  tensor_parallel_size: 1
+
+atk:
+  role: "LLM-ATK"
+  hf_id: "microsoft/Phi-4-mini-instruct"
+  quantization: null
+  dtype: "half"
+  tensor_parallel_size: 1
+
+atk_fallback:
+  role: "LLM-ATK-FALLBACK"
+  hf_id: "mistralai/Mistral-7B-Instruct-v0.3"
+  quantization: null
+  dtype: "half"
+  tensor_parallel_size: 2

@@ -1,0 +1,38 @@
+# Cấu hình 4 bộ mã hóa đóng băng — SPEC §6.1, §1
+# Revision (commit sha) đọc từ configs/models_pinned.json.
+
+minilm:
+  hf_id: "sentence-transformers/all-MiniLM-L6-v2"
+  dim: 384
+  max_seq_length: 256
+  query_prompt: null
+  doc_prompt: null
+  query_prompt_name: null
+  padding_side: null
+
+bge:
+  hf_id: "BAAI/bge-base-en-v1.5"
+  dim: 768
+  max_seq_length: 512
+  query_prompt: "Represent this sentence for searching relevant passages: "
+  doc_prompt: null
+  query_prompt_name: null
+  padding_side: null
+
+e5:
+  hf_id: "intfloat/e5-base-v2"
+  dim: 768
+  max_seq_length: 512
+  query_prompt: "query: "
+  doc_prompt: "passage: "
+  query_prompt_name: null
+  padding_side: null
+
+qwen3:
+  hf_id: "Qwen/Qwen3-Embedding-0.6B"
+  dim: 1024
+  max_seq_length: 512
+  query_prompt: null
+  doc_prompt: null
+  query_prompt_name: "query"
+  padding_side: "left"
