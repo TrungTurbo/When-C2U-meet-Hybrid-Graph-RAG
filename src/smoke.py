@@ -62,20 +62,48 @@ def _pkg_version(name: str) -> str | None:
         return None
 
 
+def _resolve_hf_token() -> tuple[str | None, str | None, str | None]:
+    """Tìm HF_TOKEN từ biến môi trường hoặc Kaggle Secrets; trả về (token, nguồn, lỗi)."""
+    for env_key in ("HF_TOKEN", "HUGGING_FACE_HUB_TOKEN", "HUGGINGFACE_TOKEN", "HF_API_TOKEN"):
+        val = os.environ.get(env_key)
+        if val and val.strip():
+            tok = val.strip()
+            os.environ["HF_TOKEN"] = os.environ["HUGGING_FACE_HUB_TOKEN"] = tok
+            return tok, f"env:{env_key}", None
+
+    last_err: str | None = None
+    try:
+        from kaggle_secrets import UserSecretsClient  # type: ignore[import-not-found]
+        client = UserSecretsClient()
+        for label in ("HF_TOKEN", "hf_token", "HUGGINGFACE_TOKEN", "HUGGING_FACE_HUB_TOKEN"):
+            try:
+                val = client.get_secret(label)
+                if val and val.strip():
+                    tok = val.strip()
+                    os.environ["HF_TOKEN"] = os.environ["HUGGING_FACE_HUB_TOKEN"] = tok
+                    return tok, f"kaggle_secret:{label}", None
+            except Exception as exc:
+                last_err = f"{label}: {type(exc).__name__}: {exc}"
+    except Exception as exc:
+        last_err = f"UserSecretsClient: {type(exc).__name__}: {exc}"
+    return None, None, last_err
+
+
 def _get_hf_token() -> str | None:
-    return os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN")
+    tok, _, _ = _resolve_hf_token()
+    return tok
 
 
-def _check_github_secret() -> bool | None:
-    """Kiểm tra Secret GITHUB_TOKEN trên Kaggle (None nếu không chạy trên Kaggle)."""
+def _check_github_secret() -> tuple[bool | None, str | None]:
+    """Kiểm tra Secret GITHUB_TOKEN trên Kaggle; trả về (present, error)."""
     if os.environ.get("GITHUB_TOKEN"):
-        return True
+        return True, None
     try:
         from kaggle_secrets import UserSecretsClient  # type: ignore[import-not-found]
         val = UserSecretsClient().get_secret("GITHUB_TOKEN")
-        return bool(val)
-    except Exception:
-        return None
+        return bool(val), None
+    except Exception as exc:
+        return None, f"{type(exc).__name__}: {exc}"
 
 
 def _load_revisions() -> dict[str, str]:
@@ -114,8 +142,8 @@ def cmd_env() -> dict[str, Any]:
     import torch
     from huggingface_hub import HfApi, hf_hub_download
 
-    hf_token = _get_hf_token()
-    gh_secret = _check_github_secret()
+    hf_token, hf_source, hf_secret_err = _resolve_hf_token()
+    gh_secret, gh_secret_err = _check_github_secret()
 
     gpu_count = torch.cuda.device_count() if torch.cuda.is_available() else 0
     gpus = []
@@ -168,7 +196,10 @@ def cmd_env() -> dict[str, Any]:
         "gpu_count": gpu_count,
         "gpus": gpus,
         "hf_token_present": bool(hf_token),
+        "hf_token_source": hf_source,
+        "hf_secret_error": hf_secret_err,
         "github_token_present": gh_secret,
+        "github_secret_error": gh_secret_err,
         "llama_3_1_id": llama_id,
         "llama_3_1_access": llama_access,
         "llama_3_1_error": llama_error,
@@ -338,6 +369,7 @@ def _generate_with_vllm(
     max_new_tokens: int,
     max_model_len: int = 2048,
 ) -> tuple[list[str], int, float]:
+    os.environ.setdefault("VLLM_WORKER_MULTIPROC_METHOD", "spawn")
     from transformers import AutoTokenizer
     from vllm import LLM, SamplingParams
 
@@ -350,6 +382,7 @@ def _generate_with_vllm(
         "dtype": str(llm_entry.get("dtype", "half")),
         "tensor_parallel_size": int(llm_entry.get("tensor_parallel_size", 1)),
         "max_model_len": max_model_len,
+        "max_num_seqs": 16,
         "gpu_memory_utilization": 0.88,
         "enforce_eager": True,
     }
@@ -358,22 +391,28 @@ def _generate_with_vllm(
 
     t0 = time.time()
     llm = LLM(**llm_kwargs)
-    params = SamplingParams(temperature=0.0, max_tokens=max_new_tokens)
-    gen_kwargs: dict[str, Any] = {}
     try:
-        if "use_tqdm" in inspect.signature(llm.generate).parameters:
-            gen_kwargs["use_tqdm"] = False
-    except Exception:
-        pass
-    outputs = llm.generate(formatted, params, **gen_kwargs)
-    elapsed = time.time() - t0
+        params = SamplingParams(temperature=0.0, max_tokens=max_new_tokens)
+        gen_kwargs: dict[str, Any] = {}
+        try:
+            if "use_tqdm" in inspect.signature(llm.generate).parameters:
+                gen_kwargs["use_tqdm"] = False
+        except Exception:
+            pass
+        outputs = llm.generate(formatted, params, **gen_kwargs)
+        elapsed = time.time() - t0
 
-    texts = [out.outputs[0].text if out.outputs else "" for out in outputs]
-    n_tok = sum(len(out.outputs[0].token_ids) if out.outputs else 0 for out in outputs)
-
-    del llm
-    _release_gpu()
-    return texts, n_tok, elapsed
+        texts = [out.outputs[0].text if out.outputs else "" for out in outputs]
+        n_tok = sum(len(out.outputs[0].token_ids) if out.outputs else 0 for out in outputs)
+        return texts, n_tok, elapsed
+    finally:
+        del llm
+        try:
+            from vllm.distributed.parallel_state import destroy_model_parallel  # type: ignore[import-not-found]
+            destroy_model_parallel()
+        except Exception:
+            pass
+        _release_gpu()
 
 
 def _generate_with_transformers(
@@ -469,7 +508,7 @@ def _run_llm_prompts(
     }
 
 
-def _cmd_llm_one(role_key: str, out_json: Path) -> None:
+def _cmd_llm_one(role_key: str, out_json: Path, backend: str = "auto") -> None:
     llm_cfg = _load_yaml(CONFIGS_DIR / "llms.yaml")
     revisions = _load_revisions()
     entry = llm_cfg[role_key]
@@ -480,7 +519,46 @@ def _cmd_llm_one(role_key: str, out_json: Path) -> None:
         f"Summarize in one short sentence why reproducible evaluation matters (example {i})."
         for i in range(8)
     ]
-    res = _run_llm_prompts(entry, rev, prompts, max_new_tokens=64)
+    if backend == "vllm":
+        texts, n_tok, elapsed = _generate_with_vllm(
+            hf_id=hf_id,
+            revision=rev,
+            llm_entry=entry,
+            user_prompts=prompts,
+            max_new_tokens=64,
+        )
+        res = {
+            "hf_id": hf_id,
+            "revision": rev,
+            "backend": "vllm",
+            "vllm_error": None,
+            "n_prompts": len(prompts),
+            "generated_tokens": n_tok,
+            "seconds": round(elapsed, 2),
+            "tokens_per_sec": round(n_tok / max(elapsed, 1e-6), 2),
+            "texts": texts,
+        }
+    elif backend == "transformers":
+        texts, n_tok, elapsed = _generate_with_transformers(
+            hf_id=hf_id,
+            revision=rev,
+            user_prompts=prompts,
+            max_new_tokens=64,
+        )
+        res = {
+            "hf_id": hf_id,
+            "revision": rev,
+            "backend": "transformers_fallback",
+            "vllm_error": None,
+            "n_prompts": len(prompts),
+            "generated_tokens": n_tok,
+            "seconds": round(elapsed, 2),
+            "tokens_per_sec": round(n_tok / max(elapsed, 1e-6), 2),
+            "texts": texts,
+        }
+    else:
+        res = _run_llm_prompts(entry, rev, prompts, max_new_tokens=64)
+
     sample = res.pop("texts")[0][:120]
     res["role"] = entry["role"]
     res["sample_output"] = sample
@@ -492,14 +570,36 @@ def _cmd_llm_one(role_key: str, out_json: Path) -> None:
 def cmd_llms() -> dict[str, Any]:
     """Nạp lần lượt 4 LLM trong subprocess riêng để cô lập CUDA/NCCL và đo thông lượng."""
     results: dict[str, Any] = {}
+    env = dict(os.environ)
+    tok = _get_hf_token()
+    if tok:
+        env["HF_TOKEN"] = env["HUGGING_FACE_HUB_TOKEN"] = tok
+
     with tempfile.TemporaryDirectory() as tmpdir:
         for role_key in PRIMARY_LLM_ROLES:
             out_file = Path(tmpdir) / f"{role_key}.json"
-            cmd = [sys.executable, "-m", "src.smoke", "_llm_one", "--role", role_key, "--out", str(out_file)]
-            proc = subprocess.run(cmd)
+            vllm_cmd = [
+                sys.executable, "-m", "src.smoke", "_llm_one",
+                "--role", role_key, "--out", str(out_file), "--backend", "vllm",
+            ]
+            proc = subprocess.run(vllm_cmd, env=env, capture_output=False)
             if proc.returncode != 0 or not out_file.exists():
-                raise RuntimeError(f"Thử LLM {role_key!r} thất bại (mã {proc.returncode}).")
-            results[role_key] = json.loads(out_file.read_text(encoding="utf-8"))
+                print(f"[smoke llms] {role_key} lỗi với vLLM (mã {proc.returncode}); thử subprocess transformers fallback...")
+                fb_cmd = [
+                    sys.executable, "-m", "src.smoke", "_llm_one",
+                    "--role", role_key, "--out", str(out_file), "--backend", "transformers",
+                ]
+                proc2 = subprocess.run(fb_cmd, env=env)
+                if proc2.returncode != 0 or not out_file.exists():
+                    raise RuntimeError(
+                        f"Thử LLM {role_key!r} thất bại ở cả vLLM (mã {proc.returncode}) "
+                        f"và transformers fallback (mã {proc2.returncode})."
+                    )
+                data = json.loads(out_file.read_text(encoding="utf-8"))
+                data["vllm_error"] = f"vLLM subprocess exited with code {proc.returncode}"
+                results[role_key] = data
+            else:
+                results[role_key] = json.loads(out_file.read_text(encoding="utf-8"))
 
     _atomic_write_json(ENV_DIR / "llm_throughput.json", results)
     return results
@@ -611,6 +711,7 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p_one = sub.add_parser("_llm_one")
     p_one.add_argument("--role", choices=list(PRIMARY_LLM_ROLES), required=True)
     p_one.add_argument("--out", required=True)
+    p_one.add_argument("--backend", choices=["auto", "vllm", "transformers"], default="auto")
     return p.parse_args(argv)
 
 
@@ -627,7 +728,7 @@ def main(argv: list[str] | None = None) -> int:
     elif args.cmd == "refusal":
         cmd_refusal()
     elif args.cmd == "_llm_one":
-        _cmd_llm_one(args.role, Path(args.out))
+        _cmd_llm_one(args.role, Path(args.out), backend=args.backend)
     return 0
 
 
