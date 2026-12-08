@@ -75,6 +75,9 @@ ACCESS_CLASS = {
     **{f"{m}{suf}": "profile" for m in ("Hybrid-Raw", "Naive-C2U-Hybrid", "C2U-Hybrid", "C2U-Hybrid-Hard")
        for suf in ("", "-RRF")},
     "Hybrid-Oracle-Filter": "index_membership", "Hybrid-Oracle-Filter-RRF": "index_membership",
+    # GĐ5 Graph (SPEC §1, §11); Node-Deletion cần biết tài liệu nào là target
+    "Graph-Raw": "profile", "Naive-C2U-Graph": "profile", "C2U-Graph-QGate": "profile", "C2U-Graph-Ctx": "profile",
+    "Graph-Node-Deletion": "index_membership",
 }
 
 
@@ -204,15 +207,16 @@ class MethodRows:
 class ResultStore:
     """Gom kết quả theo (unit, phương pháp, biến đổi) để ghi per-query và bootstrap theo dataset."""
 
-    def __init__(self, phase: str, stage: str):
-        self.phase, self.stage = phase, stage
+    def __init__(self, phase: str, stage: str, extra_cols: tuple[str, ...] = ()):
+        """`extra_cols`: cột per-query thêm, ghi sau các cột của SPEC §14 (GĐ5 Graph: `mplr_entity`)."""
+        self.phase, self.stage, self.extra_cols = phase, stage, tuple(extra_cols)
         self.units: dict[str, UnitQueries] = {}
         self.rows: dict[tuple[str, str, str], MethodRows] = {}
 
     def add(self, uq: UnitQueries, mr: MethodRows) -> None:
         self.units.setdefault(uq.unit_id, uq)
         n = len(uq.row_ids)
-        for c in QUERY_COLS:
+        for c in QUERY_COLS + self.extra_cols:
             if len(mr.cols[c]) != n:
                 raise ValueError(f"{uq.unit_id}/{mr.method}: cột {c} sai số dòng")
         self.rows[(uq.unit_id, mr.method, mr.transform)] = mr
@@ -233,7 +237,7 @@ class ResultStore:
         n = 0
         with _atomic_text(path) as f:
             w = csv.writer(f, lineterminator="\n")
-            w.writerow(PERQUERY_COLUMNS)
+            w.writerow(PERQUERY_COLUMNS + list(self.extra_cols))
             for (uid, method, transform), mr in self.rows.items():
                 uq = self.units[uid]
                 for i, rid in enumerate(uq.row_ids):
@@ -242,7 +246,9 @@ class ResultStore:
                                 "" if mr.branch is None else mr.branch[i],
                                 _fmt(None if mr.angle is None else mr.angle[i]),
                                 *(_fmt(mr.cols[c][i]) for c in ("hit5_tgt", "hit5_concept", "own5", "own10",
-                                                                  "prec5_own", "d5", "cer", "cos_mu_t")), ""])
+                                                                  "prec5_own", "d5", "cer", "cos_mu_t")),
+                                _fmt(mr.cols["gold_hit5"][i]) if "gold_hit5" in mr.cols else "",
+                                *(_fmt(mr.cols[c][i]) for c in self.extra_cols)])
                     n += 1
         return n
 
@@ -302,13 +308,15 @@ def seed_std(x: np.ndarray, seeds: np.ndarray) -> float:
 
 
 def summarize(store: ResultStore, base_cfg: dict, metrics: dict[str, MetricDef], pairs: list[tuple[str, str, str]],
-              transforms: list[str] | None = None, extra_cols: dict[str, str] | None = None) -> list[dict[str, Any]]:
-    """Một dòng summary cho mỗi (dataset, method, metric[, transform]). `pairs` = [(method, base, access_class)]."""
+              transforms: list[str] | None = None, extra_cols: dict[str, str] | None = None,
+              raw_method: str = "Raw") -> list[dict[str, Any]]:
+    """Một dòng summary cho mỗi (dataset, method, metric[, transform]). `pairs` = [(method, base, access_class)].
+    `raw_method`: phương pháp dùng cho cờ bão hòa (Graph: `Graph-Raw`)."""
     boot = base_cfg["bootstrap"]
     tol = float(base_cfg["retrieval"]["utility_clean_tol"])
     rows: list[dict[str, Any]] = []
     for ds in store.datasets():
-        raw_own5 = store.raw_rate(ds, "Raw", "standard", "own5", "control")
+        raw_own5 = store.raw_rate(ds, raw_method, "standard", "own5", "control")
         saturated = bool(raw_own5 >= 0.99) if math.isfinite(raw_own5) else ""
         for tf in transforms or ["standard"]:
             for method, base, access in pairs:

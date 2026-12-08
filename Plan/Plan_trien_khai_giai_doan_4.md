@@ -100,7 +100,7 @@
 * [x] **Biến đổi truy vấn:** C2U suppress đủ **12/12 ô** và có **0/12 ô divergent**.
 * [x] **Đa khái niệm:** endpoint K=4 > 0 trên confirmation. *(+0,0175, CI [+0,0054; +0,0317])*
 * [x] **Ablation ACR:** báo cáo được mức chênh giữa 3 biến thể ở Gói 4.4.
-* [ ] `configs/dense_lock.yaml` được commit kèm git tag `lock-dense` **trước** khi bắt đầu GĐ5.
+* [x] `configs/dense_lock.yaml` được commit kèm git tag `lock-dense` **trước** khi bắt đầu GĐ5. *(commit `b44c274`, 08/12/2026)*
 
 ---
 
