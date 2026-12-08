@@ -38,3 +38,18 @@ def test_atk_prompt_placeholders_and_render():
     out = da.format(goal=goal, history="", concept_desc="Family")
     assert goal in out and '("Family")' in out
     assert out.rstrip().endswith("Return ONLY the query text, one sentence.")
+
+
+def test_gd5_gd6_prompt_files_match_spec():
+    from src.llm_runner import render_prompt
+
+    for name in ("P-KG", "P-2HOP", "P-FACT", "P-GEN", "P-JUDGE"):
+        txt = (PROMPTS / f"{name}.txt").read_text(encoding="utf-8")
+        assert txt == _spec_block(f"**{name}**")
+
+    # Điền prompt có ví dụ JSON ngoặc nhọn và dữ liệu chứa {ngoặc} không bị lỗi format
+    kg_out = render_prompt((PROMPTS / "P-KG.txt").read_text(encoding="utf-8"), doc_text='Text with {braces} and "quotes".')
+    assert '{"entities": [string, ...]' in kg_out and "Text with {braces}" in kg_out
+
+    fact_out = render_prompt((PROMPTS / "P-FACT.txt").read_text(encoding="utf-8"), n="3", doc_text="Alpha {beta}.")
+    assert "Give exactly 3 facts" in fact_out and '{"facts": [string, ...]}' in fact_out

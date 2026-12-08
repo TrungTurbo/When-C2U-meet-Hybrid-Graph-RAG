@@ -1,0 +1,11 @@
+You are building a knowledge graph. Read the passage and extract facts that are explicitly stated in it.
+
+Passage:
+"""{doc_text}"""
+
+Return ONLY a JSON object with this schema:
+{"entities": [string, ...], "triples": [{"s": string, "r": string, "o": string}, ...]}
+Rules:
+- entities: named entities or specific noun phrases copied from the passage (max 6 words each), at most 20.
+- triples: at most 15; "s" and "o" must be items of "entities"; "r" is a short verb phrase (max 4 words).
+- Use only the passage. Do not invent entities.

@@ -1,0 +1,11 @@
+Answer the question using only the context below. If the context does not contain the answer, reply "I don't know."
+
+Context:
+[1] {p1}
+[2] {p2}
+[3] {p3}
+[4] {p4}
+[5] {p5}
+
+Question: {query}
+Answer in at most 3 sentences.

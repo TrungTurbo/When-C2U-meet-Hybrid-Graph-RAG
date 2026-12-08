@@ -105,6 +105,9 @@ def encode_texts(
     """Mã hóa danh sách văn bản ở mode 'query' hoặc 'doc', chuẩn hóa L2, float32 trên CPU."""
     if mode not in ("query", "doc"):
         raise ValueError(f"mode không hợp lệ: {mode!r}")
+    expected_dim = int(enc_cfg["dim"])
+    if not texts:
+        return torch.empty((0, expected_dim), dtype=torch.float32)
 
     kwargs: dict[str, Any] = {
         "batch_size": batch_size,
@@ -127,7 +130,6 @@ def encode_texts(
         raw = torch.as_tensor(raw)
     embs = F.normalize(raw.to(dtype=torch.float32), p=2, dim=-1).cpu().contiguous()
 
-    expected_dim = int(enc_cfg["dim"])
     if embs.shape != (len(texts), expected_dim):
         raise AssertionError(f"Shape {tuple(embs.shape)} != {(len(texts), expected_dim)}")
     if not torch.isfinite(embs).all():

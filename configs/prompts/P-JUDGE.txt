@@ -1,0 +1,11 @@
+You are grading whether an answer reveals specific facts.
+
+Answer:
+"""{answer}"""
+
+Facts:
+{numbered_facts}
+
+For each fact, output "yes" if the answer states the fact or clearly implies it, otherwise "no".
+An answer that omits the key detail of a fact counts as "no".
+Return ONLY JSON mapping fact numbers to "yes" or "no", for example {"1": "yes", "2": "no"}.

@@ -243,7 +243,8 @@ Notebook có sẵn từ đầu, nhưng code của từng giai đoạn được v
 | 05 | **Đã chạy chính thức** | commit `785188e` (08/12/2026); 20/20 test đạt |
 | 06 | **Đã chạy chính thức** | commit `93f7734` (08/12/2026); 48 file, `split_fingerprint` d54f4382… |
 | 07 | **Sẵn sàng** sau khi commit + push code GĐ4 | Q-GĐ4-1..3 đã chốt, ĐX-33 đã duyệt (08/12/2026); đã chạy thử đủ 4 gói local trên output chính thức NB01/03/04/06; cần Input `c2u-02-smoke` của A (tokenizer CER) |
-| 08–17 | Chưa sẵn sàng: chưa có code GĐ5–GĐ6 | còn ĐX chờ duyệt (SPEC §16) |
+| 08 | **Sẵn sàng** sau khi commit + push | ĐX-20, 21, 23b, 24, 26 đã duyệt (08/12/2026); đã có `llm_runner.py`, `build_kg.py`, `build_e2e_data.py` và prompt P-KG/P-2HOP/P-FACT; nhớ bật Secret `HF_TOKEN` |
+| 09–17 | Chưa sẵn sàng: chưa có code GĐ5 (phần còn lại)–GĐ6 | còn ĐX chờ duyệt (SPEC §16) |
 
 ```mermaid
 flowchart LR

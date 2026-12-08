@@ -1,0 +1,8 @@
+List the key atomic facts stated in the passage. Each fact must be one self-contained sentence of at most 25 words,
+use only information from the passage, and name its subject explicitly (no pronouns).
+Give exactly {n} facts, most important first.
+
+Passage:
+"""{doc_text}"""
+
+Return ONLY JSON: {"facts": [string, ...]}

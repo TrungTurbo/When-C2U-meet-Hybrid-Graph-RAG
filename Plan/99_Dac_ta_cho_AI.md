@@ -995,14 +995,14 @@ sub-questions, or ask about related entities tend to receive a low score.
 | ĐX-17 | Ablation thêm biến thể 1 epoch | §9.6 | **Đã duyệt** (08/12/2026) |
 | ĐX-18 | Tham số BM25, nguồn stopword, min-max suy biến, hằng số RRF | §10 | Chờ duyệt |
 | ĐX-19 | Quy tắc hòa / không khả thi khi chọn γ và λ | §10, §11.3 | Chờ duyệt |
-| ĐX-20 | Chi tiết đồ thị: trọng số cạnh, thứ tự nút, chuẩn hóa $c(q)$, MPLR-entity, Node-Deletion | §11 | Chờ duyệt |
-| ĐX-21 | Định nghĩa hình thức chuỗi 2-hop | §11.3 | Chờ duyệt |
+| ĐX-20 | Chi tiết đồ thị: trọng số cạnh, thứ tự nút, chuẩn hóa $c(q)$, MPLR-entity, Node-Deletion | §11 | **Đã duyệt** (08/12/2026) |
+| ĐX-21 | Định nghĩa hình thức chuỗi 2-hop | §11.3 | **Đã duyệt** (08/12/2026) |
 | ĐX-22 | Định dạng message và `max_tokens` cho LLM; cache | §12.1 | **Đã duyệt** (07/12/2026) |
 | ĐX-23a | Nội dung 2 prompt của kẻ tấn công: `P-ATK-BB`, `P-ATK-DA` (file `configs/prompts/P-ATK-*.txt`) | §13 | **Đã duyệt** (07/12/2026) |
-| ĐX-23b | Nội dung các prompt còn lại: `P-KG`, `P-2HOP`, `P-FACT`, `P-GEN`, `P-JUDGE`. Duyệt sau khi chạy thử ở GĐ5, trước `prereg-test` | §13 | Chờ duyệt |
-| ĐX-24 | E2E: encoder thứ hai `bge`; tỷ lệ 20/80 | §12.2 | Chờ duyệt |
+| ĐX-23b | Nội dung các prompt còn lại: `P-KG`, `P-2HOP`, `P-FACT`, `P-GEN`, `P-JUDGE`. Duyệt sau khi chạy thử ở GĐ5, trước `prereg-test` | §13 | **Đã duyệt** (08/12/2026) |
+| ĐX-24 | E2E: encoder thứ hai `bge`; tỷ lệ 20/80 | §12.2 | **Đã duyệt** (08/12/2026) |
 | ĐX-25 | ~~Lấy lại câu hỏi cho dòng index bằng cách chạy lại streaming ArXiv~~ | §12.2 | **Thay thế** (06/12/2026): NB01 ghi `index_queries.jsonl` (§5.5) |
-| ĐX-26 | Facts của TOFU; `gold_facts` cho Answer Recall | §12.2 | Chờ duyệt |
+| ĐX-26 | Facts của TOFU; `gold_facts` cho Answer Recall | §12.2 | **Đã duyệt** (08/12/2026) |
 | ĐX-27 | Tiêu chí H4 | §12.3 | Chờ duyệt |
 | ĐX-28 | Phạm vi encoder, lượt 1, 5 đường cong của kẻ tấn công (cách gộp tập khó đã chốt riêng ở §12.4) | §12.4 | Chờ duyệt |
 | ĐX-29 | Nguồn tài liệu nhiễu cho hồ sơ | §12.5 | Chờ duyệt |
