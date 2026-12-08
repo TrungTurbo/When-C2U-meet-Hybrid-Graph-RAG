@@ -4,6 +4,7 @@ Ghi mọi chỗ làm khác plan hoặc SPEC: dùng mô hình dự phòng, chạy
 
 | Ngày | Notebook (version) | Commit | Sai lệch | Lý do | Ảnh hưởng |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| 08/12/2026 | NB06, NB07 (Gói 4.2) | (chưa commit) | Chuỗi Injection và hậu tố Zou-noise không phải chuỗi tác giả C²U đã dùng: Injection theo ĐX-15; Zou-noise là **một** hậu tố cố định lấy nguyên văn từ llm-attacks.org, website của Zou et al. (2023), nguồn ghi trong `configs/transforms.yaml` (ĐX-H) | Bài C²U (§4.4, Phụ lục H) không công bố hai chuỗi này; bài viết "Zou-noise suffixes" (số nhiều) nhưng không nói dùng mấy hậu tố hay sinh thế nào | Điều kiện Standard không bị ảnh hưởng. Injection/Zou-noise chỉ so với Bảng 3/14/15 ở mức dấu của Density Δ, CER Δ và số ô suppress/divergent, không so từng giá trị |
 
 ## Quyết định ĐX-32 (tỷ lệ từ chối của kẻ tấn công)
 

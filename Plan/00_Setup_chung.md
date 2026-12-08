@@ -241,7 +241,7 @@ Notebook có sẵn từ đầu, nhưng code của từng giai đoạn được v
 | 01, 02, 03 | **Đã chạy chính thức** | commit `b3fbfe7` (07/12/2026); biên bản NB02: `records/nb02_smoke/` |
 | 04 | **Đã chạy chính thức** | commit `b55a775` (08/12/2026); 120/120 checkpoint đạt; biên bản: `records/nb04_acr/` |
 | 05 | **Sẵn sàng** sau khi commit + push code GĐ3 | đã giả lập NB05 chính thức trên output thật NB01/03/04: 20/20 test đạt |
-| 06 | Chưa sẵn sàng | code mã hóa đã có; thiếu `configs/transforms.yaml`: **người** chép chuỗi Zou (ĐX-15) |
+| 06 | **Sẵn sàng** sau khi commit + push `configs/transforms.yaml` | chuỗi Zou lấy từ llm-attacks.org (ĐX-15, ĐX-H); `tests/test_transforms_cfg.py` đạt |
 | 07 | Chưa sẵn sàng: chưa có code GĐ4 | ĐX của NB07 đã duyệt (08/12/2026) |
 | 08–17 | Chưa sẵn sàng: chưa có code GĐ5–GĐ6 | còn ĐX chờ duyệt (SPEC §16) |
 
@@ -273,7 +273,7 @@ flowchart LR
 1. NB01 (A) → B chạy NB01 để kiểm đồng thuận ∥ NB02 `env` (B); NB02 `full` (A).
 2. Ghim vLLM. Không commit `models_pinned.json`: NB06, 08, 09, 13, 14, 15 gắn output NB02 chính thức của A.
 3. NB03 (A) → NB04 (B) → NB05 (B). Song song được:
-   * NB06 (B), khi ĐX-15 đã duyệt và hậu tố Zou đã chép vào `configs/transforms.yaml`;
+   * NB06 (B), khi ĐX-15 đã duyệt và `configs/transforms.yaml` đã có trên `main`;
    * NB08 (A), khi các prompt (ĐX-23b) đã duyệt. NB08 chỉ đọc tài liệu index nên không phụ thuộc kết quả GĐ2–GĐ4.
 4. NB07 (A) → commit `dense_lock.yaml` → tag `lock-dense`.
 5. NB09 (B, sau NB08) → NB10 (B) ∥ NB11 (A) → commit 2 file lock → tag `lock-ext`.
