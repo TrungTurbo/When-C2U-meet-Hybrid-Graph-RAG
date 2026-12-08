@@ -158,3 +158,24 @@ def test_nb02_official_run_end_to_end(tmp_path, monkeypatch):
     assert meta["dev_run"] is False and meta["repo_ref"] == "main" and len(meta["git_sha"]) == 40
     assert meta["split_fingerprint"] == "d54f4382" and meta["extra"]["run_refusal"] is True
     assert ns["meta"] == meta
+
+
+def _call_args(src: str, func: str) -> list[list[str]]:
+    """Đối số chuỗi của mọi lời gọi `kio.<func>(...)` trong mã một notebook."""
+    out = []
+    for node in ast.walk(ast.parse(src)):
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == func:
+            out.append([a.value for a in node.args if isinstance(a, ast.Constant) and isinstance(a.value, str)])
+    return out
+
+
+@pytest.mark.parametrize("name, module", [("10_hybrid", "hybrid_retriever"), ("11_graph", "graph_retriever")])
+def test_results_written_inside_exported_folder(name, module):
+    """NB10 lần 1 (bfdc229): thiếu --out → CSV rơi vào results/dense, ngoài output Kaggle; chỉ còn lock."""
+    import importlib
+    src = "\n".join(_src(c) for c in _cells(name) if c["cell_type"] == "code")
+    (folders,) = _call_args(src, "prepare_outputs")
+    (args,) = [a[1:] for a in _call_args(src, "run_module") if a and a[0] == f"src.{module}"]
+    a = importlib.import_module(f"src.{module}").build_parser().parse_args(args)
+    for p in (a.out, a.lock):
+        assert any(Path(p).is_relative_to(f) for f in folders), f"{p} nằm ngoài {folders}"

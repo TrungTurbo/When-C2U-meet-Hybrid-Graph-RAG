@@ -556,7 +556,7 @@ def run(stages: list[str], dense_lock_path: Path, lock_path: Path, out: Path, pa
     return 0
 
 
-def main(argv: list[str] | None = None) -> int:
+def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--stages", nargs="+", required=True)
     p.add_argument("--dense-lock", default=str(DENSE_LOCK_DEFAULT), help="lock GĐ4 đã commit (SPEC §9.6)")
@@ -564,7 +564,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--kg-dir", default="kg")
     p.add_argument("--cache-ext-dir", default="cache_embeddings_ext")
     ed.parse_common(p)
-    a = p.parse_args(argv)
+    p.set_defaults(out=str(OUT_DIR))   # parse_common mặc định results/dense (GĐ4): ghi đè, kẻo CSV nằm ngoài output Kaggle
+    return p
+
+
+def main(argv: list[str] | None = None) -> int:
+    a = build_parser().parse_args(argv)
     torch.set_num_threads(1)
     return run(a.stages, Path(a.dense_lock), Path(a.lock), Path(a.out), ed.paths_from(a), Path(a.kg_dir),
                Path(a.cache_ext_dir), a.units)
