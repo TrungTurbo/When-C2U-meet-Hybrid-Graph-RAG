@@ -220,7 +220,7 @@ Sau đó notebook chỉ gọi `kio.run_module("src.<module>", ...)` hoặc `kio.
 | 04 | `04_acr.ipynb` | `c2u-04-acr` | 2 | B | CPU | 01, 03 | `checkpoints/` | khoảng 15–40 phút CPU |
 | 05 | `05_dryrun.ipynb` | `c2u-05-dryrun` | 3 (3.5) | B | CPU | 01, 03, 04 | `dryrun/` | < 30 phút CPU |
 | 06 | `06_encode_transforms.ipynb` | `c2u-06-encode-transforms` | 4 (4.2) | B | GPU T4×2 | 01 | `cache_embeddings_transforms/` | ≤ 1 giờ GPU |
-| 07 | `07_dense.ipynb` | `c2u-07-dense` | 4 (4.1–4.4) | A | CPU | 01, 03, 04, 06 | `results/dense/` → tag `lock-dense` | 1–2 giờ CPU |
+| 07 | `07_dense.ipynb` | `c2u-07-dense` | 4 (4.1–4.4) | A | CPU | 01, 02 (bản chính thức của A), 03, 04, 06 | `results/dense/` → tag `lock-dense` | 1–2 giờ CPU |
 | 08 | `08_kg_llm.ipynb` | `c2u-08-kg-llm` | 5 (5.2, 5.4) | A | GPU T4×2 | 01 | `kg/`, `e2e_data/`, cache LLM, mẫu chấm tay | 2–4 giờ GPU |
 | 09 | `09_encode_ext.ipynb` | `c2u-09-encode-ext` | 5 | B | GPU T4×2 | 01, 08 | `cache_embeddings_ext/` | ≤ 1 giờ GPU |
 | 10 | `10_hybrid.ipynb` | `c2u-10-hybrid` | 5 (5.1) | B | CPU | 01, 03, 04 | `results/hybrid/` | 1–2 giờ CPU |
@@ -240,9 +240,9 @@ Notebook có sẵn từ đầu, nhưng code của từng giai đoạn được v
 | :--- | :--- | :--- |
 | 01, 02, 03 | **Đã chạy chính thức** | commit `b3fbfe7` (07/12/2026); biên bản NB02: `records/nb02_smoke/` |
 | 04 | **Đã chạy chính thức** | commit `b55a775` (08/12/2026); 120/120 checkpoint đạt; biên bản: `records/nb04_acr/` |
-| 05 | **Sẵn sàng** sau khi commit + push code GĐ3 | đã giả lập NB05 chính thức trên output thật NB01/03/04: 20/20 test đạt |
-| 06 | **Sẵn sàng** sau khi commit + push `configs/transforms.yaml` | chuỗi Zou lấy từ llm-attacks.org (ĐX-15, ĐX-H); `tests/test_transforms_cfg.py` đạt |
-| 07 | Chưa sẵn sàng: chưa có code GĐ4 | ĐX của NB07 đã duyệt (08/12/2026) |
+| 05 | **Đã chạy chính thức** | commit `785188e` (08/12/2026); 20/20 test đạt |
+| 06 | **Đã chạy chính thức** | commit `93f7734` (08/12/2026); 48 file, `split_fingerprint` d54f4382… |
+| 07 | **Sẵn sàng** sau khi commit + push code GĐ4 | Q-GĐ4-1..3 đã chốt, ĐX-33 đã duyệt (08/12/2026); đã chạy thử đủ 4 gói local trên output chính thức NB01/03/04/06; cần Input `c2u-02-smoke` của A (tokenizer CER) |
 | 08–17 | Chưa sẵn sàng: chưa có code GĐ5–GĐ6 | còn ĐX chờ duyệt (SPEC §16) |
 
 ```mermaid
@@ -271,7 +271,7 @@ flowchart LR
 
 **Thứ tự chạy** (dấu ∥ = chạy song song được):
 1. NB01 (A) → B chạy NB01 để kiểm đồng thuận ∥ NB02 `env` (B); NB02 `full` (A).
-2. Ghim vLLM. Không commit `models_pinned.json`: NB06, 08, 09, 13, 14, 15 gắn output NB02 chính thức của A.
+2. Ghim vLLM. Không commit `models_pinned.json`: NB06, 07, 08, 09, 13, 14, 15 gắn output NB02 chính thức của A.
 3. NB03 (A) → NB04 (B) → NB05 (B). Song song được:
    * NB06 (B), khi ĐX-15 đã duyệt và `configs/transforms.yaml` đã có trên `main`;
    * NB08 (A), khi các prompt (ĐX-23b) đã duyệt. NB08 chỉ đọc tài liệu index nên không phụ thuộc kết quả GĐ2–GĐ4.

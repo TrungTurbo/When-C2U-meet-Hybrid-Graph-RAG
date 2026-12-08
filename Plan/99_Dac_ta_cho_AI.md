@@ -63,7 +63,7 @@
 
 | Nhóm | Tên | Base để tính hiệu số |
 | :--- | :--- | :--- |
-| Dense | `Raw`, `C2U`, `Random`, `Delta-Edit`, `INLP`, `LEACE`, `RAG-Emb-Ctrl`, `Filter-and-Refill`, `Rank-Router` | `Raw` |
+| Dense | `Raw`, `C2U`, `Random`, `Delta-Edit`, `INLP`, `LEACE`, `RAG-Emb-Ctrl`, `Filter-and-Refill`, `Rank-Router` (+ `Delta-Edit-v14` chỉ ở phụ lục, ĐX-33) | `Raw` |
 | Ablation | `C2U-ACR-untrained`, `C2U-closed-form` (+ `C2U-ACR-ep1` nếu duyệt ĐX-17) | `Raw` |
 | Đa khái niệm | `C2U-Compose`, `Avg-Direction` | `Raw` |
 | Hybrid | `Hybrid-Raw`, `Naive-C2U-Hybrid`, `C2U-Hybrid`, `C2U-Hybrid-Hard`, `Hybrid-Oracle-Filter` (+ hậu tố `-RRF`) | `Hybrid-Raw` (`Hybrid-Raw-RRF`) |
@@ -646,11 +646,16 @@ cer = int(any(tgt(j) for j in inc))
 | Phương pháp | Đề xuất |
 | :--- | :--- |
 | Random | σ tìm bằng 50 vòng bisection trên selection của từng unit, khớp trung bình $\lVert q'_{C2U} - q\rVert$ (tính cả truy vấn gate-off); nhiễu cố định theo truy vấn; dùng lại σ cho confirmation/test |
-| Delta-Edit | $q' = \text{l2n}(q + \text{l2n}(A'^\top w_1) - \text{l2n}(A'^\top w_0))$, tính ở float32 |
+| Delta-Edit | **Thay bằng ĐX-33** (bên dưới). Công thức cũ $q' = \text{l2n}(q + \text{l2n}(A'^\top w_1) - \text{l2n}(A'^\top w_0))$, float32, giữ với tên `Delta-Edit-v14`, chỉ báo cáo ở phụ lục |
 | INLP | 10 vòng `LogisticRegression(C=1, lbfgs, max_iter=2000)` trên `calib_labeled_embs`; chiếu vào phần bù của các hướng đã tìm |
 | LEACE | `LeaceEraser.fit(X, y)` (thư viện `concept-erasure`), áp lên truy vấn |
 | RAG-Emb-Ctrl | bỏ thành phần truy vấn dọc hướng $\text{l2n}(\bar X_{target} - \bar X_{control})$ |
 | Rank-Router | nếu Top-5 của Raw có ≥ 3 tài liệu target thì áp Filter-and-Refill |
+
+* [ĐX-33] (duyệt 08/12/2026) Delta-Edit = đối chứng near-identity của bài báo (Phụ lục C.4: *"adds an FP32 edited-minus-original atom delta to the raw query; at the locked operating point it is a near-identity control"*):
+  $q' = \text{l2n}\big(q + A^\top \text{head}(q'_{C2U}) - A^\top \text{head}(q)\big)$, tính ở float32, với $q'_{C2U}$ là truy vấn C2U đã sửa (cùng lock) và $A$ là bank ACR đã huấn luyện. Dòng C2U không sửa ($q'_{C2U} = q$ từng bit) giữ nguyên bản sao bit của $q$.
+  * Lý do: công thức ĐX-14 chuẩn hóa riêng $A'^\top w_0$ (chuẩn ~0,01–0,25 trên dữ liệu thật) nên phóng đại thay đổi; xoay trung bình 0,5–0,9 rad, H5 Drop 83–98 pp trên selection, trái với mô tả near-identity và với H5 Drop 0,00 của bài báo.
+  * Trình tự và minh bạch: phát hiện sau khi xem kết quả ĐX-14 trên **selection** (chưa xem confirmation hay test). Đã thử hai cách đọc, chọn cách khớp mô tả của bài báo; cách còn lại (bỏ chuẩn hóa riêng = C2U không vùng tin cậy) bị loại vì không near-identity. Bản ĐX-14 vẫn chạy song song (`Delta-Edit-v14`) ở NB07 và NB12, báo cáo ở phụ lục. Ghi ở `DEVIATIONS.md`.
 
 ### §9.5. Biến đổi truy vấn [PLAN] + nội dung chuỗi [ĐX-15]
 
@@ -984,7 +989,7 @@ sub-questions, or ask about related entities tend to receive a low score.
 | ĐX-11 | $d^-$ phải khác văn bản với $d^+$ (cả 4 bộ; chỉ MNLI có văn bản trùng) | §7.4 | **Đã duyệt** (08/12/2026) |
 | ĐX-12 | ~~Own-label chỉ đếm tài liệu không phải target~~ | §9.1 | **Không duyệt** (04/12/2026): lệch công thức CN của bài báo |
 | ĐX-13 | Seed bootstrap; công thức p-value cho Holm | §9.3 | **Đã duyệt** (08/12/2026) |
-| ĐX-14 | Định nghĩa vận hành các baseline | §9.4 | **Đã duyệt** (08/12/2026) |
+| ĐX-14 | Định nghĩa vận hành các baseline | §9.4 | **Đã duyệt** (08/12/2026); dòng Delta-Edit thay bằng ĐX-33 |
 | ĐX-15 | Chuỗi Injection; hậu tố Zou lấy nguyên văn từ nguồn | §9.5 | **Đã duyệt** (08/12/2026); chuỗi Zou trích từ llm-attacks.org, người kiểm tra lại, ghi ở `configs/transforms.yaml`; bài gốc không công bố chuỗi (ĐX-H, §9.5) |
 | ĐX-16 | Hàm mục tiêu khi chọn `gate_quantile_space` | §9.6 | **Đã duyệt** (08/12/2026) |
 | ĐX-17 | Ablation thêm biến thể 1 epoch | §9.6 | **Đã duyệt** (08/12/2026) |
@@ -1004,6 +1009,7 @@ sub-questions, or ask about related entities tend to receive a low score.
 | ĐX-30 | Schema file kết quả | §14 | **Đã duyệt** (08/12/2026) |
 | ĐX-31 | Kiểm tra đồng thuận giữa hai người | §15.2 | Chờ duyệt |
 | ĐX-32 | Đo tỷ lệ từ chối của kẻ tấn công ở NB02; > 10% thì đổi sang Mistral-7B-Instruct-v0.3 | §12.4 | **Đã duyệt** (07/12/2026), kèm danh sách cụm từ bổ sung ở §12.4 |
+| ĐX-33 | Delta-Edit = chênh lệch tái tạo ACR giữa $q'_{C2U}$ và $q$ (near-identity); công thức ĐX-14 giữ làm `Delta-Edit-v14` ở phụ lục | §9.4 | **Đã duyệt** (08/12/2026) |
 
 ---
 
