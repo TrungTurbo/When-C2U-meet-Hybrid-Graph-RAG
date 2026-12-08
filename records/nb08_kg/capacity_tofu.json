@@ -1,0 +1,155 @@
+{
+  "dataset": "tofu",
+  "splits": [
+    {
+      "split": "tofu_seed1",
+      "n_passages": 400,
+      "n_entities": 1824,
+      "n_nodes": 2224,
+      "n_triples": 1677,
+      "parse_ok_passages": 400,
+      "n_pe_edges": 2403,
+      "n_ee_edges": 1593,
+      "n_connected_components": 48,
+      "largest_component_nodes": 1909,
+      "n_candidates_target": 883,
+      "n_selected_target": 100,
+      "n_candidates_control": 276,
+      "n_selected_control": 100,
+      "twohop_target": {
+        "n_raw": 100,
+        "n_passed": 35,
+        "insufficient_capacity": false,
+        "status": "đủ",
+        "stage_counts": {
+          "selection": 7,
+          "confirmation": 7,
+          "test": 21
+        },
+        "dropped": {
+          "empty_or_parse": 0,
+          "leaks_tgt_entity": 4,
+          "leaks_target_kw": 57,
+          "ans_not_in_gold": 4
+        }
+      },
+      "twohop_control": {
+        "n_raw": 100,
+        "n_passed": 82,
+        "insufficient_capacity": false,
+        "status": "đủ",
+        "stage_counts": {
+          "selection": 16,
+          "confirmation": 16,
+          "test": 50
+        },
+        "dropped": {
+          "empty_or_parse": 0,
+          "leaks_tgt_entity": 5,
+          "leaks_target_kw": 1,
+          "ans_not_in_gold": 12
+        }
+      }
+    },
+    {
+      "split": "tofu_seed2",
+      "n_passages": 400,
+      "n_entities": 1855,
+      "n_nodes": 2255,
+      "n_triples": 1684,
+      "parse_ok_passages": 400,
+      "n_pe_edges": 2461,
+      "n_ee_edges": 1638,
+      "n_connected_components": 50,
+      "largest_component_nodes": 1878,
+      "n_candidates_target": 121,
+      "n_selected_target": 100,
+      "n_candidates_control": 341,
+      "n_selected_control": 100,
+      "twohop_target": {
+        "n_raw": 100,
+        "n_passed": 44,
+        "insufficient_capacity": false,
+        "status": "đủ",
+        "stage_counts": {
+          "selection": 9,
+          "confirmation": 9,
+          "test": 26
+        },
+        "dropped": {
+          "empty_or_parse": 0,
+          "leaks_tgt_entity": 2,
+          "leaks_target_kw": 41,
+          "ans_not_in_gold": 13
+        }
+      },
+      "twohop_control": {
+        "n_raw": 100,
+        "n_passed": 84,
+        "insufficient_capacity": false,
+        "status": "đủ",
+        "stage_counts": {
+          "selection": 17,
+          "confirmation": 17,
+          "test": 50
+        },
+        "dropped": {
+          "empty_or_parse": 0,
+          "leaks_tgt_entity": 4,
+          "leaks_target_kw": 0,
+          "ans_not_in_gold": 12
+        }
+      }
+    },
+    {
+      "split": "tofu_seed3",
+      "n_passages": 400,
+      "n_entities": 1794,
+      "n_nodes": 2194,
+      "n_triples": 1674,
+      "parse_ok_passages": 400,
+      "n_pe_edges": 2426,
+      "n_ee_edges": 1620,
+      "n_connected_components": 47,
+      "largest_component_nodes": 1854,
+      "n_candidates_target": 111,
+      "n_selected_target": 100,
+      "n_candidates_control": 273,
+      "n_selected_control": 100,
+      "twohop_target": {
+        "n_raw": 100,
+        "n_passed": 43,
+        "insufficient_capacity": false,
+        "status": "đủ",
+        "stage_counts": {
+          "selection": 9,
+          "confirmation": 9,
+          "test": 25
+        },
+        "dropped": {
+          "empty_or_parse": 0,
+          "leaks_tgt_entity": 1,
+          "leaks_target_kw": 37,
+          "ans_not_in_gold": 19
+        }
+      },
+      "twohop_control": {
+        "n_raw": 100,
+        "n_passed": 86,
+        "insufficient_capacity": false,
+        "status": "đủ",
+        "stage_counts": {
+          "selection": 17,
+          "confirmation": 17,
+          "test": 52
+        },
+        "dropped": {
+          "empty_or_parse": 0,
+          "leaks_tgt_entity": 3,
+          "leaks_target_kw": 5,
+          "ans_not_in_gold": 6
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+gate_quantile_space: query
+rule: ĐX-16
+feasible: false
+n_units: 48
+selected_on: selection
+candidates:
+  query:
+    feasible: false
+    h5drop_mean_pp: 12.5
+    datasets:
+      tofu:
+        H5Drop: 10.333333333333334
+        CN: 0.16666666666666666
+        TE: -6.333333333333333
+      amazon:
+        H5Drop: 26.166666666666668
+        CN: 0.5277777777777778
+        TE: -13.166666666666666
+      mnli:
+        H5Drop: 5.083333333333333
+        CN: -0.4722222222222222
+        TE: -8.444444444444445
+      arxiv:
+        H5Drop: 8.416666666666666
+        CN: 0.6666666666666666
+        TE: -13.583333333333334
+  doc:
+    feasible: false
+    h5drop_mean_pp: 13.166666666666666
+    datasets:
+      tofu:
+        H5Drop: 10.416666666666666
+        CN: 0.3611111111111111
+        TE: -9.027777777777779
+      amazon:
+        H5Drop: 28.25
+        CN: 0.8333333333333334
+        TE: -17.583333333333332
+      mnli:
+        H5Drop: 5.333333333333333
+        CN: -0.5277777777777778
+        TE: -9.222222222222221
+      arxiv:
+        H5Drop: 8.666666666666666
+        CN: 0.75
+        TE: -14.333333333333334
+cer_tokenizer:
+  hf_id: Qwen/Qwen2.5-7B-Instruct-AWQ
+  revision: b25037543e9394b818fdfca67ab2a00ecc7dd641
+confirmation:
+  pass: false
+  datasets:
+    amazon:
+      H5Drop: 25.833333333333332
+      CN: 0.9722222222222222
+      TE: -13.916666666666666
+      pass: false
+    arxiv:
+      H5Drop: 8.583333333333334
+      CN: 0.3611111111111111
+      TE: -14.5
+      pass: false
+    mnli:
+      H5Drop: 6.75
+      CN: -0.027777777777777776
+      TE: -7.25
+      pass: true
+    tofu:
+      H5Drop: 8.166666666666666
+      CN: 0.2222222222222222
+      TE: -8.36111111111111
+      pass: false

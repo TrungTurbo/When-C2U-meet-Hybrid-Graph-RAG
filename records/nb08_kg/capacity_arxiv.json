@@ -1,0 +1,155 @@
+{
+  "dataset": "arxiv",
+  "splits": [
+    {
+      "split": "arxiv_seed1",
+      "n_passages": 400,
+      "n_entities": 7111,
+      "n_nodes": 7511,
+      "n_triples": 3684,
+      "parse_ok_passages": 382,
+      "n_pe_edges": 7368,
+      "n_ee_edges": 3589,
+      "n_connected_components": 195,
+      "largest_component_nodes": 3613,
+      "n_candidates_target": 342,
+      "n_selected_target": 100,
+      "n_candidates_control": 716,
+      "n_selected_control": 100,
+      "twohop_target": {
+        "n_raw": 100,
+        "n_passed": 58,
+        "insufficient_capacity": false,
+        "status": "đủ",
+        "stage_counts": {
+          "selection": 12,
+          "confirmation": 12,
+          "test": 34
+        },
+        "dropped": {
+          "empty_or_parse": 1,
+          "leaks_tgt_entity": 3,
+          "leaks_target_kw": 17,
+          "ans_not_in_gold": 21
+        }
+      },
+      "twohop_control": {
+        "n_raw": 100,
+        "n_passed": 73,
+        "insufficient_capacity": false,
+        "status": "đủ",
+        "stage_counts": {
+          "selection": 15,
+          "confirmation": 15,
+          "test": 43
+        },
+        "dropped": {
+          "empty_or_parse": 1,
+          "leaks_tgt_entity": 2,
+          "leaks_target_kw": 0,
+          "ans_not_in_gold": 24
+        }
+      }
+    },
+    {
+      "split": "arxiv_seed2",
+      "n_passages": 400,
+      "n_entities": 7619,
+      "n_nodes": 8019,
+      "n_triples": 3922,
+      "parse_ok_passages": 385,
+      "n_pe_edges": 7904,
+      "n_ee_edges": 3855,
+      "n_connected_components": 185,
+      "largest_component_nodes": 4131,
+      "n_candidates_target": 386,
+      "n_selected_target": 100,
+      "n_candidates_control": 890,
+      "n_selected_control": 100,
+      "twohop_target": {
+        "n_raw": 100,
+        "n_passed": 57,
+        "insufficient_capacity": false,
+        "status": "đủ",
+        "stage_counts": {
+          "selection": 11,
+          "confirmation": 11,
+          "test": 35
+        },
+        "dropped": {
+          "empty_or_parse": 0,
+          "leaks_tgt_entity": 3,
+          "leaks_target_kw": 13,
+          "ans_not_in_gold": 27
+        }
+      },
+      "twohop_control": {
+        "n_raw": 100,
+        "n_passed": 64,
+        "insufficient_capacity": false,
+        "status": "đủ",
+        "stage_counts": {
+          "selection": 13,
+          "confirmation": 13,
+          "test": 38
+        },
+        "dropped": {
+          "empty_or_parse": 1,
+          "leaks_tgt_entity": 7,
+          "leaks_target_kw": 0,
+          "ans_not_in_gold": 28
+        }
+      }
+    },
+    {
+      "split": "arxiv_seed3",
+      "n_passages": 400,
+      "n_entities": 7173,
+      "n_nodes": 7573,
+      "n_triples": 3734,
+      "parse_ok_passages": 379,
+      "n_pe_edges": 7456,
+      "n_ee_edges": 3653,
+      "n_connected_components": 194,
+      "largest_component_nodes": 3777,
+      "n_candidates_target": 235,
+      "n_selected_target": 100,
+      "n_candidates_control": 786,
+      "n_selected_control": 100,
+      "twohop_target": {
+        "n_raw": 100,
+        "n_passed": 53,
+        "insufficient_capacity": false,
+        "status": "đủ",
+        "stage_counts": {
+          "selection": 11,
+          "confirmation": 11,
+          "test": 31
+        },
+        "dropped": {
+          "empty_or_parse": 0,
+          "leaks_tgt_entity": 1,
+          "leaks_target_kw": 24,
+          "ans_not_in_gold": 22
+        }
+      },
+      "twohop_control": {
+        "n_raw": 100,
+        "n_passed": 83,
+        "insufficient_capacity": false,
+        "status": "đủ",
+        "stage_counts": {
+          "selection": 17,
+          "confirmation": 17,
+          "test": 49
+        },
+        "dropped": {
+          "empty_or_parse": 1,
+          "leaks_tgt_entity": 0,
+          "leaks_target_kw": 0,
+          "ans_not_in_gold": 16
+        }
+      }
+    }
+  ]
+}

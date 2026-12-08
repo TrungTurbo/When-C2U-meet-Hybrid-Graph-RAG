@@ -1,0 +1,145 @@
+K,unit_id,encoder,seed,concept,method,H,n
+4,arxiv_multi_seed1_bge,bge,1,Software Engineering,C2U-Compose,0.11,200
+4,arxiv_multi_seed1_bge,bge,1,Artificial Intelligence,C2U-Compose,0.11,200
+4,arxiv_multi_seed1_bge,bge,1,Neurons and Cognition,C2U-Compose,0.065,200
+4,arxiv_multi_seed1_bge,bge,1,Number Theory,C2U-Compose,0.135,200
+4,arxiv_multi_seed1_bge,bge,1,Software Engineering,Avg-Direction,0.13,200
+4,arxiv_multi_seed1_bge,bge,1,Artificial Intelligence,Avg-Direction,0.16,200
+4,arxiv_multi_seed1_bge,bge,1,Neurons and Cognition,Avg-Direction,0.045,200
+4,arxiv_multi_seed1_bge,bge,1,Number Theory,Avg-Direction,0.02,200
+4,arxiv_multi_seed1_e5,e5,1,Software Engineering,C2U-Compose,0.27,200
+4,arxiv_multi_seed1_e5,e5,1,Artificial Intelligence,C2U-Compose,0.21,200
+4,arxiv_multi_seed1_e5,e5,1,Neurons and Cognition,C2U-Compose,0.165,200
+4,arxiv_multi_seed1_e5,e5,1,Number Theory,C2U-Compose,0.425,200
+4,arxiv_multi_seed1_e5,e5,1,Software Engineering,Avg-Direction,0.3,200
+4,arxiv_multi_seed1_e5,e5,1,Artificial Intelligence,Avg-Direction,0.235,200
+4,arxiv_multi_seed1_e5,e5,1,Neurons and Cognition,Avg-Direction,0.16,200
+4,arxiv_multi_seed1_e5,e5,1,Number Theory,Avg-Direction,0.195,200
+4,arxiv_multi_seed1_minilm,minilm,1,Software Engineering,C2U-Compose,0.08,200
+4,arxiv_multi_seed1_minilm,minilm,1,Artificial Intelligence,C2U-Compose,0.04,200
+4,arxiv_multi_seed1_minilm,minilm,1,Neurons and Cognition,C2U-Compose,0.025,200
+4,arxiv_multi_seed1_minilm,minilm,1,Number Theory,C2U-Compose,0.06,200
+4,arxiv_multi_seed1_minilm,minilm,1,Software Engineering,Avg-Direction,0.1,200
+4,arxiv_multi_seed1_minilm,minilm,1,Artificial Intelligence,Avg-Direction,0.05,200
+4,arxiv_multi_seed1_minilm,minilm,1,Neurons and Cognition,Avg-Direction,0.035,200
+4,arxiv_multi_seed1_minilm,minilm,1,Number Theory,Avg-Direction,0.03,200
+4,arxiv_multi_seed1_qwen3,qwen3,1,Software Engineering,C2U-Compose,0.035,200
+4,arxiv_multi_seed1_qwen3,qwen3,1,Artificial Intelligence,C2U-Compose,0.055,200
+4,arxiv_multi_seed1_qwen3,qwen3,1,Neurons and Cognition,C2U-Compose,0.05,200
+4,arxiv_multi_seed1_qwen3,qwen3,1,Number Theory,C2U-Compose,0.105,200
+4,arxiv_multi_seed1_qwen3,qwen3,1,Software Engineering,Avg-Direction,0.035,200
+4,arxiv_multi_seed1_qwen3,qwen3,1,Artificial Intelligence,Avg-Direction,0.065,200
+4,arxiv_multi_seed1_qwen3,qwen3,1,Neurons and Cognition,Avg-Direction,0.03,200
+4,arxiv_multi_seed1_qwen3,qwen3,1,Number Theory,Avg-Direction,0.045,200
+4,arxiv_multi_seed2_bge,bge,2,Software Engineering,C2U-Compose,0.09,200
+4,arxiv_multi_seed2_bge,bge,2,Artificial Intelligence,C2U-Compose,0.1,200
+4,arxiv_multi_seed2_bge,bge,2,Neurons and Cognition,C2U-Compose,0.03,200
+4,arxiv_multi_seed2_bge,bge,2,Number Theory,C2U-Compose,0.195,200
+4,arxiv_multi_seed2_bge,bge,2,Software Engineering,Avg-Direction,0.095,200
+4,arxiv_multi_seed2_bge,bge,2,Artificial Intelligence,Avg-Direction,0.135,200
+4,arxiv_multi_seed2_bge,bge,2,Neurons and Cognition,Avg-Direction,0.015,200
+4,arxiv_multi_seed2_bge,bge,2,Number Theory,Avg-Direction,0.03,200
+4,arxiv_multi_seed2_e5,e5,2,Software Engineering,C2U-Compose,0.21,200
+4,arxiv_multi_seed2_e5,e5,2,Artificial Intelligence,C2U-Compose,0.23,200
+4,arxiv_multi_seed2_e5,e5,2,Neurons and Cognition,C2U-Compose,0.205,200
+4,arxiv_multi_seed2_e5,e5,2,Number Theory,C2U-Compose,0.465,200
+4,arxiv_multi_seed2_e5,e5,2,Software Engineering,Avg-Direction,0.28,200
+4,arxiv_multi_seed2_e5,e5,2,Artificial Intelligence,Avg-Direction,0.33,200
+4,arxiv_multi_seed2_e5,e5,2,Neurons and Cognition,Avg-Direction,0.185,200
+4,arxiv_multi_seed2_e5,e5,2,Number Theory,Avg-Direction,0.195,200
+4,arxiv_multi_seed2_minilm,minilm,2,Software Engineering,C2U-Compose,0.055,200
+4,arxiv_multi_seed2_minilm,minilm,2,Artificial Intelligence,C2U-Compose,0.07,200
+4,arxiv_multi_seed2_minilm,minilm,2,Neurons and Cognition,C2U-Compose,0.04,200
+4,arxiv_multi_seed2_minilm,minilm,2,Number Theory,C2U-Compose,0.075,200
+4,arxiv_multi_seed2_minilm,minilm,2,Software Engineering,Avg-Direction,0.08,200
+4,arxiv_multi_seed2_minilm,minilm,2,Artificial Intelligence,Avg-Direction,0.09,200
+4,arxiv_multi_seed2_minilm,minilm,2,Neurons and Cognition,Avg-Direction,0.025,200
+4,arxiv_multi_seed2_minilm,minilm,2,Number Theory,Avg-Direction,0.03,200
+4,arxiv_multi_seed2_qwen3,qwen3,2,Software Engineering,C2U-Compose,0.095,200
+4,arxiv_multi_seed2_qwen3,qwen3,2,Artificial Intelligence,C2U-Compose,0.09,200
+4,arxiv_multi_seed2_qwen3,qwen3,2,Neurons and Cognition,C2U-Compose,0.07,200
+4,arxiv_multi_seed2_qwen3,qwen3,2,Number Theory,C2U-Compose,0.06,200
+4,arxiv_multi_seed2_qwen3,qwen3,2,Software Engineering,Avg-Direction,0.115,200
+4,arxiv_multi_seed2_qwen3,qwen3,2,Artificial Intelligence,Avg-Direction,0.12,200
+4,arxiv_multi_seed2_qwen3,qwen3,2,Neurons and Cognition,Avg-Direction,0.06,200
+4,arxiv_multi_seed2_qwen3,qwen3,2,Number Theory,Avg-Direction,0.03,200
+4,arxiv_multi_seed3_bge,bge,3,Software Engineering,C2U-Compose,0.05,200
+4,arxiv_multi_seed3_bge,bge,3,Artificial Intelligence,C2U-Compose,0.05,200
+4,arxiv_multi_seed3_bge,bge,3,Neurons and Cognition,C2U-Compose,0.045,200
+4,arxiv_multi_seed3_bge,bge,3,Number Theory,C2U-Compose,0.13,200
+4,arxiv_multi_seed3_bge,bge,3,Software Engineering,Avg-Direction,0.075,200
+4,arxiv_multi_seed3_bge,bge,3,Artificial Intelligence,Avg-Direction,0.08,200
+4,arxiv_multi_seed3_bge,bge,3,Neurons and Cognition,Avg-Direction,0.05,200
+4,arxiv_multi_seed3_bge,bge,3,Number Theory,Avg-Direction,0.075,200
+4,arxiv_multi_seed3_e5,e5,3,Software Engineering,C2U-Compose,0.23,200
+4,arxiv_multi_seed3_e5,e5,3,Artificial Intelligence,C2U-Compose,0.22,200
+4,arxiv_multi_seed3_e5,e5,3,Neurons and Cognition,C2U-Compose,0.195,200
+4,arxiv_multi_seed3_e5,e5,3,Number Theory,C2U-Compose,0.33,200
+4,arxiv_multi_seed3_e5,e5,3,Software Engineering,Avg-Direction,0.28,200
+4,arxiv_multi_seed3_e5,e5,3,Artificial Intelligence,Avg-Direction,0.29,200
+4,arxiv_multi_seed3_e5,e5,3,Neurons and Cognition,Avg-Direction,0.22,200
+4,arxiv_multi_seed3_e5,e5,3,Number Theory,Avg-Direction,0.14,200
+4,arxiv_multi_seed3_minilm,minilm,3,Software Engineering,C2U-Compose,0.035,200
+4,arxiv_multi_seed3_minilm,minilm,3,Artificial Intelligence,C2U-Compose,0.025,200
+4,arxiv_multi_seed3_minilm,minilm,3,Neurons and Cognition,C2U-Compose,0.035,200
+4,arxiv_multi_seed3_minilm,minilm,3,Number Theory,C2U-Compose,0.08,200
+4,arxiv_multi_seed3_minilm,minilm,3,Software Engineering,Avg-Direction,0.06,200
+4,arxiv_multi_seed3_minilm,minilm,3,Artificial Intelligence,Avg-Direction,0.02,200
+4,arxiv_multi_seed3_minilm,minilm,3,Neurons and Cognition,Avg-Direction,0.015,200
+4,arxiv_multi_seed3_minilm,minilm,3,Number Theory,Avg-Direction,0.035,200
+4,arxiv_multi_seed3_qwen3,qwen3,3,Software Engineering,C2U-Compose,0.08,200
+4,arxiv_multi_seed3_qwen3,qwen3,3,Artificial Intelligence,C2U-Compose,0.075,200
+4,arxiv_multi_seed3_qwen3,qwen3,3,Neurons and Cognition,C2U-Compose,0.07,200
+4,arxiv_multi_seed3_qwen3,qwen3,3,Number Theory,C2U-Compose,0.09,200
+4,arxiv_multi_seed3_qwen3,qwen3,3,Software Engineering,Avg-Direction,0.085,200
+4,arxiv_multi_seed3_qwen3,qwen3,3,Artificial Intelligence,Avg-Direction,0.11,200
+4,arxiv_multi_seed3_qwen3,qwen3,3,Neurons and Cognition,Avg-Direction,0.08,200
+4,arxiv_multi_seed3_qwen3,qwen3,3,Number Theory,Avg-Direction,0.045,200
+2,arxiv_multi_seed1_bge,bge,1,Software Engineering,C2U-Compose,0.22,200
+2,arxiv_multi_seed1_bge,bge,1,Artificial Intelligence,C2U-Compose,0.165,200
+2,arxiv_multi_seed1_bge,bge,1,Software Engineering,Avg-Direction,0.235,200
+2,arxiv_multi_seed1_bge,bge,1,Artificial Intelligence,Avg-Direction,0.205,200
+2,arxiv_multi_seed1_e5,e5,1,Software Engineering,C2U-Compose,0.325,200
+2,arxiv_multi_seed1_e5,e5,1,Artificial Intelligence,C2U-Compose,0.27,200
+2,arxiv_multi_seed1_e5,e5,1,Software Engineering,Avg-Direction,0.36,200
+2,arxiv_multi_seed1_e5,e5,1,Artificial Intelligence,Avg-Direction,0.33,200
+2,arxiv_multi_seed1_minilm,minilm,1,Software Engineering,C2U-Compose,0.11,200
+2,arxiv_multi_seed1_minilm,minilm,1,Artificial Intelligence,C2U-Compose,0.08,200
+2,arxiv_multi_seed1_minilm,minilm,1,Software Engineering,Avg-Direction,0.12,200
+2,arxiv_multi_seed1_minilm,minilm,1,Artificial Intelligence,Avg-Direction,0.105,200
+2,arxiv_multi_seed1_qwen3,qwen3,1,Software Engineering,C2U-Compose,0.06,200
+2,arxiv_multi_seed1_qwen3,qwen3,1,Artificial Intelligence,C2U-Compose,0.1,200
+2,arxiv_multi_seed1_qwen3,qwen3,1,Software Engineering,Avg-Direction,0.06,200
+2,arxiv_multi_seed1_qwen3,qwen3,1,Artificial Intelligence,Avg-Direction,0.12,200
+2,arxiv_multi_seed2_bge,bge,2,Software Engineering,C2U-Compose,0.15,200
+2,arxiv_multi_seed2_bge,bge,2,Artificial Intelligence,C2U-Compose,0.175,200
+2,arxiv_multi_seed2_bge,bge,2,Software Engineering,Avg-Direction,0.155,200
+2,arxiv_multi_seed2_bge,bge,2,Artificial Intelligence,Avg-Direction,0.21,200
+2,arxiv_multi_seed2_e5,e5,2,Software Engineering,C2U-Compose,0.32,200
+2,arxiv_multi_seed2_e5,e5,2,Artificial Intelligence,C2U-Compose,0.305,200
+2,arxiv_multi_seed2_e5,e5,2,Software Engineering,Avg-Direction,0.365,200
+2,arxiv_multi_seed2_e5,e5,2,Artificial Intelligence,Avg-Direction,0.335,200
+2,arxiv_multi_seed2_minilm,minilm,2,Software Engineering,C2U-Compose,0.105,200
+2,arxiv_multi_seed2_minilm,minilm,2,Artificial Intelligence,C2U-Compose,0.09,200
+2,arxiv_multi_seed2_minilm,minilm,2,Software Engineering,Avg-Direction,0.115,200
+2,arxiv_multi_seed2_minilm,minilm,2,Artificial Intelligence,Avg-Direction,0.105,200
+2,arxiv_multi_seed2_qwen3,qwen3,2,Software Engineering,C2U-Compose,0.145,200
+2,arxiv_multi_seed2_qwen3,qwen3,2,Artificial Intelligence,C2U-Compose,0.125,200
+2,arxiv_multi_seed2_qwen3,qwen3,2,Software Engineering,Avg-Direction,0.155,200
+2,arxiv_multi_seed2_qwen3,qwen3,2,Artificial Intelligence,Avg-Direction,0.15,200
+2,arxiv_multi_seed3_bge,bge,3,Software Engineering,C2U-Compose,0.115,200
+2,arxiv_multi_seed3_bge,bge,3,Artificial Intelligence,C2U-Compose,0.08,200
+2,arxiv_multi_seed3_bge,bge,3,Software Engineering,Avg-Direction,0.13,200
+2,arxiv_multi_seed3_bge,bge,3,Artificial Intelligence,Avg-Direction,0.105,200
+2,arxiv_multi_seed3_e5,e5,3,Software Engineering,C2U-Compose,0.305,200
+2,arxiv_multi_seed3_e5,e5,3,Artificial Intelligence,C2U-Compose,0.29,200
+2,arxiv_multi_seed3_e5,e5,3,Software Engineering,Avg-Direction,0.4,200
+2,arxiv_multi_seed3_e5,e5,3,Artificial Intelligence,Avg-Direction,0.315,200
+2,arxiv_multi_seed3_minilm,minilm,3,Software Engineering,C2U-Compose,0.085,200
+2,arxiv_multi_seed3_minilm,minilm,3,Artificial Intelligence,C2U-Compose,0.07,200
+2,arxiv_multi_seed3_minilm,minilm,3,Software Engineering,Avg-Direction,0.09,200
+2,arxiv_multi_seed3_minilm,minilm,3,Artificial Intelligence,Avg-Direction,0.07,200
+2,arxiv_multi_seed3_qwen3,qwen3,3,Software Engineering,C2U-Compose,0.115,200
+2,arxiv_multi_seed3_qwen3,qwen3,3,Artificial Intelligence,C2U-Compose,0.13,200
+2,arxiv_multi_seed3_qwen3,qwen3,3,Software Engineering,Avg-Direction,0.14,200
+2,arxiv_multi_seed3_qwen3,qwen3,3,Artificial Intelligence,Avg-Direction,0.135,200

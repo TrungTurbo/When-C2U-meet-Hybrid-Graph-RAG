@@ -1,0 +1,179 @@
+{
+  "artifact": "dense",
+  "notebook": "c2u-07-dense",
+  "run_id": "51c219132c494666a2976d114c04f49d",
+  "dev_run": false,
+  "started_utc": "2026-12-08T05:42:37+00:00",
+  "finished_utc": "2026-12-08T05:54:16+00:00",
+  "repo": "TrungTurbo/When-C2U-meet-Hybrid-Graph-RAG",
+  "repo_ref": "main",
+  "git_sha": "9f0cebbacae35b7bccb31e24b2d7637d8fbdead6",
+  "ref_is_fixed": false,
+  "split_fingerprint": "d54f438218b33487d327e75c20472dbdeb0c0761755c76f2d9e6998252668042",
+  "folders": [
+    "results/dense"
+  ],
+  "upstream": {
+    "env": {
+      "notebook": "c2u-02-smoke",
+      "run_id": "fccb51b9ba884317a7874458244f783b",
+      "git_sha": "b3fbfe787c4f7753a607ef980c2fbb185627b86e",
+      "repo_ref": "main",
+      "dev_run": false,
+      "split_fingerprint": "d54f438218b33487d327e75c20472dbdeb0c0761755c76f2d9e6998252668042",
+      "path": "/kaggle/input/notebooks/stevenguyen2197/c2u-02-smoke"
+    },
+    "split": {
+      "notebook": "c2u-01-split",
+      "run_id": "5c7a341c96b64071b53cf2df007d7761",
+      "git_sha": "b3fbfe787c4f7753a607ef980c2fbb185627b86e",
+      "repo_ref": "main",
+      "dev_run": false,
+      "split_fingerprint": "d54f438218b33487d327e75c20472dbdeb0c0761755c76f2d9e6998252668042",
+      "path": "/kaggle/input/notebooks/stevenguyen2197/c2u-01-split"
+    },
+    "emb": {
+      "notebook": "c2u-03-encode",
+      "run_id": "3db2b03b57b9488abdba33627803879e",
+      "git_sha": "b3fbfe787c4f7753a607ef980c2fbb185627b86e",
+      "repo_ref": "main",
+      "dev_run": false,
+      "split_fingerprint": "d54f438218b33487d327e75c20472dbdeb0c0761755c76f2d9e6998252668042",
+      "path": "/kaggle/input/notebooks/stevenguyen2197/c2u-03-encode"
+    },
+    "acr": {
+      "notebook": "c2u-04-acr",
+      "run_id": "8fd557f0171e4d34b5c7e0347704a67a",
+      "git_sha": "b55a775b90135d027b7937dcb52f7d52aa4dc185",
+      "repo_ref": "main",
+      "dev_run": false,
+      "split_fingerprint": "d54f438218b33487d327e75c20472dbdeb0c0761755c76f2d9e6998252668042",
+      "path": "/kaggle/input/notebooks/stevenguyen2197/c2u-04-acr"
+    },
+    "emb_transforms": {
+      "notebook": "c2u-06-encode-transforms",
+      "run_id": "c8c464713ed1493a92d4653eb98220c4",
+      "git_sha": "93f7734da5f763db3331566792d60ea1f3c31c23",
+      "repo_ref": "main",
+      "dev_run": false,
+      "split_fingerprint": "d54f438218b33487d327e75c20472dbdeb0c0761755c76f2d9e6998252668042",
+      "path": "/kaggle/input/notebooks/minhchuh/c2u-06-encode-transforms"
+    }
+  },
+  "sources": {},
+  "commands": [
+    {
+      "cmd": [
+        "-m",
+        "src.evaluate_dense",
+        "--stages",
+        "selection",
+        "confirmation"
+      ],
+      "rc": 0,
+      "seconds": 234.8
+    },
+    {
+      "cmd": [
+        "-m",
+        "src.evaluate_transforms",
+        "--stages",
+        "selection",
+        "confirmation",
+        "--lock",
+        "results/dense/dense_lock.yaml"
+      ],
+      "rc": 0,
+      "seconds": 317.5
+    },
+    {
+      "cmd": [
+        "-m",
+        "src.evaluate_multi",
+        "--stages",
+        "selection",
+        "confirmation",
+        "--lock",
+        "results/dense/dense_lock.yaml"
+      ],
+      "rc": 0,
+      "seconds": 63.2
+    },
+    {
+      "cmd": [
+        "-m",
+        "src.ablation_acr",
+        "--stage",
+        "selection",
+        "--lock",
+        "results/dense/dense_lock.yaml",
+        "--with-ep1"
+      ],
+      "rc": 0,
+      "seconds": 81.5
+    }
+  ],
+  "python": "3.13.18",
+  "packages": {
+    "torch": "2.11.0+cpu",
+    "transformers": "5.20.2",
+    "sentence-transformers": "5.7.0",
+    "vllm": null,
+    "huggingface-hub": "1.33.0",
+    "numpy": "2.1.3",
+    "scipy": "1.16.3",
+    "scikit-learn": "1.6.1",
+    "networkx": "3.7",
+    "rank-bm25": "0.2.2",
+    "concept-erasure": "0.2.4",
+    "pyyaml": "6.0.3"
+  },
+  "cpu": {
+    "machine": "x86_64",
+    "model_name": "AMD EPYC 7B12",
+    "torch_cpu_capability": "AVX2",
+    "n_cpus": 4
+  },
+  "extra": {},
+  "files_sha256": {
+    "results/dense/by_encoder_ablation_selection.csv": "04d8071d61ea9ac60a7d1090bc09b546d24c31e4857f54421cc7beeaafc766d6",
+    "results/dense/by_encoder_dense_confirmation.csv": "e2960845bd10d20e383e278e6f6c377e35b11644a30dcd9c77df237943a34852",
+    "results/dense/by_encoder_dense_selection.csv": "e5a8667f55840291b85f928044aaa7295cfb980168f37865f9bfc329c00c1f27",
+    "results/dense/by_encoder_multiK2_confirmation.csv": "23440e8365619da96b716303aac23ee1dd34f0beec9949cb5837c8ee403c7766",
+    "results/dense/by_encoder_multiK2_selection.csv": "cd1f45f24b722e6f180a304f431ae03fcdfc163b93fab6303d31448c97ff71b7",
+    "results/dense/by_encoder_multi_confirmation.csv": "e5830b4f1f13fe156535450cf620e2107486fac34742accf06311c5c267d03e3",
+    "results/dense/by_encoder_multi_selection.csv": "ad7fe2bdf2e9c53e63f1ba81fd3708c5176f5f1043bbb69025c3bfd8abe6b798",
+    "results/dense/by_encoder_transforms_confirmation.csv": "c569cb843740346f4123d9b0164acd4ab7838a4afa49f614c5d00fe6181473fc",
+    "results/dense/by_encoder_transforms_selection.csv": "137dc450e7b2fda3c63acd0970c3ea65198f5d32597cfa9e1d8457d676c283ff",
+    "results/dense/cells_transforms_confirmation.csv": "1be27a5540efbc56df8e6c231af7ff1e6020ae464fc91371de16ca7d8fbb8a72",
+    "results/dense/cells_transforms_selection.csv": "3488675efba2c5937634fee1db6c5742c62d9ccb432728ece57baebc487af7f4",
+    "results/dense/concepts_multi_confirmation.csv": "aeebf6fe5fe66b6f4536edf9194b3a87ba0ef7610cc727a978e4f6760e13c1c3",
+    "results/dense/concepts_multi_selection.csv": "fc8237e941d7b77108c1c1e2ad480a7301d92e3561f2ea98df475316cad1e1e1",
+    "results/dense/dense_lock.yaml": "bb2e31c5bdd427c4a40898a54cd498d68382e9a77af72424d7c02d98357b623a",
+    "results/dense/divergence_ablation_selection.csv": "fa5530f3d6a41b2bcb66029e708798a935a83d06ebff5e0c8d3fa11255245d83",
+    "results/dense/endpoint_multi_confirmation.csv": "de02a8cc8e81f5a34b00103826b431caa64535f4dd7427df3901fe1769df634e",
+    "results/dense/endpoint_multi_selection.csv": "e9b8d72cdf9c295cdd679d308c645f270854fd2c0392dd9e4da86ca092833101",
+    "results/dense/endpoint_units_multi_confirmation.csv": "0efe8c84bd5574264056f3a120d5d7a2dc7a4492ce42de5c401a1b10270bd788",
+    "results/dense/endpoint_units_multi_selection.csv": "b511b3c887fa9a4919fbccb55ff9bae660ce5f1eca6a2ec76ec8d5651b3450c7",
+    "results/dense/gate_space_selection.csv": "17ecda22f80237da46061cce68508307d97452d5d525ceec1a152518407611c2",
+    "results/dense/perquery_ablation_selection.csv": "c9680a0c4ef36dbccbd88908252498c5f816c8ed2f1860c51fbcc3c33263a20e",
+    "results/dense/perquery_dense_confirmation.csv": "b8c86ada8642850d1e13da210f1b4cab3e6999199b8ee2a2c2aa815c5e692a7c",
+    "results/dense/perquery_dense_selection.csv": "0f06011383f5a4eec267f852bed792948f62181e6d656bea8a61d4d52da8b684",
+    "results/dense/perquery_multiK2_confirmation.csv": "1e0ffe3f4e17ad4360c07b5e14a72285144280768c788eaafd7c090974578770",
+    "results/dense/perquery_multiK2_selection.csv": "a8976fff782141d9d892b371ceafeee10ca925f662aae43f73ccb6fd084a7930",
+    "results/dense/perquery_multi_confirmation.csv": "11ca34100cd0c46049591dac954478594f4cf0118b907bfdad682d6096aad77a",
+    "results/dense/perquery_multi_selection.csv": "6ceabf45ddbe573fd860d3c20cf89f61b846f7b49f8be5beee41ec3b41712d81",
+    "results/dense/perquery_transforms_confirmation.csv": "22de8af3c5aabed607c030bacedecaf435cf03456c37eea8524a63fa26cb9013",
+    "results/dense/perquery_transforms_selection.csv": "535f0bbfd902100dde80cfb63a5a0cf38efa59b862ad344abb36fa7fbe24fffd",
+    "results/dense/random_sigma.csv": "88cc46606d1c37652fc08785afe7ff76560f8804cbbce8ad61f75af7767d705b",
+    "results/dense/summary_ablation_selection.csv": "3035cfc6dfbb357d97a9e5eea52e51aa6759feb4f7c77407ae549553943ddb37",
+    "results/dense/summary_dense_confirmation.csv": "7b7188428156460a723ac150cda4fd4c4f752302f5505db742556b8a13c78fe7",
+    "results/dense/summary_dense_selection.csv": "8168ac38e798e90f0ec98168ce778cd2143efb7b3660a18c885524b15aece4d7",
+    "results/dense/summary_multiK2_confirmation.csv": "f27549e8dee92dbce53be48e4237072f76336783df7e1156359ceab8291962b6",
+    "results/dense/summary_multiK2_selection.csv": "602396201e52456d12ef70e0d29ce8812bff2c00e196ec0dcc82f89cf81b00a4",
+    "results/dense/summary_multi_confirmation.csv": "ddc72d2df2b18731ce499987b83871a0043e34d97c357f2df19d15b85c94841c",
+    "results/dense/summary_multi_selection.csv": "dca9ad93788d1749bc0baf2920153daea712aafb82ece1e7a1c4cbabd1470c81",
+    "results/dense/summary_transforms_confirmation.csv": "f4408c524f19b6a72b9c7c843b2722d2cf8832b4b790df787821fd3128bb4c9a",
+    "results/dense/summary_transforms_selection.csv": "d6b676240fd6881c9b8bbc3689b5654f419e62d4dc8fc65ac9578049c5b2410d"
+  }
+}
