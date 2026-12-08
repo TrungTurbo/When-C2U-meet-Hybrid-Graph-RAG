@@ -150,9 +150,20 @@ def test_real_spec_approvals_for_gd1(tmp_path, monkeypatch):
     kio.require_approved("ĐX-06", "ĐX-07")              # NB03
     kio.require_approved("ĐX-22", "ĐX-23a", "ĐX-32")    # NB02, RUN_REFUSAL = True
     kio.require_approved("ĐX-02", "ĐX-08", "ĐX-09", "ĐX-11")  # NB04 (duyệt 08/12/2026)
-    for code in ("ĐX-23b", "ĐX-05", "ĐX-13"):           # chưa duyệt
+    kio.require_approved("ĐX-05")                        # NB05 (duyệt 08/12/2026)
+    kio.require_approved("ĐX-01", "ĐX-03", "ĐX-04", "ĐX-13", "ĐX-14", "ĐX-15", "ĐX-16", "ĐX-17", "ĐX-30")  # NB06, NB07
+    for code in ("ĐX-23b", "ĐX-18", "ĐX-20", "ĐX-31"):  # GĐ5–6: chưa duyệt
         with pytest.raises(kio.C2UError):
             kio.require_approved(code)
+
+
+def test_require_code_stops_even_in_dev_run(env):
+    ws, _, _ = env
+    for dev in (False, True):
+        kio.init("nb", "x", "o/r", "v-test", ws=ws, dev_run=dev)
+        kio.require_code("probe.py")
+        with pytest.raises(kio.C2UError, match="chưa có code.*src/c2u_core.py"):
+            kio.require_code("probe.py", "src/c2u_core.py")
 
 
 def test_use_pinned_models(env):

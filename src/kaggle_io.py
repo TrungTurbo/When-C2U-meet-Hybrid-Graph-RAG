@@ -271,6 +271,18 @@ def require_files(*paths: str) -> None:
         raise C2UError(f"Repo tại {_S['repo_ref']} thiếu: {missing}")
 
 
+def require_code(*paths: str) -> None:
+    """Code mà notebook cần (dòng 'Module cần có' ở đầu notebook) phải có trong repo, kể cả khi DEV_RUN.
+    Gọi ở đầu ô làm việc, để notebook của giai đoạn chưa viết code dừng ngay với thông báo rõ ràng."""
+    _need_init()
+    missing = [p for p in paths if not (_S["ws"] / p).exists()]
+    if missing:
+        raise C2UError(f"Repo tại {_S['repo_ref']} chưa có code cho notebook này (thiếu: {', '.join(missing)}). "
+                       "Giai đoạn này chưa sẵn sàng chạy: xem bảng 'Notebook nào chạy được' "
+                       "trong Plan/00_Setup_chung.md.")
+    print(f"[c2u] Đủ code: {', '.join(paths)}")
+
+
 PINNED_FILE = "configs/models_pinned.json"
 
 

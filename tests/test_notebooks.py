@@ -18,7 +18,7 @@ ALL = sorted(p.stem for p in NB_DIR.glob("*.ipynb"))
 # NB12–NB16: DEV_RUN chọn stage (selection/confirmation hay test, SPEC §18.6) nên vẫn mặc định True.
 STAGE_BY_DEV = {"12_final_test", "13_e2e_gen", "14_e2e_judge", "15_adversary", "16_robustness"}
 OFFICIAL = [n for n in ALL if n not in STAGE_BY_DEV]
-CHECKS = re.compile(r"kio\.(attach|require_approved|require_tag|use_pinned_models)\(")
+CHECKS = re.compile(r"kio\.(attach|require_approved|require_tag|require_code|use_pinned_models)\(")
 WORK = re.compile(r"kio\.(run_module|run_sharded)\(")
 
 
@@ -69,6 +69,23 @@ def test_checks_before_first_heavy_step(name):
 
 
 @pytest.mark.parametrize("name", ALL)
+def test_require_code_matches_header_and_work(name):
+    """ĐX-A: ô làm việc đầu tiên mở đầu bằng kio.require_code(...) đúng bằng dòng 'Module cần có',
+    và mọi module / file test mà notebook chạy đều nằm trong danh sách đó."""
+    row = next(l for l in _cells(name)[0]["source"] if l.startswith("| Module cần có |"))
+    header = [m if "/" in m else f"src/{m}" for m in re.findall(r"`([^`]+\.py)`", row)]
+    work = next(c for c in _cells(name)[3:] if c["cell_type"] == "code")
+    call = ast.parse(_src(work)).body[0]
+    assert ast.unparse(call.value.func) == "kio.require_code", _src(work)[:80]
+    listed = [a.value for a in call.value.args]
+    assert listed == header
+    code = "".join(_src(c) for c in _cells(name)[3:] if c["cell_type"] == "code")
+    used = {f"src/{m}.py" for m in re.findall(r'kio\.run_(?:module|sharded)\("src\.(\w+)"', code)}
+    used |= set(re.findall(r"tests/\w+\.py", code))
+    assert used <= set(listed), used - set(listed)
+
+
+@pytest.mark.parametrize("name", ALL)
 def test_model_notebooks_list_nb02_input(name):
     """Repo không commit models_pinned.json: notebook nào gọi use_pinned_models phải ghi c2u-02-smoke ở dòng Đầu vào."""
     code = "".join(_src(c) for c in _cells(name)[3:] if c["cell_type"] == "code")
@@ -92,6 +109,7 @@ def _fake_kaggle(tmp_path, monkeypatch, dev_split: bool):
     ws, inp, out = tmp_path / "ws", tmp_path / "input", tmp_path / "working"
     inp.mkdir(), out.mkdir()
     shutil.copytree(REPO_ROOT / "configs", ws / "configs")
+    shutil.copytree(REPO_ROOT / "src", ws / "src", ignore=shutil.ignore_patterns("__pycache__"))
     (ws / "Plan").mkdir()
     shutil.copy(REPO_ROOT / "Plan" / "99_Dac_ta_cho_AI.md", ws / "Plan")
     for cmd in (["init", "-q", "-b", "main"], ["add", "."],

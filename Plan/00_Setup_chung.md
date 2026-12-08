@@ -138,7 +138,7 @@ When-C2U-meet-Hybrid-Graph-RAG/
 ├── configs/                     # base.yaml, 4 file *_keywords.yaml, encoders.yaml, llms.yaml, transforms.yaml,
 │   │                            # dense/hybrid/graph_lock.yaml (sau NB07, NB10, NB11)
 │   └── prompts/                 # P-KG, P-2HOP, P-FACT, P-GEN, P-JUDGE, P-ATK-BB, P-ATK-DA (.txt)
-├── requirements/                # kaggle-cpu.txt, kaggle-llm.txt (ĐÃ CÓ, chưa ghim phiên bản)
+├── requirements/                # kaggle-cpu.txt, kaggle-llm.txt (ĐÃ CÓ, đã ghim phiên bản 08/12/2026)
 ├── annotations/                 # nhãn chấm tay (GĐ5, GĐ6)
 ├── records/                     # bản sao nhỏ từ Output: ARTIFACT.json + manifest của NB01, báo cáo cuối, RUNS.md
 ├── Plan/                        # 8 file tài liệu này
@@ -204,7 +204,7 @@ Sau đó notebook chỉ gọi `kio.run_module("src.<module>", ...)` hoặc `kio.
 
 * `requirements/kaggle-cpu.txt`: gói thêm cho notebook CPU và notebook mã hóa. Dùng torch có sẵn của Kaggle, **không** cài lại torch.
 * `requirements/kaggle-llm.txt`: `-r kaggle-cpu.txt` + `vllm==0.34.0` + `transformers==5.20.2` (ghim theo NB02 chính thức, 07/12/2026).
-* Ghim phiên bản bằng `pip freeze` sau lần chạy chính thức đầu tiên thành công, theo yêu cầu tái lập của plan (Miền 8). Từ 07/12/2026, `ARTIFACT.json` ghi phiên bản các gói chính (`packages`) để ghim `kaggle-cpu.txt`.
+* Ghim phiên bản theo yêu cầu tái lập của plan (Miền 8). `kaggle-cpu.txt` đã ghim ngày 08/12/2026 theo trường `packages` trong `ARTIFACT.json` của NB04 chính thức (commit `b55a775`); torch dùng bản có sẵn của image (NB04: 2.11.0+cpu). Nếu Kaggle đổi image làm torch khác bản này, ghi vào `DEVIATIONS.md`.
 
 ---
 
@@ -231,6 +231,19 @@ Sau đó notebook chỉ gọi `kio.run_module("src.<module>", ...)` hoặc `kio.
 | 15 | `15_adversary.ipynb` | `c2u-15-adversary-tofu` (A), `c2u-15-adversary-arxiv` (B) | 6 (6.3) | A, B | GPU T4×2 | 01, 03, 04, 08, 09 | `adv/<dataset>/` | 3–5 giờ GPU mỗi người |
 | 16 | `16_robustness.ipynb` | `c2u-16-robustness` | 6 (6.4) | B | CPU | 01, 03, 04, 08, 09 | `results/robust/` | 1–2 giờ CPU |
 | 17 | `17_report.ipynb` | `c2u-17-report` | 6 (6.5) | A | CPU | 01, 07, 08, 10, 11, 12, 14, cả hai bản 15, 16 | `report/` | < 1 giờ CPU |
+
+### 5.1. Notebook nào chạy được (cập nhật mỗi khi xong một giai đoạn)
+
+Notebook có sẵn từ đầu, nhưng code của từng giai đoạn được viết dần. Chỉ chạy notebook ở trạng thái **Sẵn sàng**. Nếu chạy nhầm, `kio.require_code` dừng notebook ngay ở ô đầu tiên (ĐX-A); notebook CPU dừng như vậy không tốn quota GPU.
+
+| NB | Trạng thái | Ghi chú |
+| :--- | :--- | :--- |
+| 01, 02, 03 | **Đã chạy chính thức** | commit `b3fbfe7` (07/12/2026); biên bản NB02: `records/nb02_smoke/` |
+| 04 | **Đã chạy chính thức** | commit `b55a775` (08/12/2026); 120/120 checkpoint đạt; biên bản: `records/nb04_acr/` |
+| 05 | **Sẵn sàng** sau khi commit + push code GĐ3 | đã giả lập NB05 chính thức trên output thật NB01/03/04: 20/20 test đạt |
+| 06 | Chưa sẵn sàng | code mã hóa đã có; thiếu `configs/transforms.yaml`: **người** chép chuỗi Zou (ĐX-15) |
+| 07 | Chưa sẵn sàng: chưa có code GĐ4 | ĐX của NB07 đã duyệt (08/12/2026) |
+| 08–17 | Chưa sẵn sàng: chưa có code GĐ5–GĐ6 | còn ĐX chờ duyệt (SPEC §16) |
 
 ```mermaid
 flowchart LR

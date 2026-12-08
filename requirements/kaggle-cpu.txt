@@ -1,13 +1,15 @@
 # Gói cài thêm cho notebook CPU và notebook mã hóa trên Kaggle (00_Setup_chung.md §4.6).
-# Dùng torch có sẵn trong image Kaggle: KHÔNG thêm torch vào đây.
-# Sau lần chạy chính thức đầu tiên thành công: thay bằng phiên bản ghim (==) lấy từ `pip freeze` (Miền 8).
-sentence-transformers>=2.7
-transformers>=4.51
-rank_bm25
-concept-erasure
-networkx
-scipy
-scikit-learn
-numpy
-pyyaml
+# Dùng torch có sẵn trong image Kaggle: KHÔNG thêm torch vào đây (NB04 chính thức: torch 2.11.0+cpu).
+# Ghim theo ARTIFACT.json `packages` của NB04 chính thức (commit b55a775, 08/12/2026); NB02 chính thức (b3fbfe7)
+# có cùng các phiên bản này (records/nb02_smoke/env.json). Không ghim huggingface-hub (vLLM kéo bản riêng)
+# và pytest (chỉ để chạy test, không ảnh hưởng kết quả).
+sentence-transformers==5.7.0
+transformers==5.20.2
+rank-bm25==0.2.2
+concept-erasure==0.2.4
+networkx==3.7
+scipy==1.16.3
+scikit-learn==1.6.1
+numpy==2.1.3
+pyyaml==6.0.3
 pytest

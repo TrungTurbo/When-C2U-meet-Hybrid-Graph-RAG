@@ -137,7 +137,8 @@ Chạy trên `tofu_seed1_minilm` ($N=768$, nhánh phần dư nhỏ) và `arxiv_s
 | **NB05** `c2u-05-dryrun` | B | CPU | NB01 `c2u-01-split`, NB03 `c2u-03-encode`, NB04 `c2u-04-acr` | `dryrun/test_dry_run.xml`; bảng Raw so với C2U trong log | < 30 phút CPU |
 
 ```python
-kio.run_module("pytest", "-q", "-s", "tests/test_dry_run.py", "--junitxml=dryrun/test_dry_run.xml")
+kio.run_module("pytest", "-q", "-s", "tests/test_dry_run.py", "--junitxml=dryrun/test_dry_run.xml",
+               env={"C2U_REQUIRE_DATA": "1"})   # thiếu dữ liệu thì LỖI, không bỏ qua test
 ```
 
 * GĐ3 không có module chạy riêng: `src/c2u_core.py` là thư viện, được dùng lại ở NB07 (GĐ4), NB10–NB11 (GĐ5) và GĐ6.

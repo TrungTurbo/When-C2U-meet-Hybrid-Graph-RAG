@@ -19,6 +19,7 @@ annotation_todo/
 report/
 logs/
 ARTIFACT.json
+!records/*/ARTIFACT.json
 # Output Kaggle tải về (results.zip, results (1).zip, ...)
 *.zip
 

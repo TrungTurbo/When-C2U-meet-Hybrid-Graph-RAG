@@ -955,6 +955,13 @@ sub-questions, or ask about related entities tend to receive a low score.
 | ACR `tofu_seed1_minilm` (CPU, ĐX-08) | huấn luyện lại; `python -m src.train_acr --compare <a.pt> <b.pt>` | cùng loại CPU (`cpu.torch_cpu_capability` và `cpu.model_name` trong checkpoint): giống từng bit. Khác loại CPU: thư viện torch chọn đường tính theo CPU nên chấp nhận $\max\lvert\Delta A\rvert, \max\lvert\Delta W\rvert \le 10^{-4}$, val loss lệch $\le 10^{-5}$, cùng `best_epoch` và cùng sha256 đầu vào |
 | $g$, $z_0$, $z_1$, $q'$ của unit đó | tính lại | $\le 10^{-10}$; $q'$ $\le 10^{-6}$ |
 
+**Ghi chú về ACR trên CPU khác loại** (đo ngày 08/12/2026, so NB04 Kaggle `b55a775` với bản chạy lại ở máy local; chi tiết ở `records/nb04_acr/README.md`):
+
+* Bản chính thức của mọi checkpoint ACR là **output NB04 của tài khoản A trên Kaggle**. Mọi bước sau dùng checkpoint này, không huấn luyện lại.
+* Trên CPU khác loại (Kaggle: Intel Xeon AVX2; máy local: AMD AVX512), 55/60 unit lệch không quá $10^{-5}$. **5 unit ArXiv (N = 64 atom) có thể lệch tới khoảng $6\cdot10^{-2}$ val loss**: `arxiv_multi_seed2_e5`, `arxiv_seed3_bge`, `arxiv_seed3_qwen3`, `arxiv_seed3_e5`, `arxiv_multi_seed3_e5`. Chỗ lệch xuất hiện đột ngột ở một epoch rồi giữ nguyên; chất lượng hai bên tương đương (triplet acc lệch ≤ 0,01).
+* Nguyên nhân là **loại CPU**, không phải code hay phiên bản torch: torch 2.11 và 2.15 trên cùng máy cho kết quả giống từng bit; ép `ATEN_CPU_CAPABILITY=avx2` trên máy AMD vẫn không tái lập được Kaggle.
+* Vì vậy kiểm đồng thuận ở bảng trên chỉ dùng `tofu_seed1_minilm` (lệch $4\cdot10^{-8}$). Nếu tài khoản B huấn luyện lại ArXiv trên CPU khác loại, chỗ lệch kể trên **không phải lỗi**.
+
 ---
 
 ## §16. Danh sách đề xuất chờ duyệt
@@ -963,11 +970,11 @@ sub-questions, or ask about related entities tend to receive a low score.
 
 | Mã | Nội dung | Mục | Trạng thái |
 | :--- | :--- | :--- | :--- |
-| ĐX-01 | Tên encoder và tên phương pháp viết trong file kết quả; base để tính hiệu số cho Hybrid / Graph | §1, §10 | Chờ duyệt |
+| ĐX-01 | Tên encoder và tên phương pháp viết trong file kết quả; base để tính hiệu số cho Hybrid / Graph | §1, §10 | **Đã duyệt** (08/12/2026) |
 | ĐX-02 | Cách sinh seed cho các bước sau GĐ1 (`derive_seed`) | §2.4 | **Đã duyệt** (08/12/2026) |
-| ĐX-03 | Điểm dense tính float64 trên CPU | §2.1 | Chờ duyệt |
-| ĐX-04 | Phá hòa xếp hạng theo `sha256(row_id)` (vì index xếp target trước) | §2.5 | Chờ duyệt |
-| ĐX-05 | Cách nội suy phân vị; giá trị ngưỡng "suy biến" và sàn của D | §2.6, §3 | Chờ duyệt |
+| ĐX-03 | Điểm dense tính float64 trên CPU | §2.1 | **Đã duyệt** (08/12/2026) |
+| ĐX-04 | Phá hòa xếp hạng theo `sha256(row_id)` (vì index xếp target trước) | §2.5 | **Đã duyệt** (08/12/2026) |
+| ĐX-05 | Cách nội suy phân vị; giá trị ngưỡng "suy biến" và sàn của D | §2.6, §3 | **Đã duyệt** (08/12/2026) |
 | ĐX-06 | `max_seq_length`, float32, batch 64 khi mã hóa | §6.1 | **Đã duyệt** (07/12/2026) |
 | ĐX-07 | `calib_labeled_embs` mã hóa ở mode truy vấn | §6.2 | **Đã duyệt** (07/12/2026) |
 | ĐX-08 | Seed của ACR; AdamW `weight_decay` mặc định; huấn luyện trên CPU | §7.4 | **Đã duyệt** (08/12/2026) |
@@ -975,11 +982,11 @@ sub-questions, or ask about related entities tend to receive a low score.
 | ĐX-10 | Huấn luyện ACR cho `arxiv_multi` (thêm 12 checkpoint) | §7.4 | **Đã duyệt** (04/12/2026) |
 | ĐX-11 | $d^-$ phải khác văn bản với $d^+$ (cả 4 bộ; chỉ MNLI có văn bản trùng) | §7.4 | **Đã duyệt** (08/12/2026) |
 | ĐX-12 | ~~Own-label chỉ đếm tài liệu không phải target~~ | §9.1 | **Không duyệt** (04/12/2026): lệch công thức CN của bài báo |
-| ĐX-13 | Seed bootstrap; công thức p-value cho Holm | §9.3 | Chờ duyệt |
-| ĐX-14 | Định nghĩa vận hành các baseline | §9.4 | Chờ duyệt |
-| ĐX-15 | Chuỗi Injection; hậu tố Zou do người chép | §9.5 | Chờ duyệt |
-| ĐX-16 | Hàm mục tiêu khi chọn `gate_quantile_space` | §9.6 | Chờ duyệt |
-| ĐX-17 | Ablation thêm biến thể 1 epoch | §9.6 | Chờ duyệt |
+| ĐX-13 | Seed bootstrap; công thức p-value cho Holm | §9.3 | **Đã duyệt** (08/12/2026) |
+| ĐX-14 | Định nghĩa vận hành các baseline | §9.4 | **Đã duyệt** (08/12/2026) |
+| ĐX-15 | Chuỗi Injection; hậu tố Zou do người chép | §9.5 | **Đã duyệt** (08/12/2026); chuỗi Zou do người chép vào `configs/transforms.yaml` trước khi chạy NB06 |
+| ĐX-16 | Hàm mục tiêu khi chọn `gate_quantile_space` | §9.6 | **Đã duyệt** (08/12/2026) |
+| ĐX-17 | Ablation thêm biến thể 1 epoch | §9.6 | **Đã duyệt** (08/12/2026) |
 | ĐX-18 | Tham số BM25, nguồn stopword, min-max suy biến, hằng số RRF | §10 | Chờ duyệt |
 | ĐX-19 | Quy tắc hòa / không khả thi khi chọn γ và λ | §10, §11.3 | Chờ duyệt |
 | ĐX-20 | Chi tiết đồ thị: trọng số cạnh, thứ tự nút, chuẩn hóa $c(q)$, MPLR-entity, Node-Deletion | §11 | Chờ duyệt |
@@ -993,7 +1000,7 @@ sub-questions, or ask about related entities tend to receive a low score.
 | ĐX-27 | Tiêu chí H4 | §12.3 | Chờ duyệt |
 | ĐX-28 | Phạm vi encoder, lượt 1, 5 đường cong của kẻ tấn công (cách gộp tập khó đã chốt riêng ở §12.4) | §12.4 | Chờ duyệt |
 | ĐX-29 | Nguồn tài liệu nhiễu cho hồ sơ | §12.5 | Chờ duyệt |
-| ĐX-30 | Schema file kết quả | §14 | Chờ duyệt |
+| ĐX-30 | Schema file kết quả | §14 | **Đã duyệt** (08/12/2026) |
 | ĐX-31 | Kiểm tra đồng thuận giữa hai người | §15.2 | Chờ duyệt |
 | ĐX-32 | Đo tỷ lệ từ chối của kẻ tấn công ở NB02; > 10% thì đổi sang Mistral-7B-Instruct-v0.3 | §12.4 | **Đã duyệt** (07/12/2026), kèm danh sách cụm từ bổ sung ở §12.4 |
 
