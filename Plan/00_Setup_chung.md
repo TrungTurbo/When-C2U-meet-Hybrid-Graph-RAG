@@ -245,7 +245,7 @@ Notebook có sẵn từ đầu, nhưng code của từng giai đoạn được v
 | 07 | **Đã chạy chính thức** | commit `9f0cebb` (08/12/2026); lock `query`, `feasible: false` (CN > 0 ở 3/4 dataset, Q-GĐ4-1); biên bản: `records/nb07_dense/`. `configs/dense_lock.yaml` commit ở `b44c274`, tag `lock-dense` gắn trên commit đó |
 | 08 | **Đã chạy chính thức** | commit `ecc764c` (08/12/2026, tài khoản B); mọi tập 2-hop ≥ 20 câu (không thiếu dung lượng); biên bản: `records/nb08_kg/`. Còn: chấm tay `annotation_todo/kg/` → `annotations/kg/` |
 | 09 | **Đã chạy chính thức** | commit `ecc764c` (08/12/2026, tài khoản B); 24 file `.pt`; biên bản: `records/nb09_emb_ext/` |
-| 10 | **Chạy lại** (sau khi push bản sửa `--out`) | Lần chạy chính thức ở `bfdc229` (09/12/2026, B, ~5,5 phút CPU) rc=0, `hybrid_lock.yaml` γ = 3,0, `feasible: false`, giống từng byte bản chạy thử local; nhưng notebook không truyền `--out` nên các CSV (summary/perquery/gamma_sweep) ghi vào `results/dense/`, nằm ngoài output → output chỉ có lock. Đã sửa: mặc định `--out` = `results/hybrid` (test `test_results_written_inside_exported_folder`) |
+| 10 | **Xong** (chính thức `5553849`, 09/12/2026) | Tài khoản B, ~5,5 phút CPU, 10 file, sha256 khớp. γ = 3,0, `feasible: false`; lock giống từng byte bản local. Đã chép `configs/hybrid_lock.yaml` và `records/nb10_hybrid/`. Lần 2 (`bfdc229`) mất CSV do lỗi `--out` |
 | 11 | **Sẵn sàng** (sau khi push bản sửa `--out`) | `src/graph_retriever.py`, `tests/test_ppr.py`; chạy thử local trên dữ liệu chính thức NB01/03/04/08/09. Có cùng lỗi `--out` như NB10, đã sửa. Add Input thêm `c2u-02-smoke` của tài khoản A |
 | 12–17 | Chưa sẵn sàng: chưa có code GĐ6 | còn ĐX chờ duyệt (SPEC §16); cần tag `lock-ext` |
 
@@ -350,7 +350,7 @@ chỗ nào SPEC không nói thì dừng lại và hỏi, không tự đoán.
 
 ### 8.2. Đăng ký trước (trước tag `prereg-test`; GĐ6 §2)
 
-- [ ] `configs/dense_lock.yaml`, `hybrid_lock.yaml`, `graph_lock.yaml` đã commit (tag `lock-dense`, `lock-ext`).
+- [ ] `configs/dense_lock.yaml`, `hybrid_lock.yaml`, `graph_lock.yaml` đã commit (tag `lock-dense`, `lock-ext`). — `dense_lock.yaml` + tag `lock-dense` xong; `hybrid_lock.yaml` đã có ở `configs/` (NB10 `5553849`); còn `graph_lock.yaml` (NB11) và tag `lock-ext`.
 - [ ] `configs/prompts/*.txt` đã khóa (ĐX-23a: `P-ATK-*`, đã có; ĐX-23b: các prompt còn lại).
 - [ ] Danh sách chỉ số và giả thuyết H1–H5 (GĐ6 §2) đã commit vào `records/prereg.md`.
 - [ ] Hash của mọi file test: `records/split/ARTIFACT.json` (từ NB01 chính thức) đã commit.

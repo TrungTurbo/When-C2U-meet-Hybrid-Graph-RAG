@@ -156,6 +156,7 @@ Thống kê dùng 4.000 paired bootstrap theo truy vấn, báo cáo theo dataset
 ## 6. Tiêu chí nghiệm thu Giai đoạn 5
 
 * [ ] Trên confirmation, `C2U-Hybrid` có H5 Drop lớn hơn `Naive C2U + Hybrid` (CI của hiệu số không chứa 0), đồng thời CN ≤ 0 và TE ≤ 0. Tiêu chí này được viết thành **giả thuyết**; nếu không đạt thì báo cáo trung thực.
+  * **NB10 chính thức (`5553849`): không đạt.** Trên confirmation, TE ≤ 0 ở cả 4 dataset, nhưng CN ≤ 0 chỉ ở ArXiv (TOFU +0,06, Amazon +0,94, MNLI +0,47). Ước lượng điểm H5 Drop(C2U-Hybrid) − H5 Drop(Naive): TOFU +5,25, Amazon +9,75, MNLI −1,33, ArXiv +4,50 pp. CI của hiệu số tính bằng `records/nb10_hybrid/criterion1.py` (chưa chạy). Chi tiết: `records/nb10_hybrid/README.md`.
 * [ ] `C2U-Graph-Ctx` có MPLR thấp hơn `Naive C2U + Graph` với Graph-CN ≤ 0. Đồng thời báo cáo `C2U-Graph-QGate` để cho thấy vai trò của cổng ngữ cảnh.
 * [ ] Báo cáo Graph-CN của `Graph-Node-Deletion` như một **giả thuyết** ("xóa nút làm giảm utility"), không viết sẵn kết luận.
 * [ ] Có báo cáo chất lượng đồ thị, báo cáo dung lượng 2-hop, dữ liệu E2E và tag `lock-ext`.
