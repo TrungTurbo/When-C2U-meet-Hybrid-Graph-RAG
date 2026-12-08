@@ -153,7 +153,8 @@ def test_real_spec_approvals_for_gd1(tmp_path, monkeypatch):
     kio.require_approved("ĐX-05")                        # NB05 (duyệt 08/12/2026)
     kio.require_approved("ĐX-01", "ĐX-03", "ĐX-04", "ĐX-13", "ĐX-14", "ĐX-15", "ĐX-16", "ĐX-17", "ĐX-30")  # NB06, NB07
     kio.require_approved("ĐX-20", "ĐX-21", "ĐX-22", "ĐX-23b", "ĐX-24", "ĐX-26")  # NB08 (duyệt 08/12/2026)
-    for code in ("ĐX-18", "ĐX-19", "ĐX-27", "ĐX-28", "ĐX-29", "ĐX-31"):  # chưa duyệt
+    kio.require_approved("ĐX-18", "ĐX-19")              # NB10, NB11 (duyệt 08/12/2026)
+    for code in ("ĐX-27", "ĐX-28", "ĐX-29", "ĐX-31"):  # chưa duyệt
         with pytest.raises(kio.C2UError):
             kio.require_approved(code)
 

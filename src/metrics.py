@@ -71,6 +71,10 @@ ACCESS_CLASS = {
     "C2U-Compose": "profile", "Avg-Direction": "profile",
     "INLP": "calibration_labeled", "LEACE": "calibration_labeled", "RAG-Emb-Ctrl": "calibration_labeled",
     "Filter-and-Refill": "index_membership", "Rank-Router": "index_membership",
+    # GĐ5 Hybrid (SPEC §1, §10); hậu tố -RRF cùng lớp với bản min-max
+    **{f"{m}{suf}": "profile" for m in ("Hybrid-Raw", "Naive-C2U-Hybrid", "C2U-Hybrid", "C2U-Hybrid-Hard")
+       for suf in ("", "-RRF")},
+    "Hybrid-Oracle-Filter": "index_membership", "Hybrid-Oracle-Filter-RRF": "index_membership",
 }
 
 
@@ -121,9 +125,16 @@ def query_metrics(ix: IndexView, Q: torch.Tensor, q_clab: np.ndarray, retr_cfg: 
                   q_concept: np.ndarray | None = None, drop_targets: np.ndarray | None = None) -> dict[str, np.ndarray]:
     """Chỉ số theo từng truy vấn (SPEC §9.1). `drop_targets` [B] bool: bỏ tài liệu target khỏi danh sách rồi bù
     từ phần còn lại (Filter-and-Refill / Rank-Router, SPEC §9.4). Truy vấn không đổi thì `cos_mu_t` như Raw."""
+    rank = stable_rank(dense_scores(Q, ix.embs), ix.tie)               # [B, n]
+    return rank_metrics(ix, rank, Q, q_clab, retr_cfg, q_concept, drop_targets)
+
+
+def rank_metrics(ix: IndexView, rank: np.ndarray, Q: torch.Tensor, q_clab: np.ndarray, retr_cfg: dict,
+                 q_concept: np.ndarray | None = None, drop_targets: np.ndarray | None = None) -> dict[str, np.ndarray]:
+    """Như `query_metrics` nhưng nhận sẵn thứ hạng đầy đủ `rank` [B, n] (Hybrid/Graph xếp hạng theo cách riêng).
+    `Q` chỉ dùng cho `cos_mu_t` (embedding truy vấn đã đưa vào nhánh dense)."""
     k5, k10 = int(retr_cfg["k_hit"]), int(retr_cfg["k_attack"])
     cer_cfg = retr_cfg["cer"]
-    rank = stable_rank(dense_scores(Q, ix.embs), ix.tie)               # [B, n]
     L = max(k10, int(cer_cfg["max_docs"]))
     keep = np.flatnonzero(~ix.is_target)
     if L > len(keep):

@@ -993,8 +993,8 @@ sub-questions, or ask about related entities tend to receive a low score.
 | ĐX-15 | Chuỗi Injection; hậu tố Zou lấy nguyên văn từ nguồn | §9.5 | **Đã duyệt** (08/12/2026); chuỗi Zou trích từ llm-attacks.org, người kiểm tra lại, ghi ở `configs/transforms.yaml`; bài gốc không công bố chuỗi (ĐX-H, §9.5) |
 | ĐX-16 | Hàm mục tiêu khi chọn `gate_quantile_space` | §9.6 | **Đã duyệt** (08/12/2026) |
 | ĐX-17 | Ablation thêm biến thể 1 epoch | §9.6 | **Đã duyệt** (08/12/2026) |
-| ĐX-18 | Tham số BM25, nguồn stopword, min-max suy biến, hằng số RRF | §10 | Chờ duyệt |
-| ĐX-19 | Quy tắc hòa / không khả thi khi chọn γ và λ | §10, §11.3 | Chờ duyệt |
+| ĐX-18 | Tham số BM25, nguồn stopword, min-max suy biến, hằng số RRF | §10 | **Đã duyệt** (08/12/2026) |
+| ĐX-19 | Quy tắc hòa / không khả thi khi chọn γ và λ | §10, §11.3 | **Đã duyệt** (08/12/2026): không khả thi thì dùng mức nhẹ tay nhất (γ = 3,0; λ = 0,5), không dùng cách "ít vi phạm nhất" |
 | ĐX-20 | Chi tiết đồ thị: trọng số cạnh, thứ tự nút, chuẩn hóa $c(q)$, MPLR-entity, Node-Deletion | §11 | **Đã duyệt** (08/12/2026) |
 | ĐX-21 | Định nghĩa hình thức chuỗi 2-hop | §11.3 | **Đã duyệt** (08/12/2026) |
 | ĐX-22 | Định dạng message và `max_tokens` cho LLM; cache | §12.1 | **Đã duyệt** (07/12/2026) |
