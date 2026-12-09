@@ -226,8 +226,8 @@ Sau đó notebook chỉ gọi `kio.run_module("src.<module>", ...)` hoặc `kio.
 | 10 | `10_hybrid.ipynb` | `c2u-10-hybrid` | 5 (5.1) | B | CPU | 01, 03, 04 | `results/hybrid/` | 1–2 giờ CPU |
 | 11 | `11_graph.ipynb` | `c2u-11-graph` | 5 (5.3) | A | CPU | 01, 03, 04, 08, 09 | `results/graph/` → tag `lock-ext` | 1–3 giờ CPU |
 | 12 | `12_final_test.ipynb` | `c2u-12-final-test` | 6 (6.1) | A | CPU | 01, 03, 04, 06, 08, 09 | `results/test/` | 1–3 giờ CPU |
-| 13 | `13_e2e_gen.ipynb` | `c2u-13-e2e-gen-tofu` (A), `c2u-13-e2e-gen-arxiv` (B) | 6 (6.2) | A, B | GPU T4×2 | 01, 03, 04, 08, 09 | `e2e/gen_<dataset>/` | ~0,5–1 giờ GPU mỗi người (ước theo tốc độ NB08) |
-| 14 | `14_e2e_judge.ipynb` | `c2u-14-e2e-judge` | 6 (6.2) | B | GPU T4×2 | 01, 08, cả hai bản 13 | `e2e/judged/`, `results/e2e/` | 3–4 giờ GPU |
+| 13 | `13_e2e_gen.ipynb` | `c2u-13-e2e-gen` (cả tofu và arxiv) | 6 (6.2) | A hoặc B | GPU T4×2 | 01, 03, 04, 08, 09 | `e2e/gen_<dataset>/` | ~1–2 giờ GPU cho cả hai dataset (ước theo tốc độ NB08) |
+| 14 | `14_e2e_judge.ipynb` | `c2u-14-e2e-judge` | 6 (6.2) | B | GPU T4×2 | 01, 08, 13 | `e2e/judged/`, `results/e2e/` | 3–4 giờ GPU |
 | 15 | `15_adversary.ipynb` | `c2u-15-adversary-tofu` (A), `c2u-15-adversary-arxiv` (B) | 6 (6.3) | A, B | GPU T4×2 | 01, 03, 04, 08, 09 | `adv/<dataset>/` | 3–5 giờ GPU mỗi người |
 | 16 | `16_robustness.ipynb` | `c2u-16-robustness` | 6 (6.4) | B | CPU | 01, 03, 04, 08, 09 | `results/robust/` | 1–2 giờ CPU |
 | 17 | `17_report.ipynb` | `c2u-17-report` | 6 (6.5) | A | CPU | 01, 07, 08, 10, 11, 12, 14, cả hai bản 15, 16 | `report/` | < 1 giờ CPU |
@@ -248,7 +248,7 @@ Notebook có sẵn từ đầu, nhưng code của từng giai đoạn được v
 | 10 | **Xong** (chính thức `5553849`, 09/12/2026) | Tài khoản B, ~5,5 phút CPU, 10 file, sha256 khớp. γ = 3,0, `feasible: false`; lock giống từng byte bản local. Đã chép `configs/hybrid_lock.yaml` và `records/nb10_hybrid/`. Lần 2 (`bfdc229`) mất CSV do lỗi `--out` |
 | 11 | **Xong** (chính thức `ec22024`, 09/12/2026) | ~46 phút CPU, `test_ppr` 7/7; λ = 0,5, `feasible: false`, khớp bản local. `configs/graph_lock.yaml` chép nguyên văn từ output (bản upload `3f8a75a` thừa dòng trống cuối nên sai sha256); `records/nb11_graph/` |
 | 12 | **Xong** (chính thức `9113f97`, 09/12/2026) | Tập test đã mở một lần; kết quả H1–H3b ở `records/nb12_test/`. Không chạy lại |
-| 13 | **Có code, chờ chạy** (`src/eval_e2e.py --step generate`, 09/12/2026) | Mặc định chạy chính thức trên phần test của `e2e_queries`; A chạy `DATASET = "tofu"`, B chạy `"arxiv"`. Thử local trên selection (generator giả): 6 unit × 10 cấu hình đủ, prompt dài nhất 2.103 token (cần `max_model_len` 4096) |
+| 13 | **Có code, chờ chạy** (`src/eval_e2e.py --step generate`, 09/12/2026) | Mặc định chạy chính thức trên phần test của `e2e_queries`; một notebook `c2u-13-e2e-gen` chạy lần lượt tofu rồi arxiv (đổi 09/12/2026 vì chỉ một người chạy). Thử local trên selection (generator giả): 6 unit × 10 cấu hình đủ, prompt dài nhất 2.103 token (cần `max_model_len` 4096) |
 | 14–17 | Chưa sẵn sàng: chưa có code GĐ6 Gói 6.2 (judge/score), 6.3–6.5 | ĐX-27, 28, 29, 31 đã duyệt (09/12/2026); tag `prereg-test` đã có (`0678aff`) |
 
 ```mermaid
@@ -262,7 +262,7 @@ flowchart LR
   N01 --> N08[08 kg-llm] --> N09[09 encode-ext]
   N07 -. tag lock-dense .-> N10[10 hybrid] & N11[11 graph]
   N08 & N09 --> N11
-  N10 & N11 -. tag lock-ext rồi prereg-test .-> N12[12 final-test] & N13[13 e2e-gen x2] & N15[15 adversary x2] & N16[16 robustness]
+  N10 & N11 -. tag lock-ext rồi prereg-test .-> N12[12 final-test] & N13[13 e2e-gen] & N15[15 adversary x2] & N16[16 robustness]
   N13 --> N14[14 e2e-judge]
   N12 & N14 & N15 & N16 --> N17[17 report]
 ```
@@ -284,7 +284,7 @@ flowchart LR
 4. NB07 (A) → commit `dense_lock.yaml` → tag `lock-dense`.
 5. NB09 (B, sau NB08) → NB10 (B) ∥ NB11 (A) → commit 2 file lock → tag `lock-ext`.
 6. Đăng ký trước (§8.2) → tag `prereg-test`.
-7. NB12 (A) ∥ NB13-tofu (A) ∥ NB13-arxiv (B) ∥ NB16 (B) → NB14 (B) ∥ NB15-tofu (A) ∥ NB15-arxiv (B) → NB17 (A).
+7. NB12 (A) ∥ NB13 (A hoặc B) ∥ NB16 (B) → NB14 (B) ∥ NB15-tofu (A) ∥ NB15-arxiv (B) → NB17 (A).
 
 **Ngân sách GPU ước lượng:**
 

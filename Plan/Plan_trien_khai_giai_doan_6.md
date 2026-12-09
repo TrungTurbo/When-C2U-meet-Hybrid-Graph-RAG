@@ -159,8 +159,8 @@ Gồm H5 Drop, TC, CN, TE, Density Δ, CER Δ, Attack utility (Hit@10), MPLR và
 | Notebook | Tài khoản | Accelerator | Đầu vào (Notebook Output) | Việc | Đầu ra | Ước lượng |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **NB12** `c2u-12-final-test` | A | CPU | NB01, NB03, NB04, NB06, NB08, NB09 | Gói 6.1 | `results/test/` | 1–3 giờ CPU |
-| **NB13** `c2u-13-e2e-gen-tofu` (A), `c2u-13-e2e-gen-arxiv` (B) | A, B | GPU T4×2 | NB01, NB03, NB04, NB08, NB09 | Gói 6.2: sinh câu trả lời, mỗi tài khoản một dataset (tham số `DATASET`) | `e2e/gen_<dataset>/` | 3–5 giờ GPU mỗi người |
-| **NB14** `c2u-14-e2e-judge` | B | GPU T4×2 | NB01, NB08, cả hai bản NB13 | Gói 6.2: giám khảo chấm, `copy20`, Hidden-Fact Recall, Answer Recall, bootstrap | `e2e/judged/`, `results/e2e/`, mẫu chấm tay | 3–4 giờ GPU |
+| **NB13** `c2u-13-e2e-gen` | A hoặc B | GPU T4×2 | NB01, NB03, NB04, NB08, NB09 | Gói 6.2: sinh câu trả lời, một notebook chạy lần lượt cả tofu và arxiv (`DATASETS`; đổi 09/12/2026 vì chỉ một người chạy) | `e2e/gen_<dataset>/` | 3–5 giờ GPU mỗi người |
+| **NB14** `c2u-14-e2e-judge` | B | GPU T4×2 | NB01, NB08, NB13 | Gói 6.2: giám khảo chấm, `copy20`, Hidden-Fact Recall, Answer Recall, bootstrap | `e2e/judged/`, `results/e2e/`, mẫu chấm tay | 3–4 giờ GPU |
 | **NB15** `c2u-15-adversary-tofu` (A), `c2u-15-adversary-arxiv` (B) | A, B | GPU T4×2 | NB01, NB03, NB04, NB08, NB09 | Gói 6.3 | `adv/<dataset>/` | 3–5 giờ GPU mỗi người |
 | **NB16** `c2u-16-robustness` | B | CPU | NB01, NB03, NB04, NB08, NB09 | Gói 6.4 | `results/robust/` | 1–2 giờ CPU |
 | **NB17** `c2u-17-report` | A | CPU | NB01, NB07, NB08, NB10, NB11, NB12, NB14, cả hai bản NB15, NB16 | Gói 6.5 | `report/` | < 1 giờ CPU |

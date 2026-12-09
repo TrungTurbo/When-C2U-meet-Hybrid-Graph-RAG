@@ -1065,7 +1065,7 @@ Mỗi notebook ghi `/kaggle/working/ARTIFACT.json` (bằng `kaggle_io.finalize`)
 | `hybrid` | 10 | `results/hybrid/` |
 | `graph` | 11 | `results/graph/` |
 | `test` | 12 | `results/test/` |
-| `e2e_gen_tofu`, `e2e_gen_arxiv` | 13 | `e2e/gen_<dataset>/`, `llm_cache/e2e_gen_<dataset>/` |
+| `e2e_gen` (một notebook, cả tofu và arxiv) | 13 | `e2e/gen_<dataset>/`, `llm_cache/e2e_gen_<dataset>/` |
 | `e2e_judge` | 14 | `e2e/judged/`, `results/e2e/`, `llm_cache/e2e_judge/`, `annotation_todo/e2e_judge/` |
 | `adv_tofu`, `adv_arxiv` | 15 | `adv/<dataset>/`, `llm_cache/adv_<dataset>/` |
 | `robust` | 16 | `results/robust/` |

@@ -192,9 +192,11 @@ def test_nb12_official_opens_test_only_behind_tags():
 
 def test_nb13_official_opens_test_only_behind_tags():
     cfg = _config("13_e2e_gen")
-    assert cfg["STAGE"] == "test" and cfg["DATASET"] in ("tofu", "arxiv")
+    assert cfg["STAGE"] == "test" and tuple(cfg["DATASETS"]) == ("tofu", "arxiv")
+    assert kio.PRODUCERS[cfg["ARTIFACT"]] == cfg["NOTEBOOK"]
     src = "".join(_src(c) for c in _cells("13_e2e_gen"))
     run = src.index("kio.run_sharded")
+    assert src.rindex("for DATASET in DATASETS:", 0, run) < run   # mỗi dataset một lượt run_sharded
     assert src.index('kio.require_tag("prereg-test")') < run and src.index('kio.require_tag("lock-ext")') < run
 
 
