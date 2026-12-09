@@ -15,9 +15,9 @@ from src import kaggle_io as kio
 REPO_ROOT = Path(__file__).resolve().parent.parent
 NB_DIR = REPO_ROOT / "notebooks"
 ALL = sorted(p.stem for p in NB_DIR.glob("*.ipynb"))
-# NB13–NB16: DEV_RUN chọn stage (selection/confirmation hay test, SPEC §18.6) nên vẫn mặc định True.
-# NB12 mặc định chạy chính thức (09/12/2026, sau khi chốt prereg): cổng tag + preflight chặn trước khi mở test.
-STAGE_BY_DEV = {"13_e2e_gen", "14_e2e_judge", "15_adversary", "16_robustness"}
+# NB14–NB16: DEV_RUN chọn stage (selection/confirmation hay test, SPEC §18.6) nên vẫn mặc định True.
+# NB12, NB13 mặc định chạy chính thức (09/12/2026, sau khi chốt prereg): cổng tag + preflight chặn trước khi mở test.
+STAGE_BY_DEV = {"14_e2e_judge", "15_adversary", "16_robustness"}
 OFFICIAL = [n for n in ALL if n not in STAGE_BY_DEV]
 CHECKS = re.compile(r"kio\.(attach|require_approved|require_tag|require_code|use_pinned_models)\(")
 WORK = re.compile(r"kio\.(run_module|run_sharded)\(")
@@ -188,3 +188,25 @@ def test_nb12_official_opens_test_only_behind_tags():
     src = "".join(_src(c) for c in _cells("12_final_test"))
     gate, run = src.index('kio.require_tag("prereg-test")'), src.index("kio.run_module")
     assert gate < run and 'kio.require_tag("lock-ext")' in src
+
+
+def test_nb13_official_opens_test_only_behind_tags():
+    cfg = _config("13_e2e_gen")
+    assert cfg["STAGE"] == "test" and cfg["DATASET"] in ("tofu", "arxiv")
+    src = "".join(_src(c) for c in _cells("13_e2e_gen"))
+    run = src.index("kio.run_sharded")
+    assert src.index('kio.require_tag("prereg-test")') < run and src.index('kio.require_tag("lock-ext")') < run
+
+
+@pytest.mark.parametrize("dataset", ["tofu", "arxiv"])
+def test_nb13_outputs_inside_exported_folders(dataset):
+    from src import eval_e2e as e
+    src = "\n".join(_src(c) for c in _cells("13_e2e_gen") if c["cell_type"] == "code").replace("{DATASET}", dataset)
+    (folders,) = _call_args(src.replace('f"', '"'), "prepare_outputs")
+    (args,) = [a[1:] for a in _call_args(src, "run_sharded") if a and a[0] == "src.eval_e2e"]
+    assert args == ["--step", "generate", "--datasets", "--stage"]   # DATASET, STAGE là biến
+    a = e.build_parser().parse_args(["--step", "generate", "--datasets", dataset, "--stage", "test"])
+    paths = [e.answers_path(Path(a.out), dataset, "test", f"{dataset}_seed1_bge"),
+             Path(a.llm_cache_root) / f"e2e_gen_{dataset}" / "gen_test_shard0of2.jsonl"]
+    for p in paths:
+        assert any(p.is_relative_to(f) for f in folders), f"{p} nằm ngoài {folders}"
