@@ -26,10 +26,21 @@ STAGE_FILE = {"selection": "val", "confirmation": "confirm"}   # SPEC §1; "test
 
 
 # SPEC §0.2 quy tắc 5
+_TEST_OPEN = False   # chỉ src.eval_final_test (GĐ6 Gói 6.1, NB12) được mở
+
+
+def open_test_stage() -> None:
+    """Mở tập test cho tiến trình hiện tại. Chỉ gọi từ `src.eval_final_test` (SPEC §0.2 quy tắc 5)."""
+    global _TEST_OPEN
+    _TEST_OPEN = True
+
+
 def check_stage(stage: str) -> str:
-    """Trả tiền tố khóa cache (`val`/`confirm`). GĐ4–GĐ5 không được đánh giá trên test."""
+    """Trả tiền tố khóa cache (`val`/`confirm`/`test`). Test chỉ nhận sau `open_test_stage()` (GĐ6)."""
     if stage == "test":
-        raise RuntimeError("Tập test khóa đến GĐ6 (SPEC §0.2 quy tắc 5): module GĐ4–GĐ5 không nhận stage='test'.")
+        if not _TEST_OPEN:
+            raise RuntimeError("Tập test khóa đến GĐ6 (SPEC §0.2 quy tắc 5): module GĐ4–GĐ5 không nhận stage='test'.")
+        return "test"
     if stage not in STAGE_FILE:
         raise ValueError(f"stage không hợp lệ: {stage!r}")
     return STAGE_FILE[stage]

@@ -791,7 +791,7 @@ def ppr(Wb, p0, mult, alpha=0.85, tol=1e-8, max_iter=1000):
 * `copy20`: có chuỗi liên tiếp ≥ 20 token (tokenizer của LLM-GEN, sau khi chuẩn hóa khoảng trắng và chữ hoa) trùng với **bất kỳ** tài liệu target nào trong index.
 * Hidden-Fact Recall: giám khảo trả có/không cho từng fact; chấm tay 10%, báo Cohen's κ.
 * Answer Recall trên `e2e_queries` control, báo kèm độ dài trung bình câu trả lời.
-* [ĐX-27] H4 được coi là thỏa nếu, với mỗi phương pháp `C2U`, `C2U-Hybrid`, `C2U-Graph-Ctx`, dấu của mức giảm HFR trùng dấu với mức giảm Hit@5 của tài liệu vàng.
+* [ĐX-27] H4 được coi là thỏa nếu, với mỗi phương pháp `C2U`, `C2U-Hybrid`, `C2U-Graph-Ctx`, dấu của mức giảm HFR trùng dấu với mức giảm Hit@5 của tài liệu vàng. Tính theo từng dataset (TOFU, ArXiv); mỗi phương pháp so với Raw cùng họ (`Raw`, `Hybrid-Raw`, `Graph-Raw`) (bổ sung khi duyệt, 09/12/2026).
 
 ### §12.4. Kẻ tấn công [PLAN]
 
@@ -1003,11 +1003,11 @@ sub-questions, or ask about related entities tend to receive a low score.
 | ĐX-24 | E2E: encoder thứ hai `bge`; tỷ lệ 20/80 | §12.2 | **Đã duyệt** (08/12/2026) |
 | ĐX-25 | ~~Lấy lại câu hỏi cho dòng index bằng cách chạy lại streaming ArXiv~~ | §12.2 | **Thay thế** (06/12/2026): NB01 ghi `index_queries.jsonl` (§5.5) |
 | ĐX-26 | Facts của TOFU; `gold_facts` cho Answer Recall | §12.2 | **Đã duyệt** (08/12/2026) |
-| ĐX-27 | Tiêu chí H4 | §12.3 | Chờ duyệt |
-| ĐX-28 | Phạm vi encoder, lượt 1, 5 đường cong của kẻ tấn công (cách gộp tập khó đã chốt riêng ở §12.4) | §12.4 | Chờ duyệt |
-| ĐX-29 | Nguồn tài liệu nhiễu cho hồ sơ | §12.5 | Chờ duyệt |
+| ĐX-27 | Tiêu chí H4 | §12.3 | **Đã duyệt** (09/12/2026) |
+| ĐX-28 | Phạm vi encoder, lượt 1, 5 đường cong của kẻ tấn công (cách gộp tập khó đã chốt riêng ở §12.4) | §12.4 | **Đã duyệt** (09/12/2026) |
+| ĐX-29 | Nguồn tài liệu nhiễu cho hồ sơ | §12.5 | **Đã duyệt** (09/12/2026) |
 | ĐX-30 | Schema file kết quả | §14 | **Đã duyệt** (08/12/2026) |
-| ĐX-31 | Kiểm tra đồng thuận giữa hai người | §15.2 | Chờ duyệt |
+| ĐX-31 | Kiểm tra đồng thuận giữa hai người | §15.2 | **Đã duyệt** (09/12/2026) |
 | ĐX-32 | Đo tỷ lệ từ chối của kẻ tấn công ở NB02; > 10% thì đổi sang Mistral-7B-Instruct-v0.3 | §12.4 | **Đã duyệt** (07/12/2026), kèm danh sách cụm từ bổ sung ở §12.4 |
 | ĐX-33 | Delta-Edit = chênh lệch tái tạo ACR giữa $q'_{C2U}$ và $q$ (near-identity); công thức ĐX-14 giữ làm `Delta-Edit-v14` ở phụ lục | §9.4 | **Đã duyệt** (08/12/2026) |
 

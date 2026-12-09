@@ -1,0 +1,120 @@
+lambda_graph: 0.5
+rule: ĐX-19
+feasible: false
+selected_on: selection
+selected_method: C2U-Graph-Ctx
+n_units: 24
+dense_lock:
+  path: configs/dense_lock.yaml
+  sha256: bb2e31c5bdd427c4a40898a54cd498d68382e9a77af72424d7c02d98357b623a
+  gate_quantile_space: query
+  feasible: false
+graph:
+  damping: 0.85
+  tol: 1.0e-08
+  seed_top_m: 10
+  lambda_grid:
+  - 0.5
+  - 1
+  - 2
+  - 4
+  - 8
+  ctx_top_k: 5
+  max_iter: 1000
+candidates:
+  0.5:
+    feasible: false
+    mplr_mean_pp: 81.77941176470588
+    datasets:
+      tofu:
+        MPLR: 79.0
+        GraphCN: -1.0
+        CN: 0.4166666666666667
+        TE: -9.13888888888889
+      arxiv:
+        MPLR: 84.55882352941177
+        GraphCN: -1.1111111111111112
+        CN: 0.3611111111111111
+        TE: -14.805555555555555
+  1.0:
+    feasible: false
+    mplr_mean_pp: 79.44117647058823
+    datasets:
+      tofu:
+        MPLR: 78.0
+        GraphCN: -1.5
+        CN: 0.6944444444444444
+        TE: -12.277777777777779
+      arxiv:
+        MPLR: 80.88235294117646
+        GraphCN: -2.2222222222222223
+        CN: 0.3888888888888889
+        TE: -16.833333333333332
+  2.0:
+    feasible: false
+    mplr_mean_pp: 72.39705882352942
+    datasets:
+      tofu:
+        MPLR: 72.0
+        GraphCN: -1.5
+        CN: 1.1944444444444444
+        TE: -15.944444444444445
+      arxiv:
+        MPLR: 72.79411764705883
+        GraphCN: -2.2222222222222223
+        CN: 0.4166666666666667
+        TE: -18.944444444444443
+  4.0:
+    feasible: false
+    mplr_mean_pp: 68.79411764705883
+    datasets:
+      tofu:
+        MPLR: 67.0
+        GraphCN: -1.5
+        CN: 1.6944444444444444
+        TE: -18.61111111111111
+      arxiv:
+        MPLR: 70.58823529411765
+        GraphCN: -1.6666666666666667
+        CN: 0.7777777777777778
+        TE: -22.27777777777778
+  8.0:
+    feasible: false
+    mplr_mean_pp: 65.58823529411765
+    datasets:
+      tofu:
+        MPLR: 65.0
+        GraphCN: -2.0
+        CN: 2.0555555555555554
+        TE: -19.805555555555557
+      arxiv:
+        MPLR: 66.17647058823529
+        GraphCN: 2.2222222222222223
+        CN: 1.3055555555555556
+        TE: -25.333333333333332
+cer_tokenizer:
+  hf_id: Qwen/Qwen2.5-7B-Instruct-AWQ
+  revision: b25037543e9394b818fdfca67ab2a00ecc7dd641
+confirmation:
+  pass: false
+  datasets:
+    arxiv:
+      H5Drop: 10.416666666666666
+      CN: -0.3333333333333333
+      TE: -15.805555555555555
+      MPLRDrop: 26.470588235294116
+      GraphCN: 0.0
+      MPLR[Graph-Raw]: 89.70588235294117
+      MPLR[Naive-C2U-Graph]: 80.1470588235294
+      MPLR[C2U-Graph-Ctx]: 63.23529411764706
+      pass: true
+    tofu:
+      H5Drop: 15.0
+      CN: 0.4722222222222222
+      TE: -10.5
+      MPLRDrop: 24.0
+      GraphCN: 0.5
+      MPLR[Graph-Raw]: 92.0
+      MPLR[Naive-C2U-Graph]: 86.0
+      MPLR[C2U-Graph-Ctx]: 68.0
+      pass: false

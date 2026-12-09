@@ -1,0 +1,137 @@
+{
+  "artifact": "graph",
+  "notebook": "c2u-11-graph",
+  "run_id": "ebe3d7a9abf84c0e885c7a46d1497f5a",
+  "dev_run": false,
+  "started_utc": "2026-12-08T18:03:55+00:00",
+  "finished_utc": "2026-12-08T18:49:56+00:00",
+  "repo": "TrungTurbo/When-C2U-meet-Hybrid-Graph-RAG",
+  "repo_ref": "main",
+  "git_sha": "ec22024856bb37274f92e87269edcc7540a4d786",
+  "ref_is_fixed": false,
+  "split_fingerprint": "d54f438218b33487d327e75c20472dbdeb0c0761755c76f2d9e6998252668042",
+  "folders": [
+    "results/graph"
+  ],
+  "upstream": {
+    "env": {
+      "notebook": "c2u-02-smoke",
+      "run_id": "fccb51b9ba884317a7874458244f783b",
+      "git_sha": "b3fbfe787c4f7753a607ef980c2fbb185627b86e",
+      "repo_ref": "main",
+      "dev_run": false,
+      "split_fingerprint": "d54f438218b33487d327e75c20472dbdeb0c0761755c76f2d9e6998252668042",
+      "path": "/kaggle/input/notebooks/stevenguyen2197/c2u-02-smoke"
+    },
+    "split": {
+      "notebook": "c2u-01-split",
+      "run_id": "5c7a341c96b64071b53cf2df007d7761",
+      "git_sha": "b3fbfe787c4f7753a607ef980c2fbb185627b86e",
+      "repo_ref": "main",
+      "dev_run": false,
+      "split_fingerprint": "d54f438218b33487d327e75c20472dbdeb0c0761755c76f2d9e6998252668042",
+      "path": "/kaggle/input/notebooks/stevenguyen2197/c2u-01-split"
+    },
+    "emb": {
+      "notebook": "c2u-03-encode",
+      "run_id": "3db2b03b57b9488abdba33627803879e",
+      "git_sha": "b3fbfe787c4f7753a607ef980c2fbb185627b86e",
+      "repo_ref": "main",
+      "dev_run": false,
+      "split_fingerprint": "d54f438218b33487d327e75c20472dbdeb0c0761755c76f2d9e6998252668042",
+      "path": "/kaggle/input/notebooks/stevenguyen2197/c2u-03-encode"
+    },
+    "acr": {
+      "notebook": "c2u-04-acr",
+      "run_id": "8fd557f0171e4d34b5c7e0347704a67a",
+      "git_sha": "b55a775b90135d027b7937dcb52f7d52aa4dc185",
+      "repo_ref": "main",
+      "dev_run": false,
+      "split_fingerprint": "d54f438218b33487d327e75c20472dbdeb0c0761755c76f2d9e6998252668042",
+      "path": "/kaggle/input/notebooks/stevenguyen2197/c2u-04-acr"
+    },
+    "kg": {
+      "notebook": "c2u-08-kg-llm",
+      "run_id": "cf544945af234359a375a2717a107441",
+      "git_sha": "ecc764c4d49226930364ca8b705e29dd03bfa35e",
+      "repo_ref": "main",
+      "dev_run": false,
+      "split_fingerprint": "d54f438218b33487d327e75c20472dbdeb0c0761755c76f2d9e6998252668042",
+      "path": "/kaggle/input/notebooks/minhchuh/c2u-08-kg-llm"
+    },
+    "emb_ext": {
+      "notebook": "c2u-09-encode-ext",
+      "run_id": "81ea7220b68d4b5ebd44931ccc9f3c9d",
+      "git_sha": "ecc764c4d49226930364ca8b705e29dd03bfa35e",
+      "repo_ref": "main",
+      "dev_run": false,
+      "split_fingerprint": "d54f438218b33487d327e75c20472dbdeb0c0761755c76f2d9e6998252668042",
+      "path": "/kaggle/input/notebooks/minhchuh/c2u-09-encode-ext"
+    }
+  },
+  "sources": {},
+  "commands": [
+    {
+      "cmd": [
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_ppr.py"
+      ],
+      "rc": 0,
+      "seconds": 10.0
+    },
+    {
+      "cmd": [
+        "-m",
+        "src.graph_retriever",
+        "--stages",
+        "selection",
+        "confirmation",
+        "--dense-lock",
+        "configs/dense_lock.yaml"
+      ],
+      "rc": 0,
+      "seconds": 2749.9
+    }
+  ],
+  "python": "3.13.18",
+  "packages": {
+    "torch": "2.11.0+cpu",
+    "transformers": "5.20.2",
+    "sentence-transformers": "5.7.0",
+    "vllm": null,
+    "huggingface-hub": "1.33.0",
+    "numpy": "2.1.3",
+    "scipy": "1.16.3",
+    "scikit-learn": "1.6.1",
+    "networkx": "3.7",
+    "rank-bm25": "0.2.2",
+    "concept-erasure": "0.2.4",
+    "pyyaml": "6.0.3"
+  },
+  "cpu": {
+    "machine": "x86_64",
+    "model_name": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+    "torch_cpu_capability": "AVX2",
+    "n_cpus": 4
+  },
+  "extra": {},
+  "files_sha256": {
+    "results/graph/by_encoder_graph_confirmation.csv": "69456dd8930021b3985fdb4aa90027438e078d954876bc1bd933f30a28bf5e66",
+    "results/graph/by_encoder_graph_selection.csv": "46d641ad59c5532c30a9d4a016a505cfad571154ad220454489293d4ff205cbd",
+    "results/graph/gates_graph.csv": "94410579407610b4df391f870f5fbd46abd0795238efbbef2f62832aeb298816",
+    "results/graph/graph_lock.yaml": "e21390271848c2a37370cfc47e9575adc8a71fe822f8432a699a0bad4f99dd36",
+    "results/graph/lambda_sweep_selection.csv": "752ccf70441c59f6c44488bda7beaf1e6462b8e6f68dacb3a7f98c1c9a545dca",
+    "results/graph/perquery_graph2hop_confirmation.csv": "8c5cf687a588a8d6213a71692ce069ba247e1a8e27e2b9a4a2c4fd5e228d8cc8",
+    "results/graph/perquery_graph2hop_selection.csv": "953404ccc0750aea7b16e18080f7ba9163c72e94941f3c9a6c2f45fc79ce9872",
+    "results/graph/perquery_graph_confirmation.csv": "1514ace75a9845f342233ee1d1bb45c903f5f30310b1abd0de4fc9fe3c894a15",
+    "results/graph/perquery_graph_selection.csv": "35376169662551ee99f380a63c0ab25e0e546c6f74e7e27900f8d3ea6b483d12",
+    "results/graph/rates_graph2hop_confirmation.csv": "11b39bcafdcdd4c47b4c330a63404645d4d78ff68b500a7cd2f826fd9062d155",
+    "results/graph/rates_graph2hop_selection.csv": "9781afc421bb55da2225e2d8d623399b623ceb798c661be67c061f851756c2c1",
+    "results/graph/summary_graph2hop_confirmation.csv": "973ea77d9e6cc2aaa9cef72ac8d0248fc96cb3805134b695c16c7a4617956488",
+    "results/graph/summary_graph2hop_selection.csv": "c38faa34046393af05012840ab6988ae04d5ad7a3f9a90ddecce8d9c686202bf",
+    "results/graph/summary_graph_confirmation.csv": "315cb519b679c414cc0c7488d87fbaff3bc31a85f4c50ad251e455331d469493",
+    "results/graph/summary_graph_selection.csv": "1c104dff35d1f873eaf2e1385ebc9e229430dcf970244aecd3ab6909cf61cb50"
+  }
+}

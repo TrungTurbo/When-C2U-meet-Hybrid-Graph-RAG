@@ -174,7 +174,8 @@ def _read_jsonl(path: Path) -> list[dict[str, Any]]:
     return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
 
 
-STAGE_QUERY_FILE = {"selection": "val_queries.jsonl", "confirmation": "confirm_queries.jsonl"}
+STAGE_QUERY_FILE = {"selection": "val_queries.jsonl", "confirmation": "confirm_queries.jsonl",
+                    "test": "test_queries.jsonl"}   # test: chỉ qua mt.check_stage sau open_test_stage (NB12)
 
 
 class HybridUnit:
