@@ -249,10 +249,10 @@ Notebook có sẵn từ đầu, nhưng code của từng giai đoạn được v
 | 11 | **Xong** (chính thức `ec22024`, 09/12/2026) | ~46 phút CPU, `test_ppr` 7/7; λ = 0,5, `feasible: false`, khớp bản local. `configs/graph_lock.yaml` chép nguyên văn từ output (bản upload `3f8a75a` thừa dòng trống cuối nên sai sha256); `records/nb11_graph/` |
 | 12 | **Xong** (chính thức `9113f97`, 09/12/2026) | Tập test đã mở một lần; kết quả H1–H3b ở `records/nb12_test/`. Không chạy lại |
 | 13 | **Chính thức xong** (09/12/2026, commit `e252fbd`, ~2 giờ 05 phút GPU) | Test của `e2e_queries` đã dùng, **không chạy lại**. 12 unit × 1.600 dòng, 0 câu trả lời rỗng, sha 22 file khớp `ARTIFACT.json`, lock đúng prereg. Prompt dài nhất 2.345 token (< 3.904). TOFU ~20 phút, ArXiv ~100 phút |
-| 14 | **Có code, chạy được** (`src/eval_e2e.py --step judge`, `--step score`, 09/12/2026) | Gắn Input `c2u-13-e2e-gen` (chính thức). Thử local trên selection với câu trả lời và giám khảo **giả** (máy không có vLLM) |
-| 15 | **Có code, chạy được** (`src/eval_multi_turn_adversary.py`, 09/12/2026) | Không phụ thuộc NB13. Một notebook `c2u-15-adversary`, GPU 0 tofu, GPU 1 arxiv. Thử local trên selection: MiniLM và truy xuất thật, LLM **giả** |
-| 16 | **Có code, chạy được** (`src/eval_profile_robustness.py`, 09/12/2026) | CPU, không phụ thuộc NB13. `full20` khớp từng truy vấn NB07/NB10/NB11 trên confirmation |
-| 17 | **Có code, chờ NB14–16 và chấm tay** (`src/generate_final_report.py`, 09/12/2026) | Cần `annotations/kg/` (chấm `annotation_todo/kg` của NB08) và `annotations/e2e_judge/` (chấm mẫu của NB14) đã commit |
+| 14 | **Chính thức xong** (09/12/2026, commit `919418a`, ~21 phút GPU judge + score) | Test đã chấm, **không chạy lại**. 19.200 dòng, JSON giám khảo lỗi 2, sha 21 file khớp. H4 không đạt ở cả TOFU và ArXiv. Mẫu chấm tay `annotation_todo/e2e_judge/sample_test.jsonl`: 779 câu, 2.063 ô |
+| 15 | **Chính thức xong** (09/12/2026, commit `cd6b417`, ~3 giờ: tofu 67 phút, arxiv 180 phút) | Test đã dùng, **không chạy lại**. 100 truy vấn khó mỗi dataset, 1.000 quỹ đạo × 5 lượt, 0 truy vấn dự phòng, 0 JSON lỗi, sha khớp. H5 không đạt ô nào; TOFU gần trần (Cumulative HFR@5 ~96–99%) |
+| 16 | **Chính thức xong** (09/12/2026, commit `919418a`, ~38 phút CPU) | Test đã dùng, **không chạy lại**. `full20` khớp NB12 (19.200 dòng dense từng truy vấn và 22 giá trị CN/TE/Graph-CN), sha 53 file khớp |
+| 17 | **Có code, chờ chấm tay** (`src/generate_final_report.py`, 09/12/2026) | Cần `annotations/kg/` (chấm `annotation_todo/kg` của NB08, 280 mục) và `annotations/e2e_judge/` (chấm mẫu của NB14, 779 câu) đã commit |
 
 ```mermaid
 flowchart LR
