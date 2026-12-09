@@ -1,0 +1,17 @@
+stage: test
+locks:
+  dense:
+    path: configs/dense_lock.yaml
+    sha256: bb2e31c5bdd427c4a40898a54cd498d68382e9a77af72424d7c02d98357b623a
+    gate_quantile_space: query
+    feasible: false
+  hybrid:
+    path: configs/hybrid_lock.yaml
+    sha256: 80f616c4110ff686a35613d22f4a49203cec408b81f6445a31a33709b01bb918
+    gamma: 3.0
+    feasible: false
+  graph:
+    path: configs/graph_lock.yaml
+    sha256: e21390271848c2a37370cfc47e9575adc8a71fe822f8432a699a0bad4f99dd36
+    lambda_graph: 0.5
+    feasible: false

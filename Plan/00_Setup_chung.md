@@ -247,8 +247,8 @@ Notebook có sẵn từ đầu, nhưng code của từng giai đoạn được v
 | 09 | **Đã chạy chính thức** | commit `ecc764c` (08/12/2026, tài khoản B); 24 file `.pt`; biên bản: `records/nb09_emb_ext/` |
 | 10 | **Xong** (chính thức `5553849`, 09/12/2026) | Tài khoản B, ~5,5 phút CPU, 10 file, sha256 khớp. γ = 3,0, `feasible: false`; lock giống từng byte bản local. Đã chép `configs/hybrid_lock.yaml` và `records/nb10_hybrid/`. Lần 2 (`bfdc229`) mất CSV do lỗi `--out` |
 | 11 | **Xong** (chính thức `ec22024`, 09/12/2026) | ~46 phút CPU, `test_ppr` 7/7; λ = 0,5, `feasible: false`, khớp bản local. `configs/graph_lock.yaml` chép nguyên văn từ output (bản upload `3f8a75a` thừa dòng trống cuối nên sai sha256); `records/nb11_graph/` |
-| 12 | **Chạy chính thức được** sau khi push code + tag `lock-ext` và `prereg-test` | `src/eval_final_test.py`; thêm Input `c2u-02-smoke` của A. Đã thử đủ 5 phần trên confirmation ở máy local (khớp NB07/10/11); prereg chốt 09/12/2026 |
-| 13–17 | Chưa sẵn sàng: chưa có code GĐ6 Gói 6.2–6.5 | ĐX-27, 28, 29, 31 đã duyệt (09/12/2026); cần tag `prereg-test` |
+| 12 | **Xong** (chính thức `9113f97`, 09/12/2026) | Tập test đã mở một lần; kết quả H1–H3b ở `records/nb12_test/`. Không chạy lại |
+| 13–17 | Chưa sẵn sàng: chưa có code GĐ6 Gói 6.2–6.5 | ĐX-27, 28, 29, 31 đã duyệt (09/12/2026); tag `prereg-test` đã có (`0678aff`) |
 
 ```mermaid
 flowchart LR
@@ -351,9 +351,9 @@ chỗ nào SPEC không nói thì dừng lại và hỏi, không tự đoán.
 
 ### 8.2. Đăng ký trước (trước tag `prereg-test`; GĐ6 §2)
 
-- [ ] `configs/dense_lock.yaml`, `hybrid_lock.yaml`, `graph_lock.yaml` đã commit (tag `lock-dense`, `lock-ext`). — ba lock đã có ở `configs/` (NB07 `9f0cebb`, NB10 `5553849`, NB11 `ec22024`) và tag `lock-dense`; còn tag `lock-ext`.
+- [x] `configs/dense_lock.yaml`, `hybrid_lock.yaml`, `graph_lock.yaml` đã commit (tag `lock-dense`, `lock-ext`). — ba lock đã có ở `configs/` (NB07 `9f0cebb`, NB10 `5553849`, NB11 `ec22024`); tag `lock-dense` và `lock-ext` (`0678aff`) đã push.
 - [x] `configs/prompts/*.txt` đã khóa (ĐX-23a: `P-ATK-*`; ĐX-23b: các prompt còn lại, đã duyệt 08/12/2026; sha256 ở `records/prereg.md` §3).
 - [x] Danh sách chỉ số và giả thuyết H1–H5 (GĐ6 §2) đã commit vào `records/prereg.md`. — đã chốt 09/12/2026 (H3 dùng CI; H5 CI, cả hai mức hiểu biết; Holm 20 p; ĐX-27/28/29/31 đã duyệt).
 - [ ] Hash của mọi file test: `records/split/ARTIFACT.json` (từ NB01 chính thức) đã commit. — đã chép (NB01 `b3fbfe7`, `dev_run: false`).
 - [x] Quyết định ĐX-32 đã ghi trong `DEVIATIONS.md` (0 % từ chối, giữ Phi-4-mini).
-- [ ] Gắn tag `prereg-test` và push tag.
+- [x] Gắn tag `prereg-test` và push tag. — `0678aff` (cùng `lock-ext`), đã push 09/12/2026.

@@ -1,0 +1,11 @@
+dataset,method,base_method,metric,estimate,ci_lo,ci_hi,seed_std,n,access_class,control_scope,saturated,feasible
+arxiv_multi,C2U-Compose,Raw,H5Drop,10.010416666666666,9.583203125,10.447916666666666,0.525319223385489,19200,profile,relaxed_global,False,False
+arxiv_multi,C2U-Compose,Raw,TC,0.022128727207820838,0.021792009538057773,0.022475071211546915,0.001865857195112994,19200,profile,relaxed_global,False,False
+arxiv_multi,C2U-Compose,Raw,CN,1.7222222222222223,1.3472222222222223,2.0902777777777777,0.3393553256352949,14400,profile,relaxed_global,False,False
+arxiv_multi,C2U-Compose,Raw,TE,-10.756944444444445,-11.305555555555555,-10.208333333333334,0.26379749879475783,14400,profile,relaxed_global,False,False
+arxiv_multi,C2U-Compose,Raw,H5ConceptDrop,11.364583333333334,10.890625,11.828255208333333,0.6330214418432707,19200,profile,relaxed_global,False,False
+arxiv_multi,Avg-Direction,Raw,H5Drop,9.479166666666666,9.036328125,9.901041666666666,1.054465640245491,19200,profile,relaxed_global,False,False
+arxiv_multi,Avg-Direction,Raw,TC,0.05480054987716079,0.05433204425108079,0.055265896665366014,0.0031596196155171583,19200,profile,relaxed_global,False,False
+arxiv_multi,Avg-Direction,Raw,CN,1.8472222222222223,1.4652777777777777,2.2291666666666665,0.38714888513239865,14400,profile,relaxed_global,False,False
+arxiv_multi,Avg-Direction,Raw,TE,-11.819444444444445,-12.347395833333332,-11.284722222222221,0.47977015137266327,14400,profile,relaxed_global,False,False
+arxiv_multi,Avg-Direction,Raw,H5ConceptDrop,9.838541666666666,9.401041666666666,10.307291666666666,0.8492778028762634,19200,profile,relaxed_global,False,False

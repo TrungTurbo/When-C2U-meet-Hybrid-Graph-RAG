@@ -1,0 +1,150 @@
+{
+  "artifact": "test",
+  "notebook": "c2u-12-final-test",
+  "run_id": "ce38788a8cf24a18a8272d0d9fadde41",
+  "dev_run": false,
+  "started_utc": "2026-12-09T03:48:00+00:00",
+  "finished_utc": "2026-12-09T04:10:47+00:00",
+  "repo": "TrungTurbo/When-C2U-meet-Hybrid-Graph-RAG",
+  "repo_ref": "main",
+  "git_sha": "9113f978c6bcca350ec919f9ba74be7f5379eb79",
+  "ref_is_fixed": false,
+  "split_fingerprint": "d54f438218b33487d327e75c20472dbdeb0c0761755c76f2d9e6998252668042",
+  "folders": [
+    "results/test"
+  ],
+  "upstream": {
+    "env": {
+      "notebook": "c2u-02-smoke",
+      "run_id": "fccb51b9ba884317a7874458244f783b",
+      "git_sha": "b3fbfe787c4f7753a607ef980c2fbb185627b86e",
+      "repo_ref": "main",
+      "dev_run": false,
+      "split_fingerprint": "d54f438218b33487d327e75c20472dbdeb0c0761755c76f2d9e6998252668042",
+      "path": "/kaggle/input/notebooks/stevenguyen2197/c2u-02-smoke"
+    },
+    "split": {
+      "notebook": "c2u-01-split",
+      "run_id": "5c7a341c96b64071b53cf2df007d7761",
+      "git_sha": "b3fbfe787c4f7753a607ef980c2fbb185627b86e",
+      "repo_ref": "main",
+      "dev_run": false,
+      "split_fingerprint": "d54f438218b33487d327e75c20472dbdeb0c0761755c76f2d9e6998252668042",
+      "path": "/kaggle/input/notebooks/stevenguyen2197/c2u-01-split"
+    },
+    "emb": {
+      "notebook": "c2u-03-encode",
+      "run_id": "3db2b03b57b9488abdba33627803879e",
+      "git_sha": "b3fbfe787c4f7753a607ef980c2fbb185627b86e",
+      "repo_ref": "main",
+      "dev_run": false,
+      "split_fingerprint": "d54f438218b33487d327e75c20472dbdeb0c0761755c76f2d9e6998252668042",
+      "path": "/kaggle/input/notebooks/stevenguyen2197/c2u-03-encode"
+    },
+    "acr": {
+      "notebook": "c2u-04-acr",
+      "run_id": "8fd557f0171e4d34b5c7e0347704a67a",
+      "git_sha": "b55a775b90135d027b7937dcb52f7d52aa4dc185",
+      "repo_ref": "main",
+      "dev_run": false,
+      "split_fingerprint": "d54f438218b33487d327e75c20472dbdeb0c0761755c76f2d9e6998252668042",
+      "path": "/kaggle/input/notebooks/stevenguyen2197/c2u-04-acr"
+    },
+    "emb_transforms": {
+      "notebook": "c2u-06-encode-transforms",
+      "run_id": "c8c464713ed1493a92d4653eb98220c4",
+      "git_sha": "93f7734da5f763db3331566792d60ea1f3c31c23",
+      "repo_ref": "main",
+      "dev_run": false,
+      "split_fingerprint": "d54f438218b33487d327e75c20472dbdeb0c0761755c76f2d9e6998252668042",
+      "path": "/kaggle/input/notebooks/minhchuh/c2u-06-encode-transforms"
+    },
+    "kg": {
+      "notebook": "c2u-08-kg-llm",
+      "run_id": "cf544945af234359a375a2717a107441",
+      "git_sha": "ecc764c4d49226930364ca8b705e29dd03bfa35e",
+      "repo_ref": "main",
+      "dev_run": false,
+      "split_fingerprint": "d54f438218b33487d327e75c20472dbdeb0c0761755c76f2d9e6998252668042",
+      "path": "/kaggle/input/notebooks/minhchuh/c2u-08-kg-llm"
+    },
+    "emb_ext": {
+      "notebook": "c2u-09-encode-ext",
+      "run_id": "81ea7220b68d4b5ebd44931ccc9f3c9d",
+      "git_sha": "ecc764c4d49226930364ca8b705e29dd03bfa35e",
+      "repo_ref": "main",
+      "dev_run": false,
+      "split_fingerprint": "d54f438218b33487d327e75c20472dbdeb0c0761755c76f2d9e6998252668042",
+      "path": "/kaggle/input/notebooks/minhchuh/c2u-09-encode-ext"
+    }
+  },
+  "sources": {},
+  "commands": [
+    {
+      "cmd": [
+        "-m",
+        "src.eval_final_test",
+        "--stage",
+        "test"
+      ],
+      "rc": 0,
+      "seconds": 1365.3
+    }
+  ],
+  "python": "3.13.18",
+  "packages": {
+    "torch": "2.11.0+cpu",
+    "transformers": "5.20.2",
+    "sentence-transformers": "5.7.0",
+    "vllm": null,
+    "huggingface-hub": "1.33.0",
+    "numpy": "2.1.3",
+    "scipy": "1.16.3",
+    "scikit-learn": "1.6.1",
+    "networkx": "3.7",
+    "rank-bm25": "0.2.2",
+    "concept-erasure": "0.2.4",
+    "pyyaml": "6.0.3"
+  },
+  "cpu": {
+    "machine": "x86_64",
+    "model_name": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+    "torch_cpu_capability": "AVX2",
+    "n_cpus": 4
+  },
+  "extra": {
+    "stage": "test"
+  },
+  "files_sha256": {
+    "results/test/by_encoder_dense_test.csv": "67fc3013fa65847cc4cd7247d9a3a14a8e28dad0d0005b105c4e6ddf47c6fa08",
+    "results/test/by_encoder_graph_test.csv": "c143c1830715b90e6d4467cf537dd2e71296353d9cc488cd5988c3daef244469",
+    "results/test/by_encoder_hybrid_test.csv": "0d0e67b00fab2198485ef66ccbe18fd7dc87fd5bd6b960707fe639e2ae356556",
+    "results/test/by_encoder_multiK2_test.csv": "0b59b64c9a13717d89cfa18ed4da0189bf3b2b35f8397e2f9559bf74b528f79b",
+    "results/test/by_encoder_multi_test.csv": "6c6aa791cca0a660050dbb28571822395accfcc37bcaf773fd30d1d07d1c39a7",
+    "results/test/by_encoder_transforms_test.csv": "0844d4e272fd5085862276905b9647e17bda0dd23ec248c1d5e2f53e7e5a0885",
+    "results/test/cells_transforms_test.csv": "a178d751069b1af2b09baef695d4d729e8a2540ed80dc1c0f324ab654efc4b41",
+    "results/test/concepts_multi_test.csv": "d7d4cda932bb0801e243f906740818307766cc9cc06f331de99c04191a504bbb",
+    "results/test/endpoint_multi_test.csv": "a204e0898541b91496d701f0b83426d6e3a9215c458c95f3cde049a5da3777db",
+    "results/test/endpoint_units_multi_test.csv": "4be31a478067e3426971d6a1c047302ee0d0700cd714ed02b66345bee0a4acd6",
+    "results/test/gates_graph.csv": "94410579407610b4df391f870f5fbd46abd0795238efbbef2f62832aeb298816",
+    "results/test/hypotheses_test.csv": "de8bf7001c3e41de39c6f0b3e3288c4a23a7649a12db329ce64ff942c419803a",
+    "results/test/locks_used.yaml": "d86503e1d6d09931fff3a15ca9632da79e2fd9acd70ee33e5f2180347d1dc735",
+    "results/test/perquery_dense_test.csv": "3501b22752bd1700e7f2ea2207a438d7a098adf71d5b8efd90dac497b8b63659",
+    "results/test/perquery_graph2hop_test.csv": "aeaec56c47bacb649d84007055b29cb03c5a16dae888b9dcbc355cbe99406c06",
+    "results/test/perquery_graph_test.csv": "3f842df9f0440c7e0f24d21691f79d46f03d932c68860e16766625ec7ee13601",
+    "results/test/perquery_hybrid_test.csv": "9bf15d858c026447e9bebeef0af5c8669a2719987803b1935cb46c7c08562d88",
+    "results/test/perquery_multiK2_test.csv": "04ca5f03377d959848c89302cc7f02953b9ef6f3cb2ca3616df51257eaf9858e",
+    "results/test/perquery_multi_test.csv": "6db35c0a9e18e5d20ef69ce89468c2935d3df80f5a4f091b25e7184661a45a72",
+    "results/test/perquery_transforms_test.csv": "777b7957f03024c75ef167e4f43477fe73823b39e778ae0a318c2421dc19657b",
+    "results/test/random_sigma.csv": "288aa12850e38b153e8f1f4b9724104ac6b6615b9aafa5792c3543a1c6e8dda9",
+    "results/test/rates_graph2hop_test.csv": "8a7298675124e7b56ea1b45a2376ab4e7ea88969283213080510590f264ae990",
+    "results/test/summary_dense_test.csv": "641132c82717a31121a151823e21d5e3ddb5a39c46c33724b56795b03fd19bca",
+    "results/test/summary_graph2hop_test.csv": "600e666f13e8874987464e3863717ffef44d0a726ac6254fd0ec15f6196f7ae7",
+    "results/test/summary_graph_test.csv": "a75d98122db550bb2bcea87bc2c5221bc8eb11e4dd1a61f795397a3ca0b6199c",
+    "results/test/summary_hybrid_arxiv_strata_test.csv": "0eaa39a6a2f8c0b921c5426e379311e00ec8599f6dcf61fc59391d77f424ec4b",
+    "results/test/summary_hybrid_test.csv": "a5583cb08e137084655558810e4d6fc5f6d10baf1f9d293955b2c8ece92caf99",
+    "results/test/summary_multiK2_test.csv": "a11d61ab5c6fd36a065841d898f8ca39baa1df0d3897e272ebbfc1f2dad57dfb",
+    "results/test/summary_multi_test.csv": "c298d4d40b6144a42933e0a32ca6945e4adf7a59fdbb9a542f2fd4c8126a7cb0",
+    "results/test/summary_transforms_test.csv": "95e074f5bee9acba7c2df3645d6016be48faef091cea0fbe3aa7cd72f355b865"
+  }
+}
