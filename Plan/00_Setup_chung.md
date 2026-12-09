@@ -227,9 +227,9 @@ Sau đó notebook chỉ gọi `kio.run_module("src.<module>", ...)` hoặc `kio.
 | 11 | `11_graph.ipynb` | `c2u-11-graph` | 5 (5.3) | A | CPU | 01, 03, 04, 08, 09 | `results/graph/` → tag `lock-ext` | 1–3 giờ CPU |
 | 12 | `12_final_test.ipynb` | `c2u-12-final-test` | 6 (6.1) | A | CPU | 01, 03, 04, 06, 08, 09 | `results/test/` | 1–3 giờ CPU |
 | 13 | `13_e2e_gen.ipynb` | `c2u-13-e2e-gen` (cả tofu và arxiv) | 6 (6.2) | A hoặc B | GPU T4×2 | 01, 03, 04, 08, 09 | `e2e/gen_<dataset>/` | ~2 giờ GPU cho cả hai dataset (đo ở lần chạy chính thức) |
-| 14 | `14_e2e_judge.ipynb` | `c2u-14-e2e-judge` | 6 (6.2) | A hoặc B | GPU T4×2 | 01, 08, 13 | `e2e/judged/`, `results/e2e/`, `annotation_todo/e2e_judge/` | ~1–1,5 giờ GPU |
-| 15 | `15_adversary.ipynb` | `c2u-15-adversary` (cả tofu và arxiv, mỗi GPU một dataset) | 6 (6.3) | A hoặc B | GPU T4×2 | 01, 03, 04, 08, 09 | `adv/<dataset>/` | ~3–4,5 giờ (hai GPU song song; GPU arxiv chậm nhất) |
-| 16 | `16_robustness.ipynb` | `c2u-16-robustness` | 6 (6.4) | A hoặc B | CPU | 01, 03, 04, 08, 09 | `results/robust/` | ~20–45 phút CPU (4 tiến trình) |
+| 14 | `14_e2e_judge.ipynb` | `c2u-14-e2e-judge` | 6 (6.2) | A hoặc B | GPU T4×2 | 01, 02, 08, 13 | `e2e/judged/`, `results/e2e/`, `annotation_todo/e2e_judge/` | ~1–1,5 giờ GPU |
+| 15 | `15_adversary.ipynb` | `c2u-15-adversary` (cả tofu và arxiv, mỗi GPU một dataset) | 6 (6.3) | A hoặc B | GPU T4×2 | 01, 02, 03, 04, 08, 09 | `adv/<dataset>/` | ~3–4,5 giờ (hai GPU song song; GPU arxiv chậm nhất) |
+| 16 | `16_robustness.ipynb` | `c2u-16-robustness` | 6 (6.4) | A hoặc B | CPU | 01, 02, 03, 04, 08, 09 | `results/robust/` | ~20–45 phút CPU (4 tiến trình) |
 | 17 | `17_report.ipynb` | `c2u-17-report` | 6 (6.5) | A hoặc B | CPU | 01, 07, 08, 10, 11, 12, 14, 15, 16 | `report/` | < 1 giờ CPU |
 
 ### 5.1. Notebook nào chạy được (cập nhật mỗi khi xong một giai đoạn)

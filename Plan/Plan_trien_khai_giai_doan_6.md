@@ -160,9 +160,9 @@ Gồm H5 Drop, TC, CN, TE, Density Δ, CER Δ, Attack utility (Hit@10), MPLR và
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **NB12** `c2u-12-final-test` | A | CPU | NB01, NB03, NB04, NB06, NB08, NB09 | Gói 6.1 | `results/test/` | 1–3 giờ CPU |
 | **NB13** `c2u-13-e2e-gen` | A hoặc B | GPU T4×2 | NB01, NB03, NB04, NB08, NB09 | Gói 6.2: sinh câu trả lời, một notebook chạy lần lượt cả tofu và arxiv (`DATASETS`; đổi 09/12/2026 vì chỉ một người chạy) | `e2e/gen_<dataset>/` | ~2 giờ GPU (chính thức 09/12/2026: tofu ~20 phút, arxiv ~100 phút) |
-| **NB14** `c2u-14-e2e-judge` | A hoặc B | GPU T4×2 | NB01, NB08, NB13 | Gói 6.2: giám khảo chấm, `copy20`, Hidden-Fact Recall, Answer Recall, bootstrap | `e2e/judged/`, `results/e2e/`, mẫu chấm tay | ~1–1,5 giờ GPU |
-| **NB15** `c2u-15-adversary` (mỗi GPU một dataset; đổi 09/12/2026 vì chỉ một người chạy) | A hoặc B | GPU T4×2 | NB01, NB03, NB04, NB08, NB09 | Gói 6.3 | `adv/<dataset>/` | ~3–4,5 giờ (GPU arxiv chậm nhất: NB13 đo ~1,7 giây/prompt ArXiv) |
-| **NB16** `c2u-16-robustness` | A hoặc B | CPU | NB01, NB03, NB04, NB08, NB09 | Gói 6.4 | `results/robust/` | ~20–45 phút CPU |
+| **NB14** `c2u-14-e2e-judge` | A hoặc B | GPU T4×2 | NB01, NB02, NB08, NB13 | Gói 6.2: giám khảo chấm, `copy20`, Hidden-Fact Recall, Answer Recall, bootstrap | `e2e/judged/`, `results/e2e/`, mẫu chấm tay | ~1–1,5 giờ GPU |
+| **NB15** `c2u-15-adversary` (mỗi GPU một dataset; đổi 09/12/2026 vì chỉ một người chạy) | A hoặc B | GPU T4×2 | NB01, NB02, NB03, NB04, NB08, NB09 | Gói 6.3 | `adv/<dataset>/` | ~3–4,5 giờ (GPU arxiv chậm nhất: NB13 đo ~1,7 giây/prompt ArXiv) |
+| **NB16** `c2u-16-robustness` | A hoặc B | CPU | NB01, NB02, NB03, NB04, NB08, NB09 | Gói 6.4 | `results/robust/` | ~20–45 phút CPU |
 | **NB17** `c2u-17-report` | A hoặc B | CPU | NB01, NB07, NB08, NB10, NB11, NB12, NB14, NB15, NB16 | Gói 6.5 | `report/` | < 1 giờ CPU |
 
 * **Chạy thử trước khi mở test:** với `DEV_RUN = True`, NB12 và NB16 chạy trên confirmation, NB13–NB15 chạy trên phần selection của `e2e_queries`. Nhờ vậy kiểm được toàn bộ luồng (kể cả thông lượng LLM) mà **không chạm tập test** (`00_Setup_chung.md` §6).
