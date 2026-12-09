@@ -15,8 +15,9 @@ from src import kaggle_io as kio
 REPO_ROOT = Path(__file__).resolve().parent.parent
 NB_DIR = REPO_ROOT / "notebooks"
 ALL = sorted(p.stem for p in NB_DIR.glob("*.ipynb"))
-# NB12–NB16: DEV_RUN chọn stage (selection/confirmation hay test, SPEC §18.6) nên vẫn mặc định True.
-STAGE_BY_DEV = {"12_final_test", "13_e2e_gen", "14_e2e_judge", "15_adversary", "16_robustness"}
+# NB13–NB16: DEV_RUN chọn stage (selection/confirmation hay test, SPEC §18.6) nên vẫn mặc định True.
+# NB12 mặc định chạy chính thức (09/12/2026, sau khi chốt prereg): cổng tag + preflight chặn trước khi mở test.
+STAGE_BY_DEV = {"13_e2e_gen", "14_e2e_judge", "15_adversary", "16_robustness"}
 OFFICIAL = [n for n in ALL if n not in STAGE_BY_DEV]
 CHECKS = re.compile(r"kio\.(attach|require_approved|require_tag|require_code|use_pinned_models)\(")
 WORK = re.compile(r"kio\.(run_module|run_sharded)\(")
@@ -179,3 +180,11 @@ def test_results_written_inside_exported_folder(name, module):
     a = importlib.import_module(f"src.{module}").build_parser().parse_args(args)
     for p in (a.out, a.lock):
         assert any(Path(p).is_relative_to(f) for f in folders), f"{p} nằm ngoài {folders}"
+
+
+def test_nb12_official_opens_test_only_behind_tags():
+    cfg = _config("12_final_test")
+    assert cfg["STAGE"] == "test"
+    src = "".join(_src(c) for c in _cells("12_final_test"))
+    gate, run = src.index('kio.require_tag("prereg-test")'), src.index("kio.run_module")
+    assert gate < run and 'kio.require_tag("lock-ext")' in src
