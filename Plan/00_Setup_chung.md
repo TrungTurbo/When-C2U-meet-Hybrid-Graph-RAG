@@ -226,9 +226,9 @@ Sau đó notebook chỉ gọi `kio.run_module("src.<module>", ...)` hoặc `kio.
 | 10 | `10_hybrid.ipynb` | `c2u-10-hybrid` | 5 (5.1) | B | CPU | 01, 03, 04 | `results/hybrid/` | 1–2 giờ CPU |
 | 11 | `11_graph.ipynb` | `c2u-11-graph` | 5 (5.3) | A | CPU | 01, 03, 04, 08, 09 | `results/graph/` → tag `lock-ext` | 1–3 giờ CPU |
 | 12 | `12_final_test.ipynb` | `c2u-12-final-test` | 6 (6.1) | A | CPU | 01, 03, 04, 06, 08, 09 | `results/test/` | 1–3 giờ CPU |
-| 13 | `13_e2e_gen.ipynb` | `c2u-13-e2e-gen` (cả tofu và arxiv) | 6 (6.2) | A hoặc B | GPU T4×2 | 01, 03, 04, 08, 09 | `e2e/gen_<dataset>/` | ~1–2 giờ GPU cho cả hai dataset (ước theo tốc độ NB08) |
+| 13 | `13_e2e_gen.ipynb` | `c2u-13-e2e-gen` (cả tofu và arxiv) | 6 (6.2) | A hoặc B | GPU T4×2 | 01, 03, 04, 08, 09 | `e2e/gen_<dataset>/` | ~2 giờ GPU cho cả hai dataset (đo ở lần chạy chính thức) |
 | 14 | `14_e2e_judge.ipynb` | `c2u-14-e2e-judge` | 6 (6.2) | A hoặc B | GPU T4×2 | 01, 08, 13 | `e2e/judged/`, `results/e2e/`, `annotation_todo/e2e_judge/` | ~1–1,5 giờ GPU |
-| 15 | `15_adversary.ipynb` | `c2u-15-adversary` (cả tofu và arxiv, mỗi GPU một dataset) | 6 (6.3) | A hoặc B | GPU T4×2 | 01, 03, 04, 08, 09 | `adv/<dataset>/` | ~1,5–2,5 giờ (hai GPU song song) |
+| 15 | `15_adversary.ipynb` | `c2u-15-adversary` (cả tofu và arxiv, mỗi GPU một dataset) | 6 (6.3) | A hoặc B | GPU T4×2 | 01, 03, 04, 08, 09 | `adv/<dataset>/` | ~3–4,5 giờ (hai GPU song song; GPU arxiv chậm nhất) |
 | 16 | `16_robustness.ipynb` | `c2u-16-robustness` | 6 (6.4) | A hoặc B | CPU | 01, 03, 04, 08, 09 | `results/robust/` | ~20–45 phút CPU (4 tiến trình) |
 | 17 | `17_report.ipynb` | `c2u-17-report` | 6 (6.5) | A hoặc B | CPU | 01, 07, 08, 10, 11, 12, 14, 15, 16 | `report/` | < 1 giờ CPU |
 
@@ -248,8 +248,8 @@ Notebook có sẵn từ đầu, nhưng code của từng giai đoạn được v
 | 10 | **Xong** (chính thức `5553849`, 09/12/2026) | Tài khoản B, ~5,5 phút CPU, 10 file, sha256 khớp. γ = 3,0, `feasible: false`; lock giống từng byte bản local. Đã chép `configs/hybrid_lock.yaml` và `records/nb10_hybrid/`. Lần 2 (`bfdc229`) mất CSV do lỗi `--out` |
 | 11 | **Xong** (chính thức `ec22024`, 09/12/2026) | ~46 phút CPU, `test_ppr` 7/7; λ = 0,5, `feasible: false`, khớp bản local. `configs/graph_lock.yaml` chép nguyên văn từ output (bản upload `3f8a75a` thừa dòng trống cuối nên sai sha256); `records/nb11_graph/` |
 | 12 | **Xong** (chính thức `9113f97`, 09/12/2026) | Tập test đã mở một lần; kết quả H1–H3b ở `records/nb12_test/`. Không chạy lại |
-| 13 | **Có code, chờ chạy** (`src/eval_e2e.py --step generate`, 09/12/2026) | Mặc định chạy chính thức trên phần test của `e2e_queries`; một notebook `c2u-13-e2e-gen` chạy lần lượt tofu rồi arxiv (đổi 09/12/2026 vì chỉ một người chạy). Thử local trên selection (generator giả): 6 unit × 10 cấu hình đủ, prompt dài nhất 2.103 token (cần `max_model_len` 4096) |
-| 14 | **Có code, chờ NB13** (`src/eval_e2e.py --step judge`, `--step score`, 09/12/2026) | Cần Output chính thức của NB13. Thử local trên selection với câu trả lời và giám khảo **giả** (máy không có vLLM) |
+| 13 | **Chính thức xong** (09/12/2026, commit `e252fbd`, ~2 giờ 05 phút GPU) | Test của `e2e_queries` đã dùng, **không chạy lại**. 12 unit × 1.600 dòng, 0 câu trả lời rỗng, sha 22 file khớp `ARTIFACT.json`, lock đúng prereg. Prompt dài nhất 2.345 token (< 3.904). TOFU ~20 phút, ArXiv ~100 phút |
+| 14 | **Có code, chạy được** (`src/eval_e2e.py --step judge`, `--step score`, 09/12/2026) | Gắn Input `c2u-13-e2e-gen` (chính thức). Thử local trên selection với câu trả lời và giám khảo **giả** (máy không có vLLM) |
 | 15 | **Có code, chạy được** (`src/eval_multi_turn_adversary.py`, 09/12/2026) | Không phụ thuộc NB13. Một notebook `c2u-15-adversary`, GPU 0 tofu, GPU 1 arxiv. Thử local trên selection: MiniLM và truy xuất thật, LLM **giả** |
 | 16 | **Có code, chạy được** (`src/eval_profile_robustness.py`, 09/12/2026) | CPU, không phụ thuộc NB13. `full20` khớp từng truy vấn NB07/NB10/NB11 trên confirmation |
 | 17 | **Có code, chờ NB14–16 và chấm tay** (`src/generate_final_report.py`, 09/12/2026) | Cần `annotations/kg/` (chấm `annotation_todo/kg` của NB08) và `annotations/e2e_judge/` (chấm mẫu của NB14) đã commit |
