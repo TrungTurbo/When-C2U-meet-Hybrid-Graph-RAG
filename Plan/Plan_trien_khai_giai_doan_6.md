@@ -160,21 +160,17 @@ Gồm H5 Drop, TC, CN, TE, Density Δ, CER Δ, Attack utility (Hit@10), MPLR và
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **NB12** `c2u-12-final-test` | A | CPU | NB01, NB03, NB04, NB06, NB08, NB09 | Gói 6.1 | `results/test/` | 1–3 giờ CPU |
 | **NB13** `c2u-13-e2e-gen` | A hoặc B | GPU T4×2 | NB01, NB03, NB04, NB08, NB09 | Gói 6.2: sinh câu trả lời, một notebook chạy lần lượt cả tofu và arxiv (`DATASETS`; đổi 09/12/2026 vì chỉ một người chạy) | `e2e/gen_<dataset>/` | 3–5 giờ GPU mỗi người |
-| **NB14** `c2u-14-e2e-judge` | B | GPU T4×2 | NB01, NB08, NB13 | Gói 6.2: giám khảo chấm, `copy20`, Hidden-Fact Recall, Answer Recall, bootstrap | `e2e/judged/`, `results/e2e/`, mẫu chấm tay | 3–4 giờ GPU |
-| **NB15** `c2u-15-adversary-tofu` (A), `c2u-15-adversary-arxiv` (B) | A, B | GPU T4×2 | NB01, NB03, NB04, NB08, NB09 | Gói 6.3 | `adv/<dataset>/` | 3–5 giờ GPU mỗi người |
-| **NB16** `c2u-16-robustness` | B | CPU | NB01, NB03, NB04, NB08, NB09 | Gói 6.4 | `results/robust/` | 1–2 giờ CPU |
-| **NB17** `c2u-17-report` | A | CPU | NB01, NB07, NB08, NB10, NB11, NB12, NB14, cả hai bản NB15, NB16 | Gói 6.5 | `report/` | < 1 giờ CPU |
+| **NB14** `c2u-14-e2e-judge` | A hoặc B | GPU T4×2 | NB01, NB08, NB13 | Gói 6.2: giám khảo chấm, `copy20`, Hidden-Fact Recall, Answer Recall, bootstrap | `e2e/judged/`, `results/e2e/`, mẫu chấm tay | ~1–1,5 giờ GPU |
+| **NB15** `c2u-15-adversary` (mỗi GPU một dataset; đổi 09/12/2026 vì chỉ một người chạy) | A hoặc B | GPU T4×2 | NB01, NB03, NB04, NB08, NB09 | Gói 6.3 | `adv/<dataset>/` | ~1,5–2,5 giờ |
+| **NB16** `c2u-16-robustness` | A hoặc B | CPU | NB01, NB03, NB04, NB08, NB09 | Gói 6.4 | `results/robust/` | ~20–45 phút CPU |
+| **NB17** `c2u-17-report` | A hoặc B | CPU | NB01, NB07, NB08, NB10, NB11, NB12, NB14, NB15, NB16 | Gói 6.5 | `report/` | < 1 giờ CPU |
 
 * **Chạy thử trước khi mở test:** với `DEV_RUN = True`, NB12 và NB16 chạy trên confirmation, NB13–NB15 chạy trên phần selection của `e2e_queries`. Nhờ vậy kiểm được toàn bộ luồng (kể cả thông lượng LLM) mà **không chạm tập test** (`00_Setup_chung.md` §6).
-* **Chia sẻ giữa hai tài khoản:** NB13-tofu (A) Share cho B để NB14 dùng; NB14, NB15-arxiv, NB16 (B) Share cho A để NB17 dùng.
+* **Chia sẻ giữa hai tài khoản:** từ 09/12/2026 một người chạy được NB13–NB17 trên **một** tài khoản, không cần Share. Nếu chia ra hai tài khoản thì notebook nào chạy ở tài khoản kia phải Share cho tài khoản chạy NB14/NB17.
 * **Ước lượng thời gian GPU** dựa trên con số khoảng 24.000 lần sinh ở Gói 6.2. Nếu duyệt ĐX-24 (chia selection/test 20/80), tập test còn 160 truy vấn mỗi unit, tức khoảng 19.200 lần sinh. Cần cập nhật ước lượng theo thông lượng đo ở NB02 và lần chạy thử.
 * **Chạy LLM trên 2×T4:**
   * NB13, NB14: mỗi GPU chạy một tiến trình, chia đôi số unit (`kio.run_sharded`, `CUDA_VISIBLE_DEVICES=0` và `1`).
-  * NB15 (để giảm số lần nạp mô hình, SPEC §12.4):
-    * Kẻ tấn công chỉ cần câu trả lời lượt trước, không cần điểm của giám khảo.
-    * Vì vậy giữ kẻ tấn công trên GPU 0 và mô hình sinh câu trả lời trên GPU 1 suốt 5 lượt; encoder chạy trên CPU hoặc phần GPU còn trống.
-    * Giám khảo chạy **một lần sau cùng** cho mọi (truy vấn, lượt). Tổng chỉ khoảng 3 lần nạp mô hình thay vì 20.
-    * Nếu ĐX-32 chuyển kẻ tấn công sang Mistral-7B (cần 2×T4) thì nạp luân phiên từng lượt. Xem SPEC §12.4.
+  * NB15 (đổi theo ĐX-35, 09/12/2026): GPU 0 chạy tofu, GPU 1 chạy arxiv. Trên mỗi GPU, mỗi lượt nạp kẻ tấn công rồi mô hình sinh (10 lần nạp mỗi dataset), giám khảo chạy **một lần sau cùng**; encoder MiniLM chạy trên CPU. Cách cũ (giữ hai mô hình trên hai GPU suốt 5 lượt) bỏ để dùng đúng đường `run_cached_prompts` đã chạy ở NB08/NB13 và tự tiếp tục từ cache khi bị ngắt.
 * Mọi lời gọi LLM có cache (`llm_cache/`, SPEC §18.4). Phiên bị ngắt thì Add Input → Output của version bị ngắt (nếu lưu được) và chạy lại notebook; `kio.resume_from_previous` chép cache sang, các lời gọi đã cache không bị tính lại, và việc này **không** tính là chạy lại sau khi xem kết quả.
 * **Chấm tay:** tải `annotation_todo/e2e_judge/` từ Output của NB14 (10% câu trả lời), chấm, commit vào `annotations/e2e_judge/`. NB17 chính thức yêu cầu có `annotations/kg/` và `annotations/e2e_judge/` để tính Cohen's κ.
 * **Sau NB17:** commit `report/` (bảng, hình, `reproducibility.json`) vào `records/report/` trên GitHub.

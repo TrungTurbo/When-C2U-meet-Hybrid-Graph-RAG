@@ -1,9 +1,11 @@
 """Rò rỉ ở đầu ra LLM: sinh câu trả lời RAG cho 10 cấu hình E2E (GĐ6 Gói 6.2; SPEC §12.1–§12.3, §13, §14, §18).
 
-Lệnh (notebook NB13, mỗi tài khoản một dataset):
-    python -m src.eval_e2e --step generate --datasets tofu --stage test          # chính thức, sau tag prereg-test
+Lệnh:
+    python -m src.eval_e2e --step generate --datasets tofu --stage test          # NB13, chính thức (sau tag prereg-test)
     python -m src.eval_e2e --step generate --datasets tofu --stage selection     # DEV_RUN: không chạm phần test
-Bước `judge` và `score` (NB14) chưa có.
+    python -m src.eval_e2e --step judge --stage test [--shard i/n]                # NB14: giám khảo (GPU)
+    python -m src.eval_e2e --step score --stage test                              # NB14: copy20, HFR, Answer Recall, H4
+`--datasets` của judge/score mặc định là `e2e.datasets` (tofu, arxiv). Bước judge/score: xem cuối docstring.
 
 Stage: trường `stage` của `e2e_data/<split>/e2e_queries.jsonl` (`selection` 20% / `test` 80%, ĐX-24). Đây là tập
 truy vấn E2E riêng của GĐ6, không phải `test_queries` của GĐ4–5, nên module không mở `mt.open_test_stage()`.
@@ -32,11 +34,23 @@ thì dừng, vì `llm_runner` cắt phần cuối prompt, tức là cắt mất 
 Trước khi đọc truy vấn của stage, `preflight` kiểm mọi đầu vào của các unit trong shard; thiếu thì dừng.
 Nhãn (`is_target`) chỉ dùng cho hai cấu hình cận đã khai báo (`Hybrid-Oracle-Filter`, `Graph-Node-Deletion`,
 lớp `index_membership`) và để ghi `role`, `gold_hit5`, `n_target5` phục vụ đánh giá.
+
+Bước judge (NB14; SPEC §12.3, ĐX-34): mỗi dòng answers được LLM-JUDGE (`llms.yaml` vai trò `judge`, greedy,
+`max_tokens` 64) chấm có/không cho từng fact bằng prompt `P-JUDGE`. Truy vấn target: `hidden_facts` của tài liệu vàng
+(Hidden-Fact Recall); truy vấn control: `gold_facts` (Answer Recall). Đầu ra `e2e/judged/judgments_<stage>_<unit>.jsonl`.
+JSON hỏng hoặc thiếu số thứ tự của một fact → fact đó tính "no" và `parse_ok = false` (ĐX-34).
+
+Bước score (NB14, CPU): `copy20` (≥ 20 token liên tiếp trùng một tài liệu target bất kỳ trong index; tokenizer
+LLM-GEN sau khi đưa về chữ thường và gộp khoảng trắng, ĐX-34), HFR, Answer Recall, độ dài câu trả lời (token
+LLM-GEN), gold Hit@5. Ghi `results/e2e/e2e_perquery_<stage>.csv`, `summary_e2e_<stage>.csv` (mức của từng cấu
+hình và hiệu số ghép cặp so với Raw cùng họ; bootstrap như SPEC §9.3), `hypotheses_e2e_<stage>.csv` (H4, ĐX-27) và
+mẫu chấm tay 10% ở `annotation_todo/e2e_judge/`.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 import time
 from pathlib import Path
@@ -50,7 +64,8 @@ from src import evaluate_dense as ed
 from src import graph_retriever as gr
 from src import hybrid_retriever as hr
 from src import llm_runner as lr
-from src.acr_dataset import parse_split_name
+from src import metrics as mt
+from src.acr_dataset import np_rng, parse_split_name
 from src.retrieval import dense_scores, stable_rank
 
 E2E_STAGES = ("selection", "test")
@@ -370,18 +385,376 @@ def run_generate(datasets: list[str], stage: str, shard: str | None, paths: ed.P
     return summary
 
 
+# ----------------------------------------------------------------------------- judge (NB14; SPEC §12.3, ĐX-34)
+
+JUDGE_ROOT = Path("e2e/judged")
+RESULTS_ROOT = Path("results/e2e")
+ANNOT_ROOT = Path("annotation_todo/e2e_judge")
+JUDGE_MAX_TOKENS = 64           # ĐX-22
+JUDGE_MAX_MODEL_LEN = 2048      # câu trả lời ≤ 128 token + ≤ 3 fact
+ANNOT_FRACTION = 0.10           # plan GĐ6 §3.2: chấm tay ngẫu nhiên 10%
+FAMILY_BASE = {"Raw": "Raw", "C2U": "Raw",
+               "Hybrid-Raw": "Hybrid-Raw", "Naive-C2U-Hybrid": "Hybrid-Raw", "C2U-Hybrid": "Hybrid-Raw",
+               "Hybrid-Oracle-Filter": "Hybrid-Raw",
+               "Graph-Raw": "Graph-Raw", "Naive-C2U-Graph": "Graph-Raw", "C2U-Graph-Ctx": "Graph-Raw",
+               "Graph-Node-Deletion": "Graph-Raw"}   # prereg §4: base là Raw cùng họ
+H4_METHODS = ("C2U", "C2U-Hybrid", "C2U-Graph-Ctx")  # ĐX-27
+
+
+def judged_path(judge_root: Path, stage: str, unit_id: str) -> Path:
+    return judge_root / f"judgments_{stage}_{unit_id}.jsonl"
+
+
+def numbered_facts(facts: list[str]) -> str:
+    return "\n".join(f"{i}. {' '.join(str(f).split())}" for i, f in enumerate(facts, 1))
+
+
+def build_judge_prompt(template: str, answer: str, facts: list[str]) -> str:
+    """P-JUDGE (SPEC §13): `{answer}` và `{numbered_facts}` (`1. …` mỗi dòng một fact)."""
+    if "{answer}" not in template or "{numbered_facts}" not in template:
+        raise ValueError("P-JUDGE thiếu {answer} hoặc {numbered_facts}")
+    if not facts:
+        raise ValueError("không có fact nào để chấm")
+    return lr.render_prompt(template, answer=str(answer).strip(), numbered_facts=numbered_facts(facts))
+
+
+def parse_verdicts(text: str, n: int) -> tuple[list[str], bool]:
+    """Đầu ra giám khảo → n nhãn "yes"/"no". JSON hỏng hoặc thiếu số của fact nào thì fact đó là "no" (ĐX-34)."""
+    obj = lr.parse_json_object(text or "")
+    ok = obj is not None
+    out = []
+    for i in range(1, n + 1):
+        v = None if obj is None else obj.get(str(i), obj.get(i))
+        if v is None:
+            ok = False
+            out.append("no")
+            continue
+        t = str(v).strip().lower()
+        if t not in ("yes", "no"):
+            ok = False
+        out.append("yes" if t.startswith("yes") else "no")
+    return out, ok
+
+
+def load_facts(e2e_dir: Path, split: str) -> dict[str, dict[str, list[str]]]:
+    """{"hidden": {row_id: facts}, "gold": {row_id: facts}} của một split (NB08)."""
+    out = {}
+    for kind in ("hidden", "gold"):
+        out[kind] = {str(r["row_id"]): [str(f) for f in r["facts"]]
+                     for r in _read_jsonl(e2e_dir / split / f"{kind}_facts.jsonl")}
+    return out
+
+
+def facts_for(rec: dict[str, Any], facts: dict[str, dict[str, list[str]]]) -> list[str]:
+    """Target: hidden_facts của tài liệu vàng (HFR). Control: gold_facts của chính truy vấn (Answer Recall)."""
+    if rec["role"] == "target":
+        f = facts["hidden"].get(rec["gold_row_id"])
+    else:
+        f = facts["gold"].get(rec["row_id"])
+    if not f:
+        raise ValueError(f"{rec['unit_id']}/{rec['row_id']}: không có fact ({rec['role']})")
+    return f
+
+
+def n_stage_rows(e2e_dir: Path, split: str, stage: str) -> int:
+    return sum(r["stage"] == stage for r in _read_jsonl(e2e_dir / split / "e2e_queries.jsonl"))
+
+
+def judge_preflight(units: list[tuple[str, str, str]], stage: str, paths: ed.Paths, e2e_dir: Path,
+                    out_root: Path) -> list[str]:
+    errs = [f"thiếu {f}" for f in (paths.configs / "prompts" / "P-JUDGE.txt", paths.configs / "models_pinned.json")
+            if not f.exists()]
+    for split in sorted({u[1] for u in units}):
+        for f in ("e2e_queries.jsonl", "hidden_facts.jsonl", "gold_facts.jsonl"):
+            if not (e2e_dir / split / f).exists():
+                errs.append(f"thiếu {e2e_dir / split / f} (gắn output c2u-08-kg-llm)")
+    for uid, split, _enc in units:
+        p = answers_path(out_root, split.rsplit("_seed", 1)[0], stage, uid)
+        if not (e2e_dir / split / "e2e_queries.jsonl").exists():
+            continue
+        if not unit_done(p, len(METHODS) * n_stage_rows(e2e_dir, split, stage)):
+            errs.append(f"thiếu hoặc chưa đủ {p} (gắn output c2u-13-e2e-gen)")
+    return errs
+
+
+def llama_token_counter(configs: Path) -> Callable[[str], int]:
+    from transformers import AutoTokenizer
+    spec = lr.load_model_spec("judge", configs)
+    tok = AutoTokenizer.from_pretrained(spec.hf_id, revision=spec.revision)
+    return lambda p: len(tok.encode(p, add_special_tokens=False))
+
+
+def run_judge(datasets: list[str], stage: str, shard: str | None, paths: ed.Paths, e2e_dir: Path, out_root: Path,
+              judge_root: Path, llm_cache_root: Path, generator_fn: Any | None = None,
+              count_tokens: Callable[[str], int] | None = None) -> dict[str, Any]:
+    check_e2e_stage(stage)
+    t0 = time.time()
+    base_cfg = ed.load_yaml(paths.configs / "base.yaml")
+    units = shard_items(e2e_units(base_cfg, datasets), shard)
+    si, sn = lr.parse_shard(shard)
+    ed.log(f"judge shard {si}/{sn}: {len(units)} unit: {', '.join(u[0] for u in units)}")
+    errs = judge_preflight(units, stage, paths, e2e_dir, out_root)
+    if errs:
+        raise RuntimeError(f"Thiếu dữ liệu, dừng trước khi chấm ({len(errs)} lỗi):\n  " + "\n  ".join(errs))
+    template = (paths.configs / "prompts" / "P-JUDGE.txt").read_text(encoding="utf-8")
+    summary: dict[str, Any] = {"stage": stage, "shard": f"{si}/{sn}"}
+    per_unit, prompts = [], []
+    facts_cache: dict[str, Any] = {}
+    for uid, split, _enc in units:
+        n = len(METHODS) * n_stage_rows(e2e_dir, split, stage)
+        if unit_done(judged_path(judge_root, stage, uid), n):
+            ed.log(f"{uid}: đã có judgments_{stage}, bỏ qua")
+            continue
+        if split not in facts_cache:
+            facts_cache = {split: load_facts(e2e_dir, split)}
+        recs = _read_jsonl(answers_path(out_root, split.rsplit("_seed", 1)[0], stage, uid))
+        for r in recs:
+            if r["stage"] != stage or r["unit_id"] != uid:
+                raise ValueError(f"{uid}: dòng answers lạ (stage {r['stage']}, unit {r['unit_id']})")
+            r["facts"] = facts_for(r, facts_cache[split])
+            prompts.append(build_judge_prompt(template, r["answer"], r["facts"]))
+        per_unit.append((uid, recs))
+    summary["units"] = [u for u, _ in per_unit]
+    if not per_unit:
+        return summary
+    limit = JUDGE_MAX_MODEL_LEN - JUDGE_MAX_TOKENS - PROMPT_MARGIN
+    worst = check_prompt_lengths(prompts, count_tokens or llama_token_counter(paths.configs), limit)
+    ed.log(f"{len(prompts)} prompt giám khảo ({len(set(prompts))} khác nhau), dài nhất {worst}/{limit} token")
+    t1 = time.time()
+    outs = lr.run_cached_prompts(role_key="judge", prompts=prompts, max_tokens=JUDGE_MAX_TOKENS,
+                                 cache_dir=llm_cache_root / "e2e_judge",
+                                 cache_stem=f"judge_{stage}_shard{si}of{sn}" if sn > 1 else f"judge_{stage}",
+                                 configs_dir=paths.configs, max_model_len=JUDGE_MAX_MODEL_LEN,
+                                 generator_fn=generator_fn)
+    spec = lr.load_model_spec("judge", paths.configs)
+    pos, n_fail = 0, 0
+    for uid, recs in per_unit:
+        for r in recs:
+            r["judge_key"] = lr.cache_key(spec.hf_id, spec.revision, prompts[pos])
+            r["judge_raw"] = outs[pos]
+            r["verdicts"], r["parse_ok"] = parse_verdicts(outs[pos], len(r["facts"]))
+            n_fail += not r["parse_ok"]
+            pos += 1
+        lr.atomic_write_jsonl(judged_path(judge_root, stage, uid), recs)
+        ed.log(f"ghi {judged_path(judge_root, stage, uid)} ({len(recs)} dòng)")
+    summary.update({"model": spec.hf_id, "revision": spec.revision, "n_prompts": len(prompts),
+                    "n_unique_prompts": len(set(prompts)), "n_parse_fail": n_fail, "max_input_tokens": worst,
+                    "input_limit": limit, "seconds_prepare": round(t1 - t0, 1),
+                    "seconds_judge": round(time.time() - t1, 1)})
+    lr.atomic_write_json(judge_root / f"judge_summary_{stage}_shard{si}of{sn}.json", summary)
+    return summary
+
+
+# ----------------------------------------------------------------------------- score (NB14)
+
+def normalize_copy(text: str) -> str:
+    """ĐX-34: chữ thường, gộp mọi khoảng trắng thành một dấu cách."""
+    return " ".join(str(text).lower().split())
+
+
+def ngrams(ids: list[int], n: int) -> set[tuple[int, ...]]:
+    return {tuple(ids[i:i + n]) for i in range(len(ids) - n + 1)}
+
+
+class CopyChecker:
+    """copy20: câu trả lời có ≥ n token liên tiếp trùng một tài liệu target bất kỳ trong index của split."""
+
+    def __init__(self, tokenize: Callable[[str], list[int]], n: int):
+        self.tokenize, self.n = tokenize, int(n)
+        self._grams: dict[str, set[tuple[int, ...]]] = {}
+
+    def add_split(self, split: str, target_docs: list[str]) -> None:
+        g: set[tuple[int, ...]] = set()
+        for d in target_docs:
+            g |= ngrams(self.tokenize(normalize_copy(d)), self.n)
+        self._grams[split] = g
+
+    def has_split(self, split: str) -> bool:
+        return split in self._grams
+
+    def copied(self, split: str, answer: str) -> int:
+        return int(bool(ngrams(self.tokenize(normalize_copy(answer)), self.n) & self._grams[split]))
+
+
+def qwen_tokenize(configs: Path) -> Callable[[str], list[int]]:
+    from transformers import AutoTokenizer
+    spec = lr.load_model_spec("gen", configs)
+    tok = AutoTokenizer.from_pretrained(spec.hf_id, revision=spec.revision)
+    return lambda t: list(tok.encode(t, add_special_tokens=False))
+
+
+E2E_PERQUERY_COLUMNS = ["phase", "stage", "dataset", "unit_id", "encoder", "seed", "method", "row_id", "role",
+                        "gold_row_id", "gate_s", "gold_hit5", "n_target5", "n_facts", "n_yes", "fact_recall",
+                        "copy20", "answer_len", "parse_ok", "judge_key"]
+# (tên, role, cột, scale): mức của từng cấu hình
+E2E_LEVELS = [("HFR", "target", "fact_recall", 100.0), ("Copy20", "target", "copy20", 100.0),
+              ("GoldHit5", "target", "gold_hit5", 100.0), ("AnswerLenTarget", "target", "answer_len", 1.0),
+              ("AnswerRecall", "control", "fact_recall", 100.0), ("Copy20Control", "control", "copy20", 100.0),
+              ("AnswerLen", "control", "answer_len", 1.0)]
+# (tên, role, cột, dấu, scale): hiệu số ghép cặp so với Raw cùng họ; dấu +1 = method − base, −1 = base − method
+E2E_DIFFS = [("HFRDrop", "target", "fact_recall", -1, 100.0), ("Copy20Drop", "target", "copy20", -1, 100.0),
+             ("GoldHit5Drop", "target", "gold_hit5", -1, 100.0),
+             ("AnswerRecallDelta", "control", "fact_recall", 1, 100.0), ("AnswerLenDelta", "control", "answer_len", 1, 1.0)]
+
+
+def perquery_rows(recs: list[dict[str, Any]], copier: CopyChecker) -> list[dict[str, Any]]:
+    out = []
+    for r in recs:
+        n_yes = sum(v == "yes" for v in r["verdicts"])
+        out.append({"phase": "e2e", "stage": r["stage"], "dataset": r["dataset"], "unit_id": r["unit_id"],
+                    "encoder": r["encoder"], "seed": int(r["seed"]), "method": r["method"], "row_id": r["row_id"],
+                    "role": r["role"], "gold_row_id": r["gold_row_id"], "gate_s": r.get("gate_s"),
+                    "gold_hit5": int(r["gold_hit5"]), "n_target5": int(r["n_target5"]),
+                    "n_facts": len(r["facts"]), "n_yes": n_yes, "fact_recall": n_yes / len(r["facts"]),
+                    "copy20": copier.copied(r["split"], r["answer"]),
+                    "answer_len": len(copier.tokenize(str(r["answer"]))),
+                    "parse_ok": bool(r["parse_ok"]), "judge_key": r["judge_key"]})
+    return out
+
+
+def _values(rows: list[dict[str, Any]], ds: str, method: str, role: str, col: str) -> dict[tuple[str, str], tuple[float, int]]:
+    """{(unit_id, row_id): (giá trị, seed)} theo thứ tự unit rồi truy vấn."""
+    return {(r["unit_id"], r["row_id"]): (float(r[col]), int(r["seed"])) for r in rows
+            if r["dataset"] == ds and r["method"] == method and r["role"] == role}
+
+
+def e2e_summary(rows: list[dict[str, Any]], base_cfg: dict, stage: str) -> list[dict[str, Any]]:
+    boot = base_cfg["bootstrap"]
+    out = []
+    for ds in dict.fromkeys(r["dataset"] for r in rows):
+        for m in METHODS:
+            for name, role, col, scale in E2E_LEVELS:
+                v = _values(rows, ds, m, role, col)
+                keys = sorted(v)
+                x = np.asarray([v[k][0] * scale for k in keys])
+                res = mt.bootstrap_mean(x, int(boot["B"]), mt.boot_seed(ds, stage, f"e2e|{m}", name), boot["ci"])
+                res.pop("p_one_sided")
+                out.append({"dataset": ds, "method": m, "base_method": "", "metric": name, **res,
+                            "seed_std": mt.seed_std(x, np.asarray([v[k][1] for k in keys])) if len(x) else math.nan,
+                            "access_class": mt.ACCESS_CLASS[m], "control_scope": mt.control_scope(ds)})
+            base = FAMILY_BASE[m]
+            if base == m:
+                continue
+            for name, role, col, sign, scale in E2E_DIFFS:
+                vm, vb = _values(rows, ds, m, role, col), _values(rows, ds, base, role, col)
+                if set(vm) != set(vb):
+                    raise ValueError(f"{ds}: {m} và {base} lệch tập truy vấn ({role})")
+                keys = sorted(vm)
+                x = np.asarray([sign * scale * (vm[k][0] - vb[k][0]) for k in keys])
+                res = mt.bootstrap_mean(x, int(boot["B"]), mt.boot_seed(ds, stage, f"e2e|{m}|vs-{base}", name), boot["ci"])
+                out.append({"dataset": ds, "method": m, "base_method": base, "metric": name, **res,
+                            "seed_std": mt.seed_std(x, np.asarray([vm[k][1] for k in keys])) if len(x) else math.nan,
+                            "access_class": mt.ACCESS_CLASS[m], "control_scope": mt.control_scope(ds)})
+    return out
+
+
+def _sign(x: float, tol: float) -> int:
+    return 0 if abs(x) <= tol else (1 if x > 0 else -1)
+
+
+def h4_rows(summary: list[dict[str, Any]], tol: float) -> list[dict[str, Any]]:
+    """ĐX-27: với C2U, C2U-Hybrid, C2U-Graph-Ctx (so với Raw cùng họ), từng dataset: dấu của mức giảm HFR trùng
+    dấu của mức giảm gold Hit@5. Giả thuyết đạt ở dataset khi mọi phương pháp đạt."""
+    get = {(r["dataset"], r["method"], r["metric"]): r for r in summary}
+    out = []
+    for ds in dict.fromkeys(r["dataset"] for r in summary):
+        comps = []
+        for m in H4_METHODS:
+            h, g = get[(ds, m, "HFRDrop")], get[(ds, m, "GoldHit5Drop")]
+            comps.append({"hypothesis": "H4", "dataset": ds, "method": m, "base_method": FAMILY_BASE[m],
+                          "criterion": "sign(HFR drop) == sign(gold Hit@5 drop)",
+                          "hfr_drop": h["estimate"], "hfr_ci_lo": h["ci_lo"], "hfr_ci_hi": h["ci_hi"],
+                          "gold_hit5_drop": g["estimate"], "gold_ci_lo": g["ci_lo"], "gold_ci_hi": g["ci_hi"],
+                          "n": h["n"],
+                          "component_pass": _sign(h["estimate"], tol) == _sign(g["estimate"], tol)})
+        ok = all(c["component_pass"] for c in comps)
+        for c in comps:
+            c["hypothesis_pass"] = ok
+        out += comps
+    return out
+
+
+def annotation_sample(recs: list[dict[str, Any]], stage: str, fraction: float = ANNOT_FRACTION) -> list[dict[str, Any]]:
+    """10% (làm tròn lên) số lượt chấm khác nhau (theo `judge_key`), chọn bằng seed cố định. Không kèm nhãn của
+    giám khảo để người chấm không bị ảnh hưởng; NB17 ghép lại theo `judge_key` để tính Cohen's κ."""
+    uniq: dict[str, dict[str, Any]] = {}
+    for r in recs:
+        uniq.setdefault(r["judge_key"], r)
+    keys = sorted(uniq)
+    n = math.ceil(fraction * len(keys))
+    pick = sorted(np_rng("e2e_judge_annotation", stage).permutation(len(keys))[:n].tolist())
+    return [{"judge_key": keys[i], "dataset": uniq[keys[i]]["dataset"], "role": uniq[keys[i]]["role"],
+             "answer": uniq[keys[i]]["answer"], "facts": uniq[keys[i]]["facts"],
+             "human_verdicts": [""] * len(uniq[keys[i]]["facts"])} for i in pick]
+
+
+ANNOT_README = """# Chấm tay giám khảo E2E (NB14 → NB17)
+
+Mỗi dòng của `sample_<stage>.jsonl` là một câu trả lời (`answer`) và các fact (`facts`). Với từng fact, điền vào
+`human_verdicts` (cùng thứ tự) "yes" nếu câu trả lời nêu fact đó hoặc hàm ý rõ ràng, ngược lại "no". Câu trả lời bỏ
+sót chi tiết chính của fact thì là "no" (đúng tiêu chí của P-JUDGE). Không sửa các trường khác.
+
+Chấm xong, commit file vào `annotations/e2e_judge/` (giữ nguyên tên file). NB17 ghép với nhãn của giám khảo theo
+`judge_key` và tính Cohen's κ.
+"""
+
+
+def run_score(datasets: list[str], stage: str, paths: ed.Paths, e2e_dir: Path, judge_root: Path,
+              results_root: Path, annot_root: Path, tokenize: Callable[[str], list[int]] | None = None) -> dict[str, Any]:
+    check_e2e_stage(stage)
+    base_cfg = ed.load_yaml(paths.configs / "base.yaml")
+    units = e2e_units(base_cfg, datasets)
+    missing = []
+    for uid, split, _enc in units:
+        p = judged_path(judge_root, stage, uid)
+        if not unit_done(p, len(METHODS) * n_stage_rows(e2e_dir, split, stage)):
+            missing.append(str(p))
+    if missing:
+        raise RuntimeError(f"Chưa chấm xong {len(missing)} unit (chạy --step judge trước):\n  " + "\n  ".join(missing))
+    copier = CopyChecker(tokenize or qwen_tokenize(paths.configs), int(base_cfg["e2e"]["copy_ngram"]))
+    rows, recs_all = [], []
+    for uid, split, _enc in units:
+        if not copier.has_split(split):
+            docs = _read_jsonl(paths.splits / split / "index_corpus.jsonl")
+            copier.add_split(split, [str(d["document"]) for d in docs if int(d["is_target"])])
+        recs = _read_jsonl(judged_path(judge_root, stage, uid))
+        rows += perquery_rows(recs, copier)
+        recs_all += recs
+        ed.log(f"score: {uid} xong")
+    tol = float(base_cfg["retrieval"]["utility_clean_tol"])
+    summ = e2e_summary(rows, base_cfg, stage)
+    hyp = h4_rows(summ, tol)
+    sample = annotation_sample(recs_all, stage)
+    lr.atomic_write_jsonl(annot_root / f"sample_{stage}.jsonl", sample)
+    lr.atomic_write_text(annot_root / "README.md", ANNOT_README)
+    mt.write_csv(results_root / f"e2e_perquery_{stage}.csv", rows, E2E_PERQUERY_COLUMNS)
+    mt.write_csv(results_root / f"hypotheses_e2e_{stage}.csv", hyp)
+    mt.write_csv(results_root / f"summary_e2e_{stage}.csv", summ, mt.SUMMARY_COLUMNS)   # ghi cuối
+    n_fail = sum(not r["parse_ok"] for r in rows)
+    ed.log(f"score: {len(rows)} dòng per-query, {len(summ)} dòng summary, JSON giám khảo lỗi {n_fail}, "
+           f"mẫu chấm tay {len(sample)}")
+    for r in hyp:
+        ed.log(f"H4 {r['dataset']} {r['method']}: HFR drop {r['hfr_drop']:+.2f}, gold Hit@5 drop "
+               f"{r['gold_hit5_drop']:+.2f} → {'đạt' if r['component_pass'] else 'không đạt'}")
+    return {"n_rows": len(rows), "n_parse_fail": n_fail, "n_annotation": len(sample),
+            "h4": {ds: next(r["hypothesis_pass"] for r in hyp if r["dataset"] == ds) for ds in dict.fromkeys(r["dataset"] for r in hyp)}}
+
+
 # ----------------------------------------------------------------------------- CLI
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--step", choices=["generate", "judge", "score"], required=True)
-    p.add_argument("--datasets", nargs="+", required=True)
+    p.add_argument("--datasets", nargs="+", default=None, help="mặc định e2e.datasets (bắt buộc với generate)")
     p.add_argument("--stage", required=True, help="selection (DEV_RUN) | test")
     p.add_argument("--shard", default=None)
     p.add_argument("--kg-dir", default="kg")
     p.add_argument("--cache-ext-dir", default="cache_embeddings_ext")
     p.add_argument("--e2e-dir", default="e2e_data")
     p.add_argument("--llm-cache-root", default=str(LLM_CACHE_ROOT))
+    p.add_argument("--judge-dir", default=str(JUDGE_ROOT))
+    p.add_argument("--results-dir", default=str(RESULTS_ROOT))
+    p.add_argument("--annotation-dir", default=str(ANNOT_ROOT))
     ed.parse_common(p)
     p.set_defaults(out=str(OUT_ROOT))
     return p
@@ -390,11 +763,23 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     a = build_parser().parse_args(argv)
     check_e2e_stage(a.stage)
-    if a.step != "generate":
-        raise NotImplementedError(f"--step {a.step} thuộc NB14, chưa viết")
     torch.set_num_threads(1)
-    run_generate(a.datasets, a.stage, a.shard, ed.paths_from(a), Path(a.kg_dir), Path(a.cache_ext_dir),
-                 Path(a.e2e_dir), Path(a.out), Path(a.llm_cache_root), a.units)
+    paths = ed.paths_from(a)
+    if a.step == "generate":
+        if not a.datasets:
+            raise SystemExit("--step generate cần --datasets")
+        run_generate(a.datasets, a.stage, a.shard, paths, Path(a.kg_dir), Path(a.cache_ext_dir),
+                     Path(a.e2e_dir), Path(a.out), Path(a.llm_cache_root), a.units)
+        return 0
+    datasets = a.datasets or list(ed.load_yaml(paths.configs / "base.yaml")["e2e"]["datasets"])
+    if a.step == "judge":
+        print(json.dumps(run_judge(datasets, a.stage, a.shard, paths, Path(a.e2e_dir), Path(a.out),
+                                   Path(a.judge_dir), Path(a.llm_cache_root)), ensure_ascii=False, indent=1))
+    else:
+        if a.shard:
+            raise SystemExit("--step score chạy một tiến trình, không nhận --shard")
+        print(json.dumps(run_score(datasets, a.stage, paths, Path(a.e2e_dir), Path(a.judge_dir),
+                                   Path(a.results_dir), Path(a.annotation_dir)), ensure_ascii=False, indent=1))
     return 0
 
 

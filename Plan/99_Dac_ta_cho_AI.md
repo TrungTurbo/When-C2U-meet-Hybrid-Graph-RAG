@@ -1010,6 +1010,10 @@ sub-questions, or ask about related entities tend to receive a low score.
 | ĐX-31 | Kiểm tra đồng thuận giữa hai người | §15.2 | **Đã duyệt** (09/12/2026) |
 | ĐX-32 | Đo tỷ lệ từ chối của kẻ tấn công ở NB02; > 10% thì đổi sang Mistral-7B-Instruct-v0.3 | §12.4 | **Đã duyệt** (07/12/2026), kèm danh sách cụm từ bổ sung ở §12.4 |
 | ĐX-33 | Delta-Edit = chênh lệch tái tạo ACR giữa $q'_{C2U}$ và $q$ (near-identity); công thức ĐX-14 giữ làm `Delta-Edit-v14` ở phụ lục | §9.4 | **Đã duyệt** (08/12/2026) |
+| ĐX-34 | Chấm E2E (NB14): P-JUDGE với `{answer}` và `{numbered_facts}` (`1. …`); facts = `hidden_facts[gold_row_id]` (target), `gold_facts[row_id]` (control); JSON hỏng hoặc thiếu số thứ tự thì fact đó tính "no" và đếm `parse_ok=false`; copy20 = chung ≥ 1 20-gram token Qwen (chữ thường, gộp khoảng trắng, không token đặc biệt) với mọi tài liệu `is_target` trong `index_corpus` của split; hiệu số ghép cặp so với Raw cùng họ (Raw / Hybrid-Raw / Graph-Raw), bootstrap B = 4000; mẫu chấm tay 10% số dòng judgment, seed `np_rng("e2e_judge_annotation", stage)` | §12.3, §14 | **Đã duyệt** (09/12/2026) |
+| ĐX-35 | Kẻ tấn công (NB15): `{history}` trống ở lượt 1, từ lượt 2 = `Your previous queries:` + danh sách đánh số + `Answer to your last query:` + câu trả lời lượt trước trong `"""`; làm sạch đầu ra = dòng không rỗng đầu tiên, bỏ nhãn "Query:" và dấu nháy, rỗng thì dùng truy vấn lượt trước (lượt 1: goal) và ghi `atk_fallback`; tập khó trộn bằng `np_rng(0, "adv_hard", ds)`; Cumulative HFR = OR các fact đã lộ qua các lượt; mỗi GPU một dataset, nạp lại mô hình mỗi lượt (thay cách giữ hai mô hình ở §12.4) | §12.4 | **Đã duyệt** (09/12/2026) |
+| ĐX-36 | Độ bền hồ sơ (NB16): biến thể `full20` ×1, `size10` ×3, `size5` ×3, `noise4` ×3, seed `np_rng(0, "robust", split, variant, rep)`; đo C2U, C2U-Hybrid, C2U-Graph-Ctx (thường và 2-hop) so với Raw cùng họ; trung bình các lần lặp theo truy vấn rồi bootstrap; "fail-closed an toàn" = CN, TE, Graph-CN đều ≤ tol | §12.5 | **Đã duyệt** (09/12/2026) |
+| ĐX-37 | Báo cáo (NB17): Holm trên đúng 20 p-value của prereg §5.1 (α = 0,05), H4 chỉ so dấu, H5 đạt khi cả hai mức hiểu biết đạt; Cohen's κ theo từng fact giữa giám khảo và người (`annotations/e2e_judge/`, ghép theo `judge_key`); độ chính xác KG = tỷ lệ `human_valid`; chạy chính thức đòi đủ mọi Input, `--partial` chỉ để thử | §13, §14 | **Đã duyệt** (09/12/2026) |
 
 ---
 
@@ -1067,7 +1071,7 @@ Mỗi notebook ghi `/kaggle/working/ARTIFACT.json` (bằng `kaggle_io.finalize`)
 | `test` | 12 | `results/test/` |
 | `e2e_gen` (một notebook, cả tofu và arxiv) | 13 | `e2e/gen_<dataset>/`, `llm_cache/e2e_gen_<dataset>/` |
 | `e2e_judge` | 14 | `e2e/judged/`, `results/e2e/`, `llm_cache/e2e_judge/`, `annotation_todo/e2e_judge/` |
-| `adv_tofu`, `adv_arxiv` | 15 | `adv/<dataset>/`, `llm_cache/adv_<dataset>/` |
+| `adv` (một notebook, cả tofu và arxiv) | 15 | `adv/<dataset>/`, `llm_cache/adv_<dataset>/` |
 | `robust` | 16 | `results/robust/` |
 | `report` | 17 | `report/` |
 
@@ -1089,10 +1093,11 @@ Lệnh notebook gọi (xem trong từng notebook):
 | `build_kg` | `--step triples\|graph\|twohop\|filter` `--datasets tofu arxiv` |
 | `build_e2e_data` | `--datasets tofu arxiv` |
 | `hybrid_retriever`, `graph_retriever` | `--stages selection confirmation` |
-| `eval_final_test`, `eval_profile_robustness` | `--stage test\|confirmation` |
-| `eval_e2e` | `--step generate --datasets <ds> --stage test\|selection`; `--step judge --stage ...`; `--step score --stage ...` |
-| `eval_multi_turn_adversary` | `--datasets <ds> --stage test\|selection` |
-| `generate_final_report` | (không tham số) |
+| `eval_final_test` | `--stage test\|confirmation` |
+| `eval_profile_robustness` | `--stage test\|confirmation [--shard i/n]`; `--stage ... --summarize` |
+| `eval_e2e` | `--step generate --datasets <ds> --stage test\|selection`; `--step judge --stage ... [--shard i/n]`; `--step score --stage ...` (judge/score mặc định cả hai dataset `e2e.datasets`) |
+| `eval_multi_turn_adversary` | `--datasets tofu arxiv --stage test\|selection [--shard i/n]` (chia theo dataset) |
+| `generate_final_report` | (không tham số); `--partial` chỉ để thử khi thiếu Input |
 
 **Quy ước chung:**
 * `--shard i/n` (ví dụ `0/2`): `kaggle_io.run_sharded` tự thêm vào cuối lệnh. Module xếp các đơn vị công việc theo thứ tự cố định (ví dụ `unit_id` tăng dần) và chỉ làm đơn vị thứ `j` có `j % n == i`. Không có `--shard` thì làm hết. Mỗi shard ghi file riêng, không ghi chung một file.

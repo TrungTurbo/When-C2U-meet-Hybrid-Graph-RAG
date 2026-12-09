@@ -54,8 +54,7 @@ PRODUCERS = {
     "test": "c2u-12-final-test",
     "e2e_gen": "c2u-13-e2e-gen",   # một notebook chạy cả tofu và arxiv
     "e2e_judge": "c2u-14-e2e-judge",
-    "adv_tofu": "c2u-15-adversary-tofu",
-    "adv_arxiv": "c2u-15-adversary-arxiv",
+    "adv": "c2u-15-adversary",   # một notebook chạy cả tofu và arxiv
     "robust": "c2u-16-robustness",
     "report": "c2u-17-report",
 }

@@ -15,10 +15,10 @@ from src import kaggle_io as kio
 REPO_ROOT = Path(__file__).resolve().parent.parent
 NB_DIR = REPO_ROOT / "notebooks"
 ALL = sorted(p.stem for p in NB_DIR.glob("*.ipynb"))
-# NB14–NB16: DEV_RUN chọn stage (selection/confirmation hay test, SPEC §18.6) nên vẫn mặc định True.
-# NB12, NB13 mặc định chạy chính thức (09/12/2026, sau khi chốt prereg): cổng tag + preflight chặn trước khi mở test.
-STAGE_BY_DEV = {"14_e2e_judge", "15_adversary", "16_robustness"}
-OFFICIAL = [n for n in ALL if n not in STAGE_BY_DEV]
+# Từ 09/12/2026 (sau khi chốt prereg) mọi notebook mặc định chạy chính thức, kể cả NB12–NB16 (chọn stage theo
+# DEV_RUN): cổng tag + preflight chặn trước khi mở test.
+OFFICIAL = list(ALL)
+TEST_STAGE = ["12_final_test", "13_e2e_gen", "14_e2e_judge", "15_adversary", "16_robustness"]
 CHECKS = re.compile(r"kio\.(attach|require_approved|require_tag|require_code|use_pinned_models)\(")
 WORK = re.compile(r"kio\.(run_module|run_sharded)\(")
 
@@ -54,10 +54,24 @@ def test_default_is_official_run(name):
     assert "Mặc định là **chạy chính thức**" in _src(_cells(name)[0])
 
 
-@pytest.mark.parametrize("name", sorted(STAGE_BY_DEV))
-def test_stage_notebooks_unchanged(name):
+@pytest.mark.parametrize("name", TEST_STAGE)
+def test_test_stage_only_behind_both_tags(name):
+    """Notebook mở tập test: STAGE = test khi chính thức, và hai tag đứng trước bước chạy đầu tiên."""
     cfg = _config(name)
-    assert cfg["DEV_RUN"] is True and cfg["STAGE"] != "test"   # không mở tập test khi chưa chủ động
+    assert cfg["DEV_RUN"] is False and cfg["STAGE"] == "test"
+    ns = {}
+    exec(_src(_cells(name)[1]).replace("DEV_RUN  = False", "DEV_RUN  = True"), ns)
+    assert ns["STAGE"] in ("selection", "confirmation")          # chạy thử không chạm test
+    src = "".join(_src(c) for c in _cells(name) if c["cell_type"] == "code")
+    run = WORK.search(src).start()
+    for tag in ("lock-ext", "prereg-test"):
+        assert -1 < src.find(f'kio.require_tag("{tag}")') < run, tag
+
+
+@pytest.mark.parametrize("name", ALL)
+def test_artifact_key_registered(name):
+    cfg = _config(name)
+    assert kio.PRODUCERS.get(cfg["ARTIFACT"]) == cfg["NOTEBOOK"]
 
 
 @pytest.mark.parametrize("name", ALL)
@@ -212,3 +226,35 @@ def test_nb13_outputs_inside_exported_folders(dataset):
              Path(a.llm_cache_root) / f"e2e_gen_{dataset}" / "gen_test_shard0of2.jsonl"]
     for p in paths:
         assert any(p.is_relative_to(f) for f in folders), f"{p} nằm ngoài {folders}"
+
+
+def test_nb14_to_nb17_module_commands_parse_and_outputs_exported():
+    """Lệnh trong notebook phải đúng CLI của module, và file kết quả nằm trong thư mục được export."""
+    from src import eval_e2e as e, eval_multi_turn_adversary as adv, eval_profile_robustness as rb
+    from src import generate_final_report as rep
+    src14 = "\n".join(_src(c) for c in _cells("14_e2e_judge") if c["cell_type"] == "code")
+    (f14,) = _call_args(src14, "prepare_outputs")
+    calls = [a[1:] for a in _call_args(src14, "run_sharded") + _call_args(src14, "run_module") if a and a[0] == "src.eval_e2e"]
+    assert calls == [["--step", "judge", "--stage"], ["--step", "score", "--stage"]]
+    a = e.build_parser().parse_args(["--step", "judge", "--stage", "test"])
+    for p in (e.judged_path(Path(a.judge_dir), "test", "tofu_seed1_bge"), Path(a.results_dir) / "summary_e2e_test.csv",
+              Path(a.annotation_dir) / "sample_test.jsonl", Path(a.llm_cache_root) / "e2e_judge" / "x.jsonl"):
+        assert any(p.is_relative_to(f) for f in f14), p
+
+    src15 = "\n".join(_src(c) for c in _cells("15_adversary") if c["cell_type"] == "code")
+    for ds in ("tofu", "arxiv"):
+        (f15,) = _call_args(src15.replace("{DATASET}", ds).replace('f"', '"'), "prepare_outputs")
+        a = adv.build_parser().parse_args(["--datasets", "tofu", "arxiv", "--stage", "test"])
+        for p in (adv.out_dir_for(Path(a.out), ds) / "adv_h5_test.csv", Path(a.llm_cache_root) / f"adv_{ds}" / "x.jsonl"):
+            assert any(p.is_relative_to(f) for f in f15), p
+
+    src16 = "\n".join(_src(c) for c in _cells("16_robustness") if c["cell_type"] == "code")
+    (f16, *_rest) = _call_args(src16, "prepare_outputs")
+    a = rb.build_parser().parse_args(["--stage", "test", "--summarize"])
+    assert any((Path(a.out) / "summary_robust_test.csv").is_relative_to(f) for f in f16)
+    assert rb.unit_file(Path(a.out), "test", "u").is_relative_to(f16[0])
+
+    src17 = "\n".join(_src(c) for c in _cells("17_report") if c["cell_type"] == "code")
+    (f17,) = _call_args(src17, "prepare_outputs")
+    assert any(Path(rep.build_parser().parse_args([]).out).is_relative_to(f) for f in f17)
+    assert "adv" in _call_args(src17, "attach")[0]

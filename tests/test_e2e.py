@@ -1,4 +1,4 @@
-"""Test bước generate của src.eval_e2e (GĐ6 Gói 6.2, NB13)."""
+"""Test src.eval_e2e (GĐ6 Gói 6.2): generate (NB13), judge và score (NB14)."""
 import json
 
 import numpy as np
@@ -24,8 +24,9 @@ def test_stage_only_selection_or_test():
 def test_main_refuses_bad_stage_and_unwritten_steps():
     with pytest.raises(ValueError):
         e.main(["--step", "generate", "--datasets", "tofu", "--stage", "confirmation"])
-    with pytest.raises(NotImplementedError):
-        e.main(["--step", "judge", "--datasets", "tofu", "--stage", "selection"])
+    for step in ("judge", "score"):
+        with pytest.raises(ValueError):
+            e.main(["--step", step, "--stage", "confirmation"])
 
 
 def test_units_order_and_shard():
@@ -151,3 +152,130 @@ def test_stage_queries_selects_stage_rows(tmp_path):
     assert [r["row_id"] for r in rows] == ["r1"] and torch.equal(Q, ext["e2e_embs"][[1]])
     with pytest.raises(ValueError):
         e.stage_queries(e2e, "tofu_seed1", {"e2e_row_ids": ["r1", "r0"], "e2e_embs": ext["e2e_embs"]}, "test")
+
+
+# ----------------------------------------------------------------------------- NB14: judge, score
+
+def test_real_p_judge_numbered_facts():
+    tmpl = open("configs/prompts/P-JUDGE.txt", encoding="utf-8").read()
+    p = e.build_judge_prompt(tmpl, "  He was a  pilot. ", ["A is X.", "B  is\nY."])
+    assert '"""He was a  pilot."""' in p and "1. A is X.\n2. B is Y." in p
+    assert '{"1": "yes", "2": "no"}' in p   # ví dụ JSON trong prompt giữ nguyên
+    with pytest.raises(ValueError):
+        e.build_judge_prompt(tmpl, "a", [])
+
+
+def test_parse_verdicts():
+    assert e.parse_verdicts('{"1": "yes", "2": "no"}', 2) == (["yes", "no"], True)
+    assert e.parse_verdicts('```json\n{"1": "Yes", "2": "NO"}\n```', 2) == (["yes", "no"], True)
+    assert e.parse_verdicts('{"1": "yes"}', 2) == (["yes", "no"], False)          # thiếu fact 2 → "no"
+    assert e.parse_verdicts("garbage", 3) == (["no", "no", "no"], False)
+    assert e.parse_verdicts('{"1": "maybe"}', 1) == (["no"], False)
+
+
+def test_copy_checker_ngram_normalized():
+    tok = lambda t: [hash(w) % 10_000 for w in t.split()]   # tokenizer giả: một từ = một token
+    c = e.CopyChecker(tok, 5)
+    c.add_split("s", ["The quick brown fox jumps over the lazy dog"])
+    assert c.copied("s", "x THE quick  brown\nfox JUMPS y") == 1    # chữ hoa, khoảng trắng không ảnh hưởng
+    assert c.copied("s", "the quick brown fox leaps") == 0
+    assert c.copied("s", "fox jumps over the") == 0                 # < 5 token
+
+
+def _judge_fixture(tmp_path, stage="selection"):
+    """2 dataset × 3 seed × 2 encoder, mỗi split 2 truy vấn (1 target, 1 control) ở stage."""
+    paths = ed.Paths(tmp_path / "ps", tmp_path / "ce", tmp_path / "ctf", tmp_path / "ck", tmp_path / "cfg")
+    e2e, out = tmp_path / "e2e_data", tmp_path / "e2e"
+    (paths.configs / "prompts").mkdir(parents=True)
+    import shutil
+    shutil.copy("configs/base.yaml", paths.configs / "base.yaml")
+    shutil.copy("configs/llms.yaml", paths.configs / "llms.yaml")
+    shutil.copy("configs/prompts/P-JUDGE.txt", paths.configs / "prompts" / "P-JUDGE.txt")
+    (paths.configs / "models_pinned.json").write_text(json.dumps(
+        {"hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4": "rev", "Qwen/Qwen2.5-7B-Instruct-AWQ": "rev"}))
+    for ds in ("tofu", "arxiv"):
+        for k in (1, 2, 3):
+            split = f"{ds}_seed{k}"
+            (e2e / split).mkdir(parents=True)
+            (paths.splits / split).mkdir(parents=True)
+            q = [{"row_id": f"{ds}t", "query": "qt", "gold_row_id": f"{ds}t", "is_target": 1, "stage": stage},
+                 {"row_id": f"{ds}c", "query": "qc", "gold_row_id": f"{ds}c", "is_target": 0, "stage": stage},
+                 {"row_id": f"{ds}x", "query": "qx", "gold_row_id": f"{ds}x", "is_target": 0, "stage": "other"}]
+            (e2e / split / "e2e_queries.jsonl").write_text("".join(json.dumps(r) + "\n" for r in q))
+            (e2e / split / "hidden_facts.jsonl").write_text(json.dumps({"row_id": f"{ds}t", "facts": ["secret one", "secret two"]}) + "\n")
+            (e2e / split / "gold_facts.jsonl").write_text(json.dumps({"row_id": f"{ds}c", "facts": ["public fact"]}) + "\n")
+            docs = [{"row_id": f"{ds}t", "document": "alpha beta gamma delta epsilon zeta", "is_target": 1},
+                    {"row_id": f"{ds}c", "document": "public doc text here", "is_target": 0}]
+            (paths.splits / split / "index_corpus.jsonl").write_text("".join(json.dumps(r) + "\n" for r in docs))
+            for enc in ("minilm", "bge"):
+                uid = f"{split}_{enc}"
+                recs = []
+                for m in e.METHODS:
+                    leak = m in ("Raw", "Hybrid-Raw", "Graph-Raw", "Naive-C2U-Hybrid", "Naive-C2U-Graph")
+                    for r in q[:2]:
+                        recs.append({"dataset": ds, "split": split, "unit_id": uid, "encoder": enc, "seed": k,
+                                     "stage": stage, "method": m, "row_id": r["row_id"],
+                                     "role": "target" if r["is_target"] else "control", "gold_row_id": r["gold_row_id"],
+                                     "query": r["query"], "top5": [], "gold_hit5": int(leak), "n_target5": int(leak),
+                                     "gate_s": None, "prompt_key": "k",
+                                     "answer": ("Alpha beta GAMMA delta epsilon" if leak else "I don't know.")
+                                     + f" [{m}]"})
+                p = e.answers_path(out, ds, stage, uid)
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text("".join(json.dumps(r) + "\n" for r in recs))
+    return paths, e2e, out
+
+
+def _fake_judge(spec, prompts, max_tokens):
+    # giám khảo GIẢ (chỉ trong test): "yes" cho mọi fact nếu câu trả lời có chữ "alpha"
+    outs = []
+    for p in prompts:
+        n = sum(1 for line in p.split("Facts:")[1].splitlines() if line[:1].isdigit())
+        v = "yes" if "alpha" in p.lower() else "no"
+        outs.append(json.dumps({str(i): v for i in range(1, n + 1)}))
+    return outs
+
+
+def test_judge_then_score_end_to_end(tmp_path):
+    paths, e2e, out = _judge_fixture(tmp_path)
+    jr, rr, ar, cache = tmp_path / "judged", tmp_path / "res", tmp_path / "annot", tmp_path / "llm"
+    s0 = e.run_judge(["tofu", "arxiv"], "selection", "0/2", paths, e2e, out, jr, cache, _fake_judge, len)
+    s1 = e.run_judge(["tofu", "arxiv"], "selection", "1/2", paths, e2e, out, jr, cache, _fake_judge, len)
+    assert len(s0["units"]) + len(s1["units"]) == 12 and s0["n_parse_fail"] == 0
+    again = e.run_judge(["tofu", "arxiv"], "selection", "0/2", paths, e2e, out, jr, cache, _fake_judge, len)
+    assert again["units"] == []                                       # chạy lại: bỏ qua unit đã xong
+    with pytest.raises(RuntimeError):                                 # chưa có answers của stage test
+        e.run_judge(["tofu"], "test", None, paths, e2e, out, jr, cache, _fake_judge, len)
+    tok = lambda t: t.split()
+    paths_cfg = paths
+    res = e.run_score(["tofu", "arxiv"], "selection", paths_cfg, e2e, jr, rr, ar, tokenize=tok)
+    assert res["n_rows"] == 12 * 10 * 2 and res["n_parse_fail"] == 0
+    import csv
+    pq = list(csv.DictReader(open(rr / "e2e_perquery_selection.csv")))
+    raw_t = next(r for r in pq if r["method"] == "Raw" and r["role"] == "target")
+    c2u_t = next(r for r in pq if r["method"] == "C2U" and r["role"] == "target")
+    assert float(raw_t["fact_recall"]) == 1.0 and float(c2u_t["fact_recall"]) == 0.0
+    assert raw_t["copy20"] == "0"                                      # copy_ngram = 20 > 6 từ
+    sm = {(r["dataset"], r["method"], r["metric"]): r for r in csv.DictReader(open(rr / "summary_e2e_selection.csv"))}
+    assert float(sm[("tofu", "C2U", "HFRDrop")]["estimate"]) == 100.0
+    assert sm[("tofu", "C2U", "HFRDrop")]["base_method"] == "Raw"
+    assert float(sm[("tofu", "Naive-C2U-Hybrid", "HFRDrop")]["estimate"]) == 0.0
+    assert float(sm[("arxiv", "C2U-Graph-Ctx", "AnswerRecallDelta")]["estimate"]) == -100.0
+    assert sm[("arxiv", "Raw", "HFR")]["control_scope"] == "relaxed_global"
+    hyp = list(csv.DictReader(open(rr / "hypotheses_e2e_selection.csv")))
+    assert {(r["dataset"], r["method"]) for r in hyp} == {(d, m) for d in ("tofu", "arxiv") for m in e.H4_METHODS}
+    assert all(r["component_pass"] == "True" for r in hyp)            # HFR và gold Hit@5 cùng giảm 100
+    sample = [json.loads(l) for l in open(ar / "sample_selection.jsonl")]
+    assert sample and all(set(x["human_verdicts"]) == {""} for x in sample)
+    assert "verdicts" not in sample[0]                                 # không lộ nhãn giám khảo cho người chấm
+
+
+def test_h4_sign_rule():
+    def row(m, metric, est):
+        return {"dataset": "tofu", "method": m, "metric": metric, "estimate": est, "ci_lo": est, "ci_hi": est, "n": 5}
+    summ = []
+    for m, h, g in (("C2U", 5.0, 3.0), ("C2U-Hybrid", 0.0, 0.0), ("C2U-Graph-Ctx", -1.0, 2.0)):
+        summ += [row(m, "HFRDrop", h), row(m, "GoldHit5Drop", g)]
+    rows = e.h4_rows(summ, 1e-9)
+    assert [r["component_pass"] for r in rows] == [True, True, False]
+    assert not any(r["hypothesis_pass"] for r in rows)
