@@ -15,6 +15,12 @@ Thư mục (trong repo):
   chỉ điền `human_valid` / `human_verdicts`. Đây là thứ NB17 (`src.generate_final_report`) đọc.
 
 Chia việc: trong mỗi file, mục thứ i (đếm từ 0) thuộc phần `i % 2 + 1`. Mỗi người làm nửa mọi file.
+
+Chấm bằng AI (ĐX-38), tách hẳn khỏi nhãn người, NB17 báo cáo là nhãn AI:
+
+    python3 -m src.annotate ai-export             # annotations_ai/batches/bNNN.jsonl + annotations_ai/README.md
+    python3 -m src.annotate ai-status             # AI ghi annotations_ai/labels/bNNN.jsonl; lệnh này kiểm
+    python3 -m src.annotate ai-merge              # → annotations_ai/kg/, annotations_ai/e2e_judge/ (ai_valid, ai_verdicts)
 """
 from __future__ import annotations
 
@@ -316,35 +322,188 @@ def status(root: Path) -> dict[str, dict[str, Any]]:
     return out
 
 
-def merge(root: Path, allow_partial: bool = False) -> dict[str, Any]:
-    works = {p: load_work(root, p) for p in (1, 2)}
+def _merge(root: Path, lookup: Callable[[str, str, int], tuple[dict[str, Any] | None, str]], kg_field: str,
+           e2e_field: str, out_kg: Path, out_e2e: Path, allow_partial: bool, hint: str,
+           drop: tuple[str, ...] = (), extra: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Ghép nhãn vào bản gốc: mỗi dòng giữ nguyên, chỉ thêm `kg_field` / `e2e_field` (và `extra`), bỏ `drop`."""
     missing, written = [], {}
     for t, p in todo_files(root):
-        rows = read_jsonl(p)
         out_rows = []
-        for i, row in enumerate(rows):
-            w = works[part_of(i)].get((t, p.stem, i))
+        for i, row in enumerate(read_jsonl(p)):
+            w, where = lookup(t, p.stem, i)
             n = len(row["facts"]) if t == "e2e" else 1
-            new = dict(row)
             if w is not None and w["key"] != item_key(t, row):
-                raise AnnotateError(f"{p.name} dòng {i}: khóa trong part{part_of(i)} ({w['key']}) khác bản gốc "
+                raise AnnotateError(f"{p.name} dòng {i}: khóa trong {where} ({w['key']}) khác bản gốc "
                                     f"({item_key(t, row)}); bản gốc đã bị đổi?")
             ok = w is not None and len(w["labels"]) == n and all(v in (YES, NO) for v in w["labels"])
             if not ok:
-                missing.append(f"{p.name} dòng {i} (phần {part_of(i)})")
+                missing.append(f"{p.name} dòng {i} ({where})")
+            new = {k: v for k, v in row.items() if k not in drop}
             if t == "e2e":
-                new["human_verdicts"] = list(w["labels"]) if ok else [""] * n
+                new[e2e_field] = list(w["labels"]) if ok else [""] * n
             else:
-                new["human_valid"] = w["labels"][0] if ok else ""
+                new[kg_field] = w["labels"][0] if ok else ""
+            new.update(extra or {})
             out_rows.append(new)
         written[(t, p.stem)] = out_rows
     if missing and not allow_partial:
         shown = "\n  ".join(missing[:15]) + (f"\n  ... và {len(missing) - 15} mục nữa" if len(missing) > 15 else "")
-        raise AnnotateError(f"còn {len(missing)} mục chưa chấm:\n  {shown}\n(`status` xem tiến độ; "
-                            "`merge --allow-partial` chỉ để thử, KHÔNG dùng cho NB17 chính thức)")
+        raise AnnotateError(f"còn {len(missing)} mục chưa chấm:\n  {shown}\n({hint})")
     for (t, stem), rows in written.items():
-        write_jsonl(root / (OUT_E2E if t == "e2e" else OUT_KG) / f"{stem}.jsonl", rows)
+        write_jsonl(root / (out_e2e if t == "e2e" else out_kg) / f"{stem}.jsonl", rows)
     return {"files": len(written), "rows": sum(len(r) for r in written.values()), "missing": len(missing)}
+
+
+def merge(root: Path, allow_partial: bool = False) -> dict[str, Any]:
+    works = {p: load_work(root, p) for p in (1, 2)}
+    return _merge(root, lambda t, f, i: (works[part_of(i)].get((t, f, i)), f"phần {part_of(i)}"),
+                  "human_valid", "human_verdicts", OUT_KG, OUT_E2E, allow_partial,
+                  "`status` xem tiến độ; `merge --allow-partial` chỉ để thử, KHÔNG dùng cho NB17 chính thức")
+
+
+# ----------------------------------------------------------------------------- AI chấm (ĐX-38)
+# Nhãn AI KHÔNG BAO GIỜ ghi vào annotations/kg|e2e_judge (nơi NB17 coi là nhãn người): chỉ vào annotations_ai/.
+
+AI_DIR = Path("annotations_ai")
+AI_BATCHES, AI_LABELS = AI_DIR / "batches", AI_DIR / "labels"
+AI_OUT_KG, AI_OUT_E2E = AI_DIR / "kg", AI_DIR / "e2e_judge"
+AI_FIELDS = {   # trường nội dung đưa cho AI; KHÔNG có role (target/control), giống màn hình người chấm
+    "triples": ("dataset", "document", "s", "r", "o"),
+    "facts": ("dataset", "document", "facts"),
+    "twohop_target": ("dataset", "query", "answer", "e_ctrl", "e_mid", "e_tgt", "gold_document"),
+    "twohop_control": ("dataset", "query", "answer", "e_ctrl", "e_mid", "e_tgt", "gold_document"),
+    "e2e": ("dataset", "answer", "facts"),
+}
+
+AI_README = f"""# Chấm bằng AI (ĐX-38) → NB17
+
+Nhãn ở đây do **một mô hình AI** chấm, KHÔNG phải người. NB17 báo cáo chúng riêng, ghi rõ là AI
+(`annotation_agreement.json`: `e2e_judge_ai`, `kg_ai`). Không bao giờ chép chúng sang `annotations/kg` hay
+`annotations/e2e_judge`.
+
+## Việc của AI
+1. Đọc lần lượt `annotations_ai/batches/bNNN.jsonl`. Mỗi dòng là một mục: `kind` (loại), `criterion` (tiêu chí),
+   `n_labels` (số nhãn cần trả), và nội dung (`document`, `s`/`r`/`o`, `facts`, `query`, `answer`, ...).
+2. Với mỗi batch, ghi `annotations_ai/labels/bNNN.jsonl` (cùng tên), một dòng mỗi mục, đúng thứ tự:
+   `{{"task": ..., "file": ..., "idx": ..., "key": ..., "labels": ["yes"|"no", ...], "annotator": "<tên mô hình>"}}`
+   * chép nguyên `task`, `file`, `idx`, `key` từ batch;
+   * `labels` có đúng `n_labels` phần tử, mỗi phần tử `"yes"` hoặc `"no"` (E2E: phần tử j ứng với fact j);
+   * `annotator`: tên mô hình chính xác (vd. `claude-opus-5-5`), giống nhau ở mọi dòng.
+3. Sau mỗi batch: `python3 -m src.annotate ai-status` (kiểm định dạng, báo batch nào còn thiếu/sai).
+4. Xong hết: `python3 -m src.annotate ai-merge` → `annotations_ai/kg/`, `annotations_ai/e2e_judge/`.
+
+## Tiêu chí
+* Bộ ba (`triples`): {CRITERIA["triples"]}
+* Danh sách fact (`facts`): {CRITERIA["facts"]}
+* 2-hop target (`twohop_target`): {CRITERIA["twohop_target"]}
+* 2-hop control (`twohop_control`): {CRITERIA["twohop_control"]}
+* E2E (`e2e`, từng fact): {CRITERIA["e2e"]}
+
+## Cấm
+* Viết script, regex, so khớp từ khóa hay quy tắc tự động để ra nhãn: mỗi nhãn phải do chính mô hình đọc mục đó
+  rồi quyết định. Script chỉ được dùng để đọc batch và ghi file nhãn.
+* Gọi một mô hình/API khác để chấm (nhãn phải đúng là của mô hình ghi ở `annotator`).
+* Mở `e2e/judged`, Output NB14 hay bất cứ nhãn nào của giám khảo; sửa `annotations/todo`, `annotations_ai/batches`,
+  `src/`; ghi vào `annotations/kg` hay `annotations/e2e_judge`; chạy `src.annotate label`.
+* Đoán nhãn mặc định (vd. mọi mục `yes`) cho nhanh. Không chắc thì theo tiêu chí: thiếu chi tiết chính → `no`.
+"""
+
+
+def ai_export(root: Path, size: int = 20, force: bool = False) -> dict[str, int]:
+    """Chia mọi mục thành batch cho AI (mỗi batch một file nguồn), không kèm role hay nhãn nào."""
+    d = root / AI_BATCHES
+    if d.exists() and any(d.glob("*.jsonl")) and not force:
+        raise AnnotateError(f"{d} đã có batch; --force để tạo lại (file trong {root / AI_LABELS} giữ nguyên)")
+    if size < 1:
+        raise AnnotateError("--size phải ≥ 1")
+    for old in d.glob("*.jsonl") if d.exists() else []:
+        old.unlink()
+    items = load_items(root)
+    batches: list[list[dict[str, Any]]] = []
+    for it in items:
+        if not batches or batches[-1][0]["file"] != it["file"] or len(batches[-1]) >= size:
+            batches.append([])
+        batches[-1].append(it)
+    for b, its in enumerate(batches, 1):
+        write_jsonl(d / f"b{b:03d}.jsonl",
+                    [{"batch": f"b{b:03d}", "task": it["task"], "file": it["file"], "idx": it["idx"], "key": it["key"],
+                      "kind": it["kind"], "criterion": CRITERIA[it["kind"]], "n_labels": it["n_labels"],
+                      **{k: it["row"].get(k) for k in AI_FIELDS[it["kind"]]}} for it in its])
+    (root / AI_DIR / "README.md").write_text(AI_README, encoding="utf-8")
+    return {"batches": len(batches), "items": len(items),
+            "kg": sum(it["task"] == "kg" for it in items), "e2e": sum(it["task"] == "e2e" for it in items)}
+
+
+def load_ai_labels(root: Path) -> tuple[dict[tuple[str, str, int], dict[str, Any]], list[str]]:
+    """Mọi nhãn AI trong annotations_ai/labels/*.jsonl, kèm danh sách lỗi định dạng (dòng trùng, thiếu trường...)."""
+    labels: dict[tuple[str, str, int], dict[str, Any]] = {}
+    errors = []
+    for p in sorted((root / AI_LABELS).glob("*.jsonl")) if (root / AI_LABELS).exists() else []:
+        for n, line in enumerate(open(p, encoding="utf-8"), 1):
+            if not line.strip():
+                continue
+            try:
+                r = json.loads(line)
+                k = (str(r["task"]), str(r["file"]), int(r["idx"]))
+                labs = [{"y": YES, "n": NO}.get(str(v).strip().lower(), str(v).strip().lower()) for v in r["labels"]]
+                r = {"task": k[0], "file": k[1], "idx": k[2], "key": str(r["key"]), "labels": labs,
+                     "annotator": str(r.get("annotator", "")).strip(), "_src": f"{p.name}:{n}"}
+            except (ValueError, KeyError, TypeError) as e:
+                errors.append(f"{p.name}:{n}: dòng hỏng ({type(e).__name__}: {e})")
+                continue
+            if k in labels:
+                errors.append(f"{p.name}:{n}: trùng mục {k} (đã có ở {labels[k]['_src']})")
+                continue
+            labels[k] = r
+    return labels, errors
+
+
+def ai_check(root: Path) -> dict[str, Any]:
+    items = load_items(root)
+    labels, errors = load_ai_labels(root)
+    known = {(it["task"], it["file"], it["idx"]): it for it in items}
+    for k, r in labels.items():
+        it = known.get(k)
+        if it is None:
+            errors.append(f"{r['_src']}: mục {k} không có trong bản gốc")
+        elif r["key"] != it["key"]:
+            errors.append(f"{r['_src']}: key {r['key']} khác bản gốc {it['key']}")
+        elif len(r["labels"]) != it["n_labels"] or any(v not in (YES, NO) for v in r["labels"]):
+            errors.append(f"{r['_src']}: cần {it['n_labels']} nhãn yes/no, có {r['labels']}")
+        if not r["annotator"]:
+            errors.append(f"{r['_src']}: thiếu annotator")
+    annotators = sorted({r["annotator"] for r in labels.values() if r["annotator"]})
+    if len(annotators) > 1:
+        errors.append(f"nhiều annotator khác nhau: {annotators} (mọi nhãn phải của cùng một mô hình)")
+    batch_of: dict[tuple[str, str, int], str] = {}
+    for p in sorted((root / AI_BATCHES).glob("*.jsonl")) if (root / AI_BATCHES).exists() else []:
+        for r in read_jsonl(p):
+            batch_of[(r["task"], r["file"], int(r["idx"]))] = p.stem
+    todo_batches = sorted({batch_of.get(k, "?") for k in known if k not in labels})
+    return {"items": len(items), "labeled": sum(k in labels for k in known), "errors": errors,
+            "annotators": annotators, "batches_left": todo_batches,
+            "yes_rate": {t: _rate([v for k, r in labels.items() if k[0] == t for v in r["labels"]])
+                         for t in ("kg", "e2e")}}
+
+
+def _rate(v: list[str]) -> float | None:
+    return round(sum(x == YES for x in v) / len(v), 3) if v else None
+
+
+def ai_merge(root: Path, allow_partial: bool = False) -> dict[str, Any]:
+    chk = ai_check(root)
+    if chk["errors"]:
+        raise AnnotateError("nhãn AI có lỗi, sửa trước khi ghép:\n  " + "\n  ".join(chk["errors"][:20]))
+    if not chk["annotators"]:
+        raise AnnotateError(f"chưa có nhãn AI nào trong {root / AI_LABELS}")
+    labels, _ = load_ai_labels(root)
+    res = _merge(root, lambda t, f, i: (labels.get((t, f, i)), "nhãn AI"), "ai_valid", "ai_verdicts",
+                 AI_OUT_KG, AI_OUT_E2E, allow_partial,
+                 "`ai-status` xem batch còn thiếu; `ai-merge --allow-partial` chỉ để thử",
+                 drop=("human_valid", "human_verdicts"),
+                 extra={"annotator": chk["annotators"][0], "annotator_type": "ai"})
+    res["annotator"] = chk["annotators"][0]
+    return res
 
 
 # ----------------------------------------------------------------------------- CLI
@@ -363,6 +522,12 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("status", help="tiến độ hai phần")
     pm = sub.add_parser("merge", help="ghép hai phần thành file NB17 đọc")
     pm.add_argument("--allow-partial", action="store_true")
+    pe = sub.add_parser("ai-export", help="(ĐX-38) chia mục thành batch cho AI chấm → annotations_ai/batches")
+    pe.add_argument("--size", type=int, default=20)
+    pe.add_argument("--force", action="store_true")
+    sub.add_parser("ai-status", help="(ĐX-38) tiến độ và kiểm định dạng nhãn AI")
+    pa = sub.add_parser("ai-merge", help="(ĐX-38) ghép nhãn AI → annotations_ai/kg, annotations_ai/e2e_judge")
+    pa.add_argument("--allow-partial", action="store_true")
     return p
 
 
@@ -383,6 +548,23 @@ def main(argv: list[str] | None = None) -> int:
         elif a.cmd == "status":
             for part, s in status(root).items():
                 print(f"{part}: KG {s['kg']['done']}/{s['kg']['total']}, E2E {s['e2e']['done']}/{s['e2e']['total']}")
+        elif a.cmd == "ai-export":
+            r = ai_export(root, a.size, a.force)
+            print(f"Đã tạo {r['batches']} batch ({r['items']} mục: KG {r['kg']}, E2E {r['e2e']}) trong "
+                  f"{root / AI_BATCHES}. Hướng dẫn cho AI: {root / AI_DIR / 'README.md'}")
+        elif a.cmd == "ai-status":
+            r = ai_check(root)
+            print(f"Nhãn AI: {r['labeled']}/{r['items']} mục; annotator: {r['annotators'] or '(chưa có)'}; "
+                  f"tỷ lệ yes KG {r['yes_rate']['kg']}, E2E {r['yes_rate']['e2e']}")
+            if r["batches_left"]:
+                print(f"Batch còn thiếu ({len(r['batches_left'])}): {' '.join(r['batches_left'])}")
+            for e in r["errors"]:
+                print(f"LỖI: {e}")
+            return 1 if r["errors"] else 0
+        elif a.cmd == "ai-merge":
+            r = ai_merge(root, a.allow_partial)
+            print(f"Đã ghi {r['files']} file ({r['rows']} dòng, annotator {r['annotator']}) vào {root / AI_OUT_KG} "
+                  f"và {root / AI_OUT_E2E}" + (f"; CÒN THIẾU {r['missing']} mục" if r["missing"] else "; đủ nhãn") + ".")
         else:
             r = merge(root, a.allow_partial)
             print(f"Đã ghi {r['files']} file ({r['rows']} dòng) vào {root / OUT_KG} và {root / OUT_E2E}"

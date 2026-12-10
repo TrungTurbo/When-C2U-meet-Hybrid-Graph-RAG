@@ -158,3 +158,84 @@ def test_merged_files_are_read_by_final_report(repo):
 def test_cli_status_and_missing_todo(tmp_path, capsys):
     assert an.main(["--root", str(tmp_path), "status"]) == 1
     assert "prepare" in capsys.readouterr().err
+
+
+# ----------------------------------------------------------------------------- AI chấm (ĐX-38)
+
+def _ai_answer(root: Path, annotator: str = "model-x", skip: int = 0, value: str = "yes") -> None:
+    """Giả lập AI: đọc từng batch, ghi file nhãn cùng tên (bỏ `skip` mục cuối của batch cuối)."""
+    batches = sorted((root / an.AI_BATCHES).glob("*.jsonl"))
+    for n, b in enumerate(batches):
+        rows = an.read_jsonl(b)
+        if n == len(batches) - 1 and skip:
+            rows = rows[:-skip]
+        an.write_jsonl(root / an.AI_LABELS / b.name,
+                       [{"task": r["task"], "file": r["file"], "idx": r["idx"], "key": r["key"],
+                         "labels": [value] * r["n_labels"], "annotator": annotator} for r in rows])
+
+
+def test_ai_export_covers_every_item_once_without_role(repo):
+    res = an.ai_export(repo, size=3)
+    rows = [r for b in sorted((repo / an.AI_BATCHES).glob("*.jsonl")) for r in an.read_jsonl(b)]
+    keys = [(r["task"], r["file"], r["idx"]) for r in rows]
+    assert len(keys) == len(set(keys)) == res["items"] == sum(map(len, KG.values())) + len(E2E)
+    assert all("role" not in r and "human_verdicts" not in r and "human_valid" not in r for r in rows)
+    assert all(len({r["file"] for r in an.read_jsonl(b)}) == 1 and len(an.read_jsonl(b)) <= 3
+               for b in (repo / an.AI_BATCHES).glob("*.jsonl"))
+    e2e = [r for r in rows if r["task"] == "e2e"]
+    assert all(r["n_labels"] == len(r["facts"]) and r["criterion"] == an.CRITERIA["e2e"] for r in e2e)
+    assert (repo / "annotations_ai/README.md").exists()
+    with pytest.raises(an.AnnotateError, match="đã có batch"):
+        an.ai_export(repo)
+
+
+def test_ai_merge_validates_and_never_touches_human_dirs(repo):
+    an.ai_export(repo, size=4)
+    _ai_answer(repo, skip=1)
+    chk = an.ai_check(repo)
+    assert not chk["errors"] and chk["labeled"] == chk["items"] - 1 and len(chk["batches_left"]) == 1
+    with pytest.raises(an.AnnotateError, match="còn 1 mục"):
+        an.ai_merge(repo)
+    _ai_answer(repo)
+    bad = repo / an.AI_LABELS / "b001.jsonl"
+    rows = an.read_jsonl(bad)
+    rows[0]["labels"] = ["maybe"]
+    rows[1]["annotator"] = "model-y"
+    an.write_jsonl(bad, rows)
+    errs = an.ai_check(repo)["errors"]
+    assert any("yes/no" in e for e in errs) and any("nhiều annotator" in e for e in errs)
+    with pytest.raises(an.AnnotateError, match="có lỗi"):
+        an.ai_merge(repo)
+    _ai_answer(repo, value="no")
+    res = an.ai_merge(repo)
+    assert res["missing"] == 0 and res["annotator"] == "model-x"
+    assert not (repo / "annotations/kg").exists() and not (repo / "annotations/e2e_judge").exists()
+    out = an.read_jsonl(repo / "annotations_ai/e2e_judge/sample_test.jsonl")
+    assert [r["judge_key"] for r in out] == [r["judge_key"] for r in E2E]
+    assert all(r["ai_verdicts"] == ["no"] * len(r["facts"]) and "human_verdicts" not in r
+               and r["annotator"] == "model-x" and r["annotator_type"] == "ai" for r in out)
+    kg = an.read_jsonl(repo / "annotations_ai/kg/triples_tofu.jsonl")
+    assert all(r["ai_valid"] == "no" and "human_valid" not in r for r in kg)
+
+
+def test_final_report_reports_ai_labels_separately(repo):
+    rep = pytest.importorskip("src.generate_final_report")
+    an.ai_export(repo)
+    _ai_answer(repo, annotator="model-x")
+    an.ai_merge(repo)
+    judged = repo / "e2e/judged"
+    judged.mkdir(parents=True)
+    an.write_jsonl(judged / "judgments_test_x.jsonl",
+                   [{"judge_key": r["judge_key"], "verdicts": ["yes"] * (len(r["facts"]) - 1) + ["no"]} for r in E2E])
+    agr = rep.annotation_agreement(repo, rep.Missing(False))   # chính thức: không có nhãn người vẫn chạy
+    assert agr["sources"] == ["ai"] and agr["e2e_judge"]["status"] == "absent" and agr["kg"]["status"] == "absent"
+    ai = agr["e2e_judge_ai"]
+    assert ai["status"] == "ok" and ai["annotator_type"] == "ai" and ai["annotators"] == ["model-x"]
+    assert "KHÔNG phải người" in ai["annotated_by"] and "KHÔNG phải" in agr["note"]
+    assert ai["agreement"] == pytest.approx(1 - len(E2E) / ai["n_facts"])
+    assert all(v["valid_rate"] == 1.0 for v in agr["kg_ai"]["files"].values())
+    # thiếu cả hai nguồn: chính thức thì dừng
+    import shutil
+    shutil.rmtree(repo / "annotations_ai")
+    with pytest.raises(FileNotFoundError):
+        rep.annotation_agreement(repo, rep.Missing(False))

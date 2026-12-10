@@ -23,6 +23,7 @@ ARTIFACT.json
 # Nhãn chấm tay (src.annotate) phải lên git, dù "kg/" ở trên chặn mọi thư mục tên kg
 !annotations/kg/
 !annotations/todo/kg/
+!annotations_ai/kg/
 # Output Kaggle tải về (results.zip, results (1).zip, ...)
 *.zip
 

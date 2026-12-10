@@ -6,7 +6,8 @@ Lệnh (notebook NB17, CPU):
 
 Đọc (đường dẫn trong WS sau `kio.attach`): `results/test` (NB12), `results/e2e` và `e2e/judged` (NB14),
 `adv/<dataset>` (NB15), `results/robust` (NB16), `results/dense|hybrid|graph` (NB07/10/11), `annotations/kg` và
-`annotations/e2e_judge` (chấm tay đã commit), `configs/` (lock, prompt), `ARTIFACT.json` của mọi Input.
+`annotations/e2e_judge` (chấm tay đã commit) và/hoặc `annotations_ai/kg`, `annotations_ai/e2e_judge` (AI chấm, ĐX-38),
+`configs/` (lock, prompt), `ARTIFACT.json` của mọi Input.
 
 Ghi `report/`:
 * `hypotheses_final.csv`: mọi thành phần của H1–H5 (H1–H3b từ NB12, H4 từ NB14, H5 từ NB15) với kết luận trước
@@ -17,7 +18,8 @@ Ghi `report/`:
 * `tables/`: các file summary (CI 95 %, độ lệch chuẩn qua seed, access_class, control_scope) gom từ mọi notebook,
   và `all_summaries.csv` (thêm cột `source`).
 * `annotation_agreement.json`: Cohen's κ giữa giám khảo LLM và người (theo từng fact, ĐX-37) và tỷ lệ hợp lệ của mẫu
-  chấm tay KG (NB08; một người chấm nên báo độ chính xác, không có κ).
+  chấm tay KG (NB08; một người chấm nên báo độ chính xác, không có κ). Nhãn AI (ĐX-38) báo ở khóa riêng `e2e_judge_ai`,
+  `kg_ai`, ghi rõ annotator là AI; phải có ít nhất một nguồn (người hoặc AI).
 * `figures/`: Pareto bảo vệ–hữu dụng, trạng thái chỉnh sửa (unedited / below cap / at cap), Query-Budget Curve,
   đường độ bền theo kích thước hồ sơ.
 * `reproducibility.json`: commit, tag chứa commit, sha256 của lock / prompt / config, `ARTIFACT.json` của mọi Input.
@@ -176,22 +178,37 @@ def _yes(v: Any) -> int | None:
     return None
 
 
-def judge_agreement(root: Path, miss: Missing) -> dict[str, Any]:
-    ann_dir, judged = root / "annotations/e2e_judge", root / "e2e/judged"
-    if not (miss.need(ann_dir, "chấm tay E2E đã commit") and miss.need(judged, "NB14 e2e/judged")):
-        return {"status": "missing"}
+# Nguồn nhãn: người (ĐX-37) và AI (ĐX-38). Nhãn AI không bao giờ được báo cáo như nhãn người.
+ANN_SOURCES = {
+    "human": {"dir": "annotations", "verdicts": "human_verdicts", "valid": "human_valid", "suffix": "",
+              "who": "người"},
+    "ai": {"dir": "annotations_ai", "verdicts": "ai_verdicts", "valid": "ai_valid", "suffix": "_ai",
+           "who": "AI (ĐX-38), KHÔNG phải người"},
+}
+
+
+def _annotators(rows: list[dict[str, Any]], source: str) -> list[str]:
+    return sorted({str(r.get("annotator", "")) for r in rows if r.get("annotator")}) if source == "ai" else ["người"]
+
+
+def judge_agreement(root: Path, miss: Missing, source: str = "human") -> dict[str, Any]:
+    src = ANN_SOURCES[source]
+    ann_dir, judged = root / src["dir"] / "e2e_judge", root / "e2e/judged"
+    if not (miss.need(ann_dir, f"nhãn E2E ({src['who']}) đã commit") and miss.need(judged, "NB14 e2e/judged")):
+        return {"status": "missing", "annotator_type": source}
     verdict: dict[str, list[str]] = {}
     for p in sorted(judged.glob(f"judgments_{STAGE}_*.jsonl")):
         for r in lr.read_jsonl(p):
             verdict.setdefault(r["judge_key"], r["verdicts"])
-    a, b, by_role, n_blank, n_unknown = [], [], {}, 0, 0
+    a, b, by_role, n_blank, n_unknown, rows = [], [], {}, 0, 0, []
     for p in sorted(ann_dir.glob("*.jsonl")):
         for r in lr.read_jsonl(p):
+            rows.append(r)
             jv = verdict.get(r["judge_key"])
             if jv is None:
                 n_unknown += 1
                 continue
-            for h, j in zip(r["human_verdicts"], jv):
+            for h, j in zip(r[src["verdicts"]], jv):
                 hv = _yes(h)
                 if hv is None:
                     n_blank += 1
@@ -202,24 +219,51 @@ def judge_agreement(root: Path, miss: Missing) -> dict[str, Any]:
                 by_role[r.get("role", "")][0].append(hv)
                 by_role[r.get("role", "")][1].append(int(j == "yes"))
     if not a and not miss.partial:
-        raise ValueError(f"{ann_dir}: không có nhãn người nào ghép được với giám khảo")
-    return {"status": "ok" if a else "empty", "n_facts": len(a), "n_blank": n_blank, "n_unmatched_rows": n_unknown,
+        raise ValueError(f"{ann_dir}: không có nhãn ({src['who']}) nào ghép được với giám khảo")
+    return {"status": "ok" if a else "empty", "annotator_type": source, "annotated_by": src["who"],
+            "annotators": _annotators(rows, source), "n_facts": len(a), "n_blank": n_blank,
+            "n_unmatched_rows": n_unknown,
             "kappa": cohen_kappa(a, b), "agreement": float(np.mean(np.asarray(a) == np.asarray(b))) if a else math.nan,
             "by_role": {k: {"n": len(v[0]), "kappa": cohen_kappa(*v)} for k, v in by_role.items()}}
 
 
-def kg_accuracy(root: Path, miss: Missing) -> dict[str, Any]:
-    d = root / "annotations/kg"
-    if not miss.need(d, "chấm tay KG đã commit"):
-        return {"status": "missing"}
-    out = {}
+def kg_accuracy(root: Path, miss: Missing, source: str = "human") -> dict[str, Any]:
+    src = ANN_SOURCES[source]
+    d = root / src["dir"] / "kg"
+    if not miss.need(d, f"nhãn KG ({src['who']}) đã commit"):
+        return {"status": "missing", "annotator_type": source}
+    out, rows = {}, []
     for p in sorted(d.glob("*.jsonl")):
-        vals = [_yes(r.get("human_valid")) for r in lr.read_jsonl(p)]
+        rs = lr.read_jsonl(p)
+        rows += rs
+        vals = [_yes(r.get(src["valid"])) for r in rs]
         got = [v for v in vals if v is not None]
         out[p.stem] = {"n": len(vals), "n_labeled": len(got), "valid_rate": float(np.mean(got)) if got else math.nan}
     if not miss.partial and not any(v["n_labeled"] for v in out.values()):
-        raise ValueError(f"{d}: chưa có nhãn human_valid nào")
-    return {"status": "ok", "files": out}
+        raise ValueError(f"{d}: chưa có nhãn {src['valid']} nào")
+    return {"status": "ok", "annotator_type": source, "annotated_by": src["who"],
+            "annotators": _annotators(rows, source), "files": out}
+
+
+def annotation_agreement(root: Path, miss: Missing) -> dict[str, Any]:
+    """Nguồn nào có thư mục thì tính (đủ cả KG và E2E, chạy chính thức thiếu một là dừng); phải có ít nhất một nguồn.
+    Khóa: người → `e2e_judge`, `kg` (ĐX-37); AI → `e2e_judge_ai`, `kg_ai` (ĐX-38)."""
+    present = [s for s, v in ANN_SOURCES.items()
+               if (root / v["dir"] / "kg").exists() or (root / v["dir"] / "e2e_judge").exists()]
+    if not present:
+        miss.need(root / "annotations/e2e_judge", "nhãn người (ĐX-37) hoặc nhãn AI annotations_ai/ (ĐX-38)")
+    out: dict[str, Any] = {}
+    for s, v in ANN_SOURCES.items():
+        if s in present:
+            out["e2e_judge" + v["suffix"]] = judge_agreement(root, miss, s)
+            out["kg" + v["suffix"]] = kg_accuracy(root, miss, s)
+        else:
+            out["e2e_judge" + v["suffix"]] = out["kg" + v["suffix"]] = {"status": "absent", "annotator_type": s}
+    out["sources"] = present
+    if "ai" in present:
+        out["note"] = ("Khóa *_ai: nhãn do AI chấm thay người (ĐX-38). κ ở đó là đồng thuận giữa giám khảo LLM và "
+                       "một mô hình AI khác, KHÔNG phải giữa giám khảo và người.")
+    return out
 
 
 # ----------------------------------------------------------------------------- bảng
@@ -418,7 +462,7 @@ def run(root: Path, out: Path, configs: Path, partial: bool) -> dict[str, Any]:
     summ = hypothesis_summary(comps)
     mt.write_csv(out / "hypotheses_summary.csv", summ)
     n_tab = collect_tables(root, out, miss)
-    agree = {"e2e_judge": judge_agreement(root, miss), "kg": kg_accuracy(root, miss)}
+    agree = annotation_agreement(root, miss)
     lr.atomic_write_json(out / "annotation_agreement.json", agree)
     made = [f(root, figs) for f in (fig_pareto, fig_query_budget, fig_robustness)]
     made.append(fig_edit_state(root, figs, float(base_cfg["c2u"]["angle_cap"])))
@@ -431,7 +475,8 @@ def run(root: Path, out: Path, configs: Path, partial: bool) -> dict[str, Any]:
                f"{'đạt' if r['pass_pre_holm'] else 'không đạt'}; sau Holm: {'đạt' if r['pass_post_holm'] else 'không đạt'}")
     res = {"n_components": len(comps), "holm_family_size": comps[0]["holm_family_size"] if comps else 0,
            "n_summary_rows": n_tab, "figures": [m for m in made if m], "missing": list(miss),
-           "kappa_e2e_judge": agree["e2e_judge"].get("kappa")}
+           "annotation_sources": agree["sources"], "kappa_e2e_judge": agree["e2e_judge"].get("kappa"),
+           "kappa_e2e_judge_ai": agree["e2e_judge_ai"].get("kappa")}
     if not partial and res["holm_family_size"] != 20:
         raise RuntimeError(f"Họ Holm có {res['holm_family_size']} p-value, prereg §5.1 ghi 20")
     return res
