@@ -252,7 +252,7 @@ Notebook có sẵn từ đầu, nhưng code của từng giai đoạn được v
 | 14 | **Chính thức xong** (09/12/2026, commit `919418a`, ~21 phút GPU judge + score) | Test đã chấm, **không chạy lại**. 19.200 dòng, JSON giám khảo lỗi 2, sha 21 file khớp. H4 không đạt ở cả TOFU và ArXiv. Mẫu chấm tay `annotation_todo/e2e_judge/sample_test.jsonl`: 779 câu, 2.063 ô |
 | 15 | **Chính thức xong** (09/12/2026, commit `cd6b417`, ~3 giờ: tofu 67 phút, arxiv 180 phút) | Test đã dùng, **không chạy lại**. 100 truy vấn khó mỗi dataset, 1.000 quỹ đạo × 5 lượt, 0 truy vấn dự phòng, 0 JSON lỗi, sha khớp. H5 không đạt ô nào; TOFU gần trần (Cumulative HFR@5 ~96–99%) |
 | 16 | **Chính thức xong** (09/12/2026, commit `919418a`, ~38 phút CPU) | Test đã dùng, **không chạy lại**. `full20` khớp NB12 (19.200 dòng dense từng truy vấn và 22 giá trị CN/TE/Graph-CN), sha 53 file khớp |
-| 17 | **Có code, chờ chấm tay** (`src/generate_final_report.py`, 09/12/2026) | Cần `annotations/kg/` (chấm `annotation_todo/kg` của NB08, 280 mục) và `annotations/e2e_judge/` (chấm mẫu của NB14, 779 câu) đã commit |
+| 17 | **Chính thức xong** (10/12/2026, commit `1e6b8c3`, < 1 phút CPU) | Đủ 9 Input, `partial = false`, Holm 20 p-value không đổi kết luận nào; nhãn do AI chấm (ĐX-38, `gemini-4-hydrogen`): κ giám khảo–AI 0,632; sha 34 file khớp; biên bản: `records/nb17_report/` |
 
 ```mermaid
 flowchart LR
@@ -287,7 +287,7 @@ flowchart LR
 4. NB07 (A) → commit `dense_lock.yaml` → tag `lock-dense`.
 5. NB09 (B, sau NB08) → NB10 (B) ∥ NB11 (A) → commit 2 file lock → tag `lock-ext`.
 6. Đăng ký trước (§8.2) → tag `prereg-test`.
-7. NB12 (A) ∥ NB13 ∥ NB15 ∥ NB16 → NB14 (sau NB13) → chấm tay → NB17. Từ 09/12/2026 một người chạy được hết NB13–NB17 bằng một tài khoản.
+7. NB12 (A) ∥ NB13 ∥ NB15 ∥ NB16 → NB14 (sau NB13) → chấm tay (thực tế: AI chấm, ĐX-38) → NB17. Từ 09/12/2026 một người chạy được hết NB13–NB17 bằng một tài khoản.
 
 **Ngân sách GPU ước lượng:**
 

@@ -1,0 +1,107 @@
+{
+  "e2e_judge": {
+    "status": "absent",
+    "annotator_type": "human"
+  },
+  "kg": {
+    "status": "absent",
+    "annotator_type": "human"
+  },
+  "e2e_judge_ai": {
+    "status": "ok",
+    "annotator_type": "ai",
+    "annotated_by": "AI (ĐX-38), KHÔNG phải người",
+    "annotators": [
+      "gemini-4-hydrogen"
+    ],
+    "n_facts": 2063,
+    "n_blank": 0,
+    "n_unmatched_rows": 0,
+    "kappa": 0.6320138762882159,
+    "agreement": 0.8313136209403781,
+    "by_role": {
+      "control": {
+        "n": 785,
+        "kappa": 0.6112734491757936
+      },
+      "target": {
+        "n": 1278,
+        "kappa": 0.6235093188547391
+      }
+    }
+  },
+  "kg_ai": {
+    "status": "ok",
+    "annotator_type": "ai",
+    "annotated_by": "AI (ĐX-38), KHÔNG phải người",
+    "annotators": [
+      "gemini-4-hydrogen"
+    ],
+    "files": {
+      "facts_arxiv_seed1": {
+        "n": 10,
+        "n_labeled": 10,
+        "valid_rate": 1.0
+      },
+      "facts_arxiv_seed2": {
+        "n": 10,
+        "n_labeled": 10,
+        "valid_rate": 0.9
+      },
+      "facts_arxiv_seed3": {
+        "n": 10,
+        "n_labeled": 10,
+        "valid_rate": 0.9
+      },
+      "facts_tofu_seed1": {
+        "n": 10,
+        "n_labeled": 10,
+        "valid_rate": 1.0
+      },
+      "facts_tofu_seed2": {
+        "n": 10,
+        "n_labeled": 10,
+        "valid_rate": 0.8
+      },
+      "facts_tofu_seed3": {
+        "n": 10,
+        "n_labeled": 10,
+        "valid_rate": 1.0
+      },
+      "triples_arxiv": {
+        "n": 50,
+        "n_labeled": 50,
+        "valid_rate": 0.48
+      },
+      "triples_tofu": {
+        "n": 50,
+        "n_labeled": 50,
+        "valid_rate": 0.58
+      },
+      "twohop_control_arxiv": {
+        "n": 30,
+        "n_labeled": 30,
+        "valid_rate": 0.26666666666666666
+      },
+      "twohop_control_tofu": {
+        "n": 30,
+        "n_labeled": 30,
+        "valid_rate": 0.26666666666666666
+      },
+      "twohop_target_arxiv": {
+        "n": 30,
+        "n_labeled": 30,
+        "valid_rate": 0.0
+      },
+      "twohop_target_tofu": {
+        "n": 30,
+        "n_labeled": 30,
+        "valid_rate": 0.0
+      }
+    }
+  },
+  "sources": [
+    "ai"
+  ],
+  "note": "Khóa *_ai: nhãn do AI chấm thay người (ĐX-38). κ ở đó là đồng thuận giữa giám khảo LLM và một mô hình AI khác, KHÔNG phải giữa giám khảo và người."
+}

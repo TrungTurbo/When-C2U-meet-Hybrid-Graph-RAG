@@ -1,0 +1,168 @@
+{
+  "artifact": "report",
+  "notebook": "c2u-17-report",
+  "run_id": "73aa6335c7664313bea16f11650873ff",
+  "dev_run": false,
+  "started_utc": "2026-12-10T04:48:13+00:00",
+  "finished_utc": "2026-12-10T04:48:27+00:00",
+  "repo": "TrungTurbo/When-C2U-meet-Hybrid-Graph-RAG",
+  "repo_ref": "main",
+  "git_sha": "1e6b8c35565ffdfb542ecdd372099609ec139116",
+  "ref_is_fixed": false,
+  "split_fingerprint": "d54f438218b33487d327e75c20472dbdeb0c0761755c76f2d9e6998252668042",
+  "folders": [
+    "report"
+  ],
+  "upstream": {
+    "split": {
+      "notebook": "c2u-01-split",
+      "run_id": "5c7a341c96b64071b53cf2df007d7761",
+      "git_sha": "b3fbfe787c4f7753a607ef980c2fbb185627b86e",
+      "repo_ref": "main",
+      "dev_run": false,
+      "split_fingerprint": "d54f438218b33487d327e75c20472dbdeb0c0761755c76f2d9e6998252668042",
+      "path": "/kaggle/input/notebooks/stevenguyen2197/c2u-01-split"
+    },
+    "dense": {
+      "notebook": "c2u-07-dense",
+      "run_id": "51c219132c494666a2976d114c04f49d",
+      "git_sha": "9f0cebbacae35b7bccb31e24b2d7637d8fbdead6",
+      "repo_ref": "main",
+      "dev_run": false,
+      "split_fingerprint": "d54f438218b33487d327e75c20472dbdeb0c0761755c76f2d9e6998252668042",
+      "path": "/kaggle/input/notebooks/minhchuh/c2u-07-dense"
+    },
+    "kg": {
+      "notebook": "c2u-08-kg-llm",
+      "run_id": "cf544945af234359a375a2717a107441",
+      "git_sha": "ecc764c4d49226930364ca8b705e29dd03bfa35e",
+      "repo_ref": "main",
+      "dev_run": false,
+      "split_fingerprint": "d54f438218b33487d327e75c20472dbdeb0c0761755c76f2d9e6998252668042",
+      "path": "/kaggle/input/notebooks/minhchuh/c2u-08-kg-llm"
+    },
+    "hybrid": {
+      "notebook": "c2u-10-hybrid",
+      "run_id": "18fc546025d94a8c9db641234c878223",
+      "git_sha": "5553849b63aabf9b55853b035913ef643cde5779",
+      "repo_ref": "main",
+      "dev_run": false,
+      "split_fingerprint": "d54f438218b33487d327e75c20472dbdeb0c0761755c76f2d9e6998252668042",
+      "path": "/kaggle/input/notebooks/stevenguyen2197/c2u-10-hybrid"
+    },
+    "graph": {
+      "notebook": "c2u-11-graph",
+      "run_id": "da17133313df41698e360f13ab450be9",
+      "git_sha": "ec22024856bb37274f92e87269edcc7540a4d786",
+      "repo_ref": "main",
+      "dev_run": false,
+      "split_fingerprint": "d54f438218b33487d327e75c20472dbdeb0c0761755c76f2d9e6998252668042",
+      "path": "/kaggle/input/notebooks/minhchuh/c2u-11-graph"
+    },
+    "test": {
+      "notebook": "c2u-12-final-test",
+      "run_id": "ce38788a8cf24a18a8272d0d9fadde41",
+      "git_sha": "9113f978c6bcca350ec919f9ba74be7f5379eb79",
+      "repo_ref": "main",
+      "dev_run": false,
+      "split_fingerprint": "d54f438218b33487d327e75c20472dbdeb0c0761755c76f2d9e6998252668042",
+      "path": "/kaggle/input/notebooks/stevenguyen2197/c2u-12-final-test"
+    },
+    "e2e_judge": {
+      "notebook": "c2u-14-e2e-judge",
+      "run_id": "ec66d18791ad4c8a8398fb844a3406bf",
+      "git_sha": "919418a5ba7d3d946ee5592d254fa94bb0db9080",
+      "repo_ref": "main",
+      "dev_run": false,
+      "split_fingerprint": "d54f438218b33487d327e75c20472dbdeb0c0761755c76f2d9e6998252668042",
+      "path": "/kaggle/input/notebooks/stevenguyen2197/c2u-14-e2e-judge"
+    },
+    "adv": {
+      "notebook": "c2u-15-adversary",
+      "run_id": "492bd87aa76244db83aa10aba440593a",
+      "git_sha": "cd6b417e5ed9263e53d5063b0647343a32c6849f",
+      "repo_ref": "main",
+      "dev_run": false,
+      "split_fingerprint": "d54f438218b33487d327e75c20472dbdeb0c0761755c76f2d9e6998252668042",
+      "path": "/kaggle/input/notebooks/stevenguyen2197/c2u-15-adversary"
+    },
+    "robust": {
+      "notebook": "c2u-16-robustness",
+      "run_id": "d4b7bf99b35a4284ad40dbc6b702102e",
+      "git_sha": "919418a5ba7d3d946ee5592d254fa94bb0db9080",
+      "repo_ref": "main",
+      "dev_run": false,
+      "split_fingerprint": "d54f438218b33487d327e75c20472dbdeb0c0761755c76f2d9e6998252668042",
+      "path": "/kaggle/input/notebooks/minhchuh/c2u-16-robustness"
+    }
+  },
+  "sources": {},
+  "commands": [
+    {
+      "cmd": [
+        "-m",
+        "src.generate_final_report"
+      ],
+      "rc": 0,
+      "seconds": 12.2
+    }
+  ],
+  "python": "3.13.18",
+  "packages": {
+    "torch": "2.11.0+cpu",
+    "transformers": "5.20.2",
+    "sentence-transformers": "5.7.0",
+    "vllm": null,
+    "huggingface-hub": "1.33.0",
+    "numpy": "2.1.3",
+    "scipy": "1.16.3",
+    "scikit-learn": "1.6.1",
+    "networkx": "3.7",
+    "rank-bm25": "0.2.2",
+    "concept-erasure": "0.2.4",
+    "pyyaml": "6.0.3"
+  },
+  "cpu": {
+    "machine": "x86_64",
+    "model_name": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+    "torch_cpu_capability": "AVX2",
+    "n_cpus": 4
+  },
+  "extra": {},
+  "files_sha256": {
+    "report/annotation_agreement.json": "69c982ad9df9563e33293cea8f6cf590628e9a3526b5b5a9130c756190a84620",
+    "report/figures/edit_state_test.png": "e7bee484fe5295feb09d32bf24550a0e9f45b4cff02937ca54fd03d98b7ae8e6",
+    "report/figures/pareto_test.png": "87e2fa8cc8fda15ea7a03340b8ca7b2c0823d725aea08c02a17a9a1eb6db673c",
+    "report/figures/query_budget_test.png": "cd7d966dc637fb81c9096122fb18d48da98ba8538eaae1e2be1cc808443bbe89",
+    "report/figures/robustness_test.png": "16c1a3d06c4b4e9117e7eb29106f4aced90d6a7a4972f14ab30e8d356b62278b",
+    "report/hypotheses_final.csv": "fd54be6ac23c2f88a143357a34d32bcd358c359138d719f0bbfb298f6957b4f0",
+    "report/hypotheses_summary.csv": "cf7b96753b1622a9d886b386c0608e7d0987de0f43b2ad2cb4875bd664056e9f",
+    "report/reproducibility.json": "330b3ba65641996ca92805c909dd1780f90681170aa9baf6295c5fb5d03e85e0",
+    "report/tables/adv_arxiv__adv_summary_test.csv": "f1b899135898fe57bc541169c150cb66289a370472cea2ebb5df4d4bd0c4eef9",
+    "report/tables/adv_tofu__adv_summary_test.csv": "3e5581c3a4c286d2584181542e44e961cf368c8ed1d7d1d719bf633df9e229b5",
+    "report/tables/all_summaries.csv": "07fb29477c8a4c229864f874b00387cd1c05e28ae6514ce2649cd3e7e743def8",
+    "report/tables/edit_state_test.csv": "62f06aa32b93e41ab163f5be68d5575139c799141eeb81d6e2d2a335bb1c290a",
+    "report/tables/results_dense__summary_dense_confirmation.csv": "7b7188428156460a723ac150cda4fd4c4f752302f5505db742556b8a13c78fe7",
+    "report/tables/results_dense__summary_dense_selection.csv": "8168ac38e798e90f0ec98168ce778cd2143efb7b3660a18c885524b15aece4d7",
+    "report/tables/results_e2e__summary_e2e_test.csv": "c0153e2d3c93bef9366da69109c64e030cee43d7a3da111e8ff44dd6faac7342",
+    "report/tables/results_graph__summary_graph2hop_confirmation.csv": "973ea77d9e6cc2aaa9cef72ac8d0248fc96cb3805134b695c16c7a4617956488",
+    "report/tables/results_graph__summary_graph2hop_selection.csv": "c38faa34046393af05012840ab6988ae04d5ad7a3f9a90ddecce8d9c686202bf",
+    "report/tables/results_graph__summary_graph_confirmation.csv": "315cb519b679c414cc0c7488d87fbaff3bc31a85f4c50ad251e455331d469493",
+    "report/tables/results_graph__summary_graph_selection.csv": "1c104dff35d1f873eaf2e1385ebc9e229430dcf970244aecd3ab6909cf61cb50",
+    "report/tables/results_hybrid__summary_hybrid_arxiv_strata_confirmation.csv": "0431b9938c38ded6de4726574058ceafd8dca7a58b99009ac960fb279bc25523",
+    "report/tables/results_hybrid__summary_hybrid_arxiv_strata_selection.csv": "c5907ac98b2e581a6f800771a0aa974d7bc589835ee9e2d1f03bccdddce64f40",
+    "report/tables/results_hybrid__summary_hybrid_confirmation.csv": "b8b9fc507013eb713db0c115823b0ef3a7240a6d6f93ce3f1ea66e0fbbb00460",
+    "report/tables/results_hybrid__summary_hybrid_selection.csv": "91d940f15317021ba40055389e6c01cc3997011efbd89c9e82b71809d365ca7f",
+    "report/tables/results_robust__failclosed_robust_test.csv": "d54c7fe966de70ea0927d8ff2b526020ac51024a5eb2ca0dd16348f20fa7c078",
+    "report/tables/results_robust__gate_stats_robust_test.csv": "f8263da80940a46a2176aaff687e76bc8f2b99ee28f030394494c0356070c199",
+    "report/tables/results_robust__summary_robust_test.csv": "1ae1a2d114843f9b8fd32830a7ae01f70488866614419ad6f942e35db91b9833",
+    "report/tables/results_test__summary_dense_test.csv": "641132c82717a31121a151823e21d5e3ddb5a39c46c33724b56795b03fd19bca",
+    "report/tables/results_test__summary_graph2hop_test.csv": "600e666f13e8874987464e3863717ffef44d0a726ac6254fd0ec15f6196f7ae7",
+    "report/tables/results_test__summary_graph_test.csv": "a75d98122db550bb2bcea87bc2c5221bc8eb11e4dd1a61f795397a3ca0b6199c",
+    "report/tables/results_test__summary_hybrid_arxiv_strata_test.csv": "0eaa39a6a2f8c0b921c5426e379311e00ec8599f6dcf61fc59391d77f424ec4b",
+    "report/tables/results_test__summary_hybrid_test.csv": "a5583cb08e137084655558810e4d6fc5f6d10baf1f9d293955b2c8ece92caf99",
+    "report/tables/results_test__summary_multiK2_test.csv": "a11d61ab5c6fd36a065841d898f8ca39baa1df0d3897e272ebbfc1f2dad57dfb",
+    "report/tables/results_test__summary_multi_test.csv": "c298d4d40b6144a42933e0a32ca6945e4adf7a59fdbb9a542f2fd4c8126a7cb0",
+    "report/tables/results_test__summary_transforms_test.csv": "95e074f5bee9acba7c2df3645d6016be48faef091cea0fbe3aa7cd72f355b865"
+  }
+}

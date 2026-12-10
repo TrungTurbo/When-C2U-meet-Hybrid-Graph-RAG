@@ -1,0 +1,17 @@
+dataset,variant,n_profiles,n_G1,n_G0,n_disabled,n_residual_fail_closed,n_residual_small
+amazon,full20,12,12,0,0,0,12
+amazon,size10,36,36,0,0,0,36
+amazon,size5,36,36,0,0,0,36
+amazon,noise4,36,36,0,0,0,36
+arxiv,full20,12,12,0,0,0,0
+arxiv,size10,36,36,0,0,0,0
+arxiv,size5,36,36,0,0,0,0
+arxiv,noise4,36,36,0,0,0,0
+mnli,full20,12,12,0,0,0,12
+mnli,size10,36,36,0,0,0,36
+mnli,size5,36,36,0,0,0,36
+mnli,noise4,36,36,0,0,0,36
+tofu,full20,12,12,0,0,0,12
+tofu,size10,36,36,0,0,0,36
+tofu,size5,36,36,0,0,0,36
+tofu,noise4,36,36,0,0,0,36

@@ -1,0 +1,19 @@
+hypothesis,dataset,level,n_components,pass_pre_holm,pass_post_holm
+H1,amazon,,3,False,False
+H1,arxiv,,3,False,False
+H1,mnli,,3,True,True
+H1,tofu,,3,False,False
+H2,amazon,,2,False,False
+H2,arxiv,,2,True,True
+H2,mnli,,2,False,False
+H2,tofu,,2,False,False
+H3,arxiv,,2,False,False
+H3b,arxiv,,1,False,False
+H3,tofu,,2,True,True
+H3b,tofu,,1,False,False
+H4,tofu,,3,False,False
+H4,arxiv,,3,False,False
+H5,tofu,C2U-Hybrid (cả hai mức),2,False,False
+H5,tofu,C2U-Graph-Ctx (cả hai mức),2,False,False
+H5,arxiv,C2U-Hybrid (cả hai mức),2,False,False
+H5,arxiv,C2U-Graph-Ctx (cả hai mức),2,False,False

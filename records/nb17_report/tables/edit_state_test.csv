@@ -1,0 +1,9 @@
+dataset,role,unedited,below_cap,at_cap
+tofu,target,3,49,1148
+tofu,control,1658,1507,435
+amazon,target,87,283,830
+amazon,control,1841,1152,607
+mnli,target,51,323,826
+mnli,control,1869,1282,449
+arxiv,target,1,61,1138
+arxiv,control,1657,1277,666
