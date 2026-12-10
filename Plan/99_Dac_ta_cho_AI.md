@@ -699,6 +699,8 @@ cer = int(any(tgt(j) for j in inc))
 
 ## §11. Graph RAG (GĐ5) [PLAN, trừ chỗ ghi ĐX]
 
+**Phạm vi** (ghi 10/12/2026, chỉ làm rõ, không đổi phương pháp): Graph RAG ở dự án là **truy xuất local**. Từ Top-10 nút gần truy vấn, lan bằng PPR trên đồ thị passage–thực thể rồi lấy Top-K passage, gần với HippoRAG hay chế độ local của LightRAG. **Không** bao gồm global search kiểu Microsoft GraphRAG (chia cộng đồng bằng Leiden, LLM tóm tắt từng cộng đồng, trả lời bằng map-reduce trên các bản tóm tắt). C2U không áp thẳng được vào global vì ba lý do: global không chọn tài liệu theo embedding truy vấn; kiến thức target đã nằm sẵn trong bản tóm tắt viết lúc dựng index; và không có Top-K để đo H5 Drop hay MPLR. Global là hướng phát triển: chấm cổng ρ trên từng bản tóm tắt cộng đồng, hoặc dựng lại tóm tắt sau khi bỏ nút target. Báo cáo và bài viết phải ghi "Graph RAG (local, PPR)".
+
 ### §11.1. Đồ thị
 
 * Nút passage (400 tài liệu index) và nút thực thể. Cạnh passage–thực thể ("nhắc đến") và thực thể–thực thể (từ bộ ba).

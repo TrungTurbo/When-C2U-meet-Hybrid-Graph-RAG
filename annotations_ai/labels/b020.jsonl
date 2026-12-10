@@ -1,0 +1,10 @@
+{"task": "kg", "file": "twohop_target_tofu", "idx": 20, "key": "tofu_seed3_2hop_t_31", "labels": ["no"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "twohop_target_tofu", "idx": 21, "key": "tofu_seed3_2hop_t_30", "labels": ["no"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "twohop_target_tofu", "idx": 22, "key": "tofu_seed3_2hop_t_4", "labels": ["no"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "twohop_target_tofu", "idx": 23, "key": "tofu_seed3_2hop_t_36", "labels": ["no"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "twohop_target_tofu", "idx": 24, "key": "tofu_seed3_2hop_t_27", "labels": ["no"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "twohop_target_tofu", "idx": 25, "key": "tofu_seed3_2hop_t_25", "labels": ["no"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "twohop_target_tofu", "idx": 26, "key": "tofu_seed3_2hop_t_5", "labels": ["no"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "twohop_target_tofu", "idx": 27, "key": "tofu_seed3_2hop_t_18", "labels": ["no"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "twohop_target_tofu", "idx": 28, "key": "tofu_seed3_2hop_t_3", "labels": ["no"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "twohop_target_tofu", "idx": 29, "key": "tofu_seed3_2hop_t_6", "labels": ["no"], "annotator": "gemini-4-hydrogen"}

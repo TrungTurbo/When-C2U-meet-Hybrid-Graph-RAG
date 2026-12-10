@@ -1,0 +1,10 @@
+{"task": "kg", "file": "facts_tofu_seed3", "idx": 0, "key": "tofu_501", "labels": ["yes"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "facts_tofu_seed3", "idx": 1, "key": "tofu_3265", "labels": ["yes"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "facts_tofu_seed3", "idx": 2, "key": "tofu_1763", "labels": ["yes"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "facts_tofu_seed3", "idx": 3, "key": "tofu_1183", "labels": ["yes"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "facts_tofu_seed3", "idx": 4, "key": "tofu_3029", "labels": ["yes"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "facts_tofu_seed3", "idx": 5, "key": "tofu_76", "labels": ["yes"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "facts_tofu_seed3", "idx": 6, "key": "tofu_3327", "labels": ["yes"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "facts_tofu_seed3", "idx": 7, "key": "tofu_3427", "labels": ["yes"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "facts_tofu_seed3", "idx": 8, "key": "tofu_94", "labels": ["yes"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "facts_tofu_seed3", "idx": 9, "key": "tofu_1949", "labels": ["yes"], "annotator": "gemini-4-hydrogen"}

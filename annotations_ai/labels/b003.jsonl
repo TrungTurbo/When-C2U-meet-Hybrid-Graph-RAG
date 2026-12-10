@@ -1,0 +1,10 @@
+{"task": "kg", "file": "facts_arxiv_seed3", "idx": 0, "key": "arxiv_2407.05775", "labels": ["yes"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "facts_arxiv_seed3", "idx": 1, "key": "arxiv_2608.00515", "labels": ["yes"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "facts_arxiv_seed3", "idx": 2, "key": "arxiv_1712.08062", "labels": ["yes"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "facts_arxiv_seed3", "idx": 3, "key": "arxiv_2005.10484", "labels": ["no"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "facts_arxiv_seed3", "idx": 4, "key": "arxiv_2207.06819", "labels": ["yes"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "facts_arxiv_seed3", "idx": 5, "key": "arxiv_2611.31744", "labels": ["yes"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "facts_arxiv_seed3", "idx": 6, "key": "arxiv_2509.16870", "labels": ["yes"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "facts_arxiv_seed3", "idx": 7, "key": "arxiv_2208.14127", "labels": ["yes"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "facts_arxiv_seed3", "idx": 8, "key": "arxiv_1806.01246", "labels": ["yes"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "facts_arxiv_seed3", "idx": 9, "key": "arxiv_2311.10960", "labels": ["yes"], "annotator": "gemini-4-hydrogen"}

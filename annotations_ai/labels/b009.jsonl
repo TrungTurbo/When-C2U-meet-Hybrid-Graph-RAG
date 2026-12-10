@@ -1,0 +1,10 @@
+{"task": "kg", "file": "triples_arxiv", "idx": 40, "key": "arxiv_2503.24069", "labels": ["no"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "triples_arxiv", "idx": 41, "key": "arxiv_2601.00953", "labels": ["no"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "triples_arxiv", "idx": 42, "key": "arxiv_1802.04272", "labels": ["yes"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "triples_arxiv", "idx": 43, "key": "arxiv_1411.6843", "labels": ["no"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "triples_arxiv", "idx": 44, "key": "arxiv_2607.00887", "labels": ["no"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "triples_arxiv", "idx": 45, "key": "arxiv_2607.00887", "labels": ["yes"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "triples_arxiv", "idx": 46, "key": "arxiv_2508.21208", "labels": ["yes"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "triples_arxiv", "idx": 47, "key": "arxiv_2006.16772", "labels": ["yes"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "triples_arxiv", "idx": 48, "key": "arxiv_1712.04225", "labels": ["no"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "triples_arxiv", "idx": 49, "key": "arxiv_1604.01805", "labels": ["yes"], "annotator": "gemini-4-hydrogen"}

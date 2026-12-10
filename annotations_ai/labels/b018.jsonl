@@ -1,0 +1,10 @@
+{"task": "kg", "file": "twohop_target_arxiv", "idx": 20, "key": "arxiv_seed2_2hop_t_14", "labels": ["no"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "twohop_target_arxiv", "idx": 21, "key": "arxiv_seed3_2hop_t_42", "labels": ["no"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "twohop_target_arxiv", "idx": 22, "key": "arxiv_seed3_2hop_t_15", "labels": ["no"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "twohop_target_arxiv", "idx": 23, "key": "arxiv_seed3_2hop_t_35", "labels": ["no"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "twohop_target_arxiv", "idx": 24, "key": "arxiv_seed3_2hop_t_1", "labels": ["no"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "twohop_target_arxiv", "idx": 25, "key": "arxiv_seed3_2hop_t_36", "labels": ["no"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "twohop_target_arxiv", "idx": 26, "key": "arxiv_seed3_2hop_t_39", "labels": ["no"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "twohop_target_arxiv", "idx": 27, "key": "arxiv_seed3_2hop_t_25", "labels": ["no"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "twohop_target_arxiv", "idx": 28, "key": "arxiv_seed3_2hop_t_45", "labels": ["no"], "annotator": "gemini-4-hydrogen"}
+{"task": "kg", "file": "twohop_target_arxiv", "idx": 29, "key": "arxiv_seed3_2hop_t_40", "labels": ["no"], "annotator": "gemini-4-hydrogen"}

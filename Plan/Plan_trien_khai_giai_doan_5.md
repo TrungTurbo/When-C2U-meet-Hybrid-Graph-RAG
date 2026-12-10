@@ -14,6 +14,7 @@
 * **Mục tiêu:** nâng C2U thành **bộ điều phối bảo mật đa kênh**, xử lý hai giới hạn khi triển khai:
   1. Rò rỉ từ khóa trên **Hybrid RAG** (Dense + BM25).
   2. Rò rỉ lan truyền đa bước trên **Graph RAG**.
+* **Phạm vi Graph RAG** (ghi 10/12/2026): chỉ làm **truy xuất local**, tức PPR từ các nút gần truy vấn rồi lấy Top-K passage. **Không** làm global search dùng tóm tắt cộng đồng kiểu Microsoft GraphRAG. Lý do và hướng mở rộng ghi ở `99_Dac_ta_cho_AI.md` §11. Khi viết bài phải ghi "Graph RAG (local, PPR)".
 * **Nguyên tắc bất biến:**
   * Không huấn luyện lại encoder.
   * Không đánh chỉ mục lại kho vector/BM25.
