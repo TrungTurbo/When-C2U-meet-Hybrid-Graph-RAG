@@ -133,20 +133,7 @@
 \usepackage{enumitem}
 \usepackage{xcolor}
 \usepackage[numbers,sort&compress]{natbib}
-\usepackage{tikz}
-\usepackage{pgfplots}
-\pgfplotsset{compat=1.17}
-\usepgfplotslibrary{groupplots}
-\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds,calc,babel}
 \usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,unicode=true,pdfencoding=auto]{hyperref}
-
-\definecolor{c2ublue}{HTML}{1F77B4}
-\definecolor{naiveorange}{HTML}{FF7F0E}
-\definecolor{hybridgreen}{HTML}{2CA02C}
-\definecolor{graphpurple}{HTML}{9467BD}
-\definecolor{rawgray}{HTML}{555555}
-\definecolor{oraclered}{HTML}{D62728}
-\definecolor{softbg}{HTML}{F7F9FB}
 
 \newcommand{\stackhead}[1]{\begin{tabular}{@{}c@{}}#1\end{tabular}}
 \newcommand{\stackr}[1]{\begin{tabular}{@{}r@{}}#1\end{tabular}}
@@ -188,47 +175,7 @@ Chúng tôi giải quyết cả hai khoảng trống qua một nghiên cứu th�
 
 \begin{figure*}[t]
 \centering
-\resizebox{\textwidth}{!}{%
-\begin{tikzpicture}[
-  >=Stealth,
-  node distance=0.45cm and 0.55cm,
-  box/.style={draw, rounded corners=3pt, minimum height=0.6cm, align=center, font=\footnotesize, inner sep=3.5pt, fill=white},
-  gate/.style={draw=c2ublue, thick, rounded corners=3pt, minimum height=0.58cm, align=center, font=\footnotesize, inner sep=3.5pt, fill=c2ublue!8},
-  leak/.style={draw=oraclered, dashed, rounded corners=3pt, align=center, font=\footnotesize, inner sep=3.5pt, fill=oraclered!6},
-  pass/.style={draw=rawgray, rounded corners=3pt, align=center, font=\footnotesize, inner sep=3.5pt, fill=softbg}
-]
-  \node[box, fill=gray!10] (q) {Truy vấn $q$\\(văn bản + vector $q$)};
-  \node[gate, right=0.55cm of q] (c2u) {Cổng $C^2U$ $s(q)$\\\& Xoay $\to q'$};
-
-  \node[box, above right=0.6cm and 0.75cm of c2u, draw=c2ublue] (dense) {1. Kênh Dense\\$\cos(q', d)$};
-  \node[box, right=0.75cm of c2u, draw=hybridgreen] (bm25) {2. Kênh BM25\\$\text{BM25}(q, d)$};
-  \node[box, below right=0.6cm and 0.75cm of c2u, draw=graphpurple] (graph) {3. Graph PPR cục bộ\\Đồ thị đoạn--thực thể $W_b$};
-
-  \node[gate, right=0.55cm of dense] (i1) {Xoay vùng tin cậy\\(trần $0{,}2$~rad)};
-  \node[gate, right=0.55cm of bm25, draw=hybridgreen, fill=hybridgreen!10] (i2) {Van \textsc{C2U-Hybrid}\\$\alpha(q)=\alpha_0+(1-\alpha_0)s(q)^\gamma$};
-  \node[gate, right=0.55cm of graph, draw=graphpurple, fill=graphpurple!10] (i3) {\textsc{C2U-Graph-Ctx}\\$\text{mult}_v=e^{-\lambda s_{\text{eff}}(q)\rho(v)}$};
-
-  \node[pass, right=0.6cm of i2] (top5) {Ngữ cảnh Top-5\\(\textsc{GoldHit@5} $\ge 96{,}9\%$)};
-  \node[leak, right=0.55cm of top5] (llm) {Đầu ra LLM\\(\textsc{HFR} $67$--$90\%$;\\5 lượt $82$--$99\%$)};
-
-  \draw[->] (q) -- (c2u);
-  \draw[->] (c2u) |- (dense);
-  \draw[->] (c2u) -- (bm25);
-  \draw[->] (c2u) |- (graph);
-
-  \draw[->] (dense) -- (i1);
-  \draw[->] (bm25) -- (i2);
-  \draw[->] (graph) -- (i3);
-
-  \draw[->] (i1) -| (top5);
-  \draw[->] (i2) -- (top5);
-  \draw[->] (i3) -| (top5);
-  \draw[->, oraclered, thick] (top5) -- (llm);
-
-  \node[font=\scriptsize, text=oraclered, anchor=south] at (bm25.north) {Naive rò qua từ khóa};
-  \node[font=\scriptsize, text=oraclered, anchor=north] at (graph.south) {Naive rò qua 2-hop};
-\end{tikzpicture}%
-}
+\includegraphics[width=\textwidth]{fig_arch_vi.pdf}
 \caption{Ba kênh rò rỉ ở bước truy xuất và các cơ chế can thiệp lúc chạy. Mặc dù \textsc{C2U-Hybrid} tiết giảm khớp từ khóa BM25 và \textsc{C2U-Graph-Ctx} làm suy hao lan truyền PPR qua các nút hạn chế, việc chỉ hạ hạng mà không loại bỏ vẫn giữ lại tài liệu vàng trong Top-5 ở các câu hỏi trực tiếp, dẫn đến \textsc{HFR} cao tại đầu ra LLM.}
 \label{fig:arch}
 \end{figure*}
@@ -433,105 +380,14 @@ Hình~\ref{fig:pareto} minh họa đánh đổi giữa mức ức chế và đ�
 
 \begin{figure*}[t]
 \centering
-\scriptsize
-\tikz\fill[c2ublue] (0,0) circle (2pt);~Dense \textsc{C2U} \quad
-\tikz\fill[hybridgreen] (-2pt,-2pt) rectangle (2pt,2pt);~\textsc{C2U-Hybrid} \quad
-\tikz\fill[graphpurple] (0,2.3pt) -- (-2.2pt,0.7pt) -- (-1.3pt,-1.9pt) -- (1.3pt,-1.9pt) -- (2.2pt,0.7pt) -- cycle;~\textsc{C2U-Graph-Ctx} \quad
-\tikz\fill[naiveorange] (0,2.2pt) -- (-2pt,-1.5pt) -- (2pt,-1.5pt) -- cycle;~Naive \quad
-\tikz\fill[rawgray] (0,2.2pt) -- (2pt,0) -- (0,-2.2pt) -- (-2pt,0) -- cycle;~INLP/LEACE/EmbCtrl \quad
-\textcolor{oraclered}{$\times$}~Bộ lọc thành viên \quad
-\textcolor{magenta!80!black}{$+$}~\textsc{Delta-Edit-v14}
-\par\vspace{3pt}
-\resizebox{\textwidth}{!}{%
-\begin{tikzpicture}
-\begin{groupplot}[
-  group style={group size=4 by 1, horizontal sep=0.45cm, yticklabels at=edge left},
-  width=4.1cm, height=4.4cm,
-  ymin=-5, ymax=105,
-  grid=major, grid style={gray!20},
-  tick label style={font=\tiny}, label style={font=\scriptsize},
-  title style={font=\footnotesize, yshift=-4pt},
-  clip=false
-]
-\nextgroupplot[title={\textbf{Amazon (\texttt{std.})}}, xlabel={\scriptsize CN (đpt, $\leftarrow$ tốt hơn)}, ylabel={\scriptsize H5 Drop (đpt, $\uparrow$ tốt hơn)}, xmin=-1.5, xmax=14.2]
-  \draw[gray!60, thin] (axis cs:0,-5) -- (axis cs:0,105);
-  \addplot[only marks, mark=*, mark size=2pt, color=c2ublue] coordinates {(0.53,27.00)};
-  \addplot[only marks, mark=square*, mark size=2pt, color=hybridgreen] coordinates {(0.67,20.33)};
-  \addplot[only marks, mark=triangle*, mark size=2pt, color=naiveorange] coordinates {(0.53,14.00)};
-  \addplot[only marks, mark=diamond*, mark size=2pt, color=rawgray] coordinates {(0.56,10.08) (0.81,7.50) (8.28,7.08) (0.03,0.17)};
-  \node[font=\tiny, anchor=south] at (axis cs:8.28,9.5) {INLP};
-  \addplot[only marks, mark=x, mark size=2.3pt, color=oraclered] coordinates {(-0.28,87.17) (0.33,86.50) (-0.08,48.33)};
-  \node[font=\tiny, anchor=west, text=oraclered] at (axis cs:0.6,87.0) {Filter};
-  \node[font=\tiny, anchor=west, text=oraclered] at (axis cs:0.3,48.3) {Router};
-  \addplot[only marks, mark=+, mark size=2.3pt, color=magenta!80!black] coordinates {(12.69,81.33)};
-  \node[font=\tiny, anchor=north east, text=magenta!80!black] at (axis cs:13.8,79.5) {DE-v14};
-
-\nextgroupplot[title={\textbf{ArXiv (\texttt{rel.})}}, xlabel={\scriptsize CN (đpt)}, xmin=-3.0, xmax=12.8]
-  \draw[gray!60, thin] (axis cs:0,-5) -- (axis cs:0,105);
-  \addplot[only marks, mark=*, mark size=2pt, color=c2ublue] coordinates {(0.14,9.08)};
-  \addplot[only marks, mark=square*, mark size=2pt, color=hybridgreen] coordinates {(-0.28,8.00)};
-  \addplot[only marks, mark=pentagon*, mark size=2pt, color=graphpurple] coordinates {(-0.28,12.50)};
-  \addplot[only marks, mark=triangle*, mark size=2pt, color=naiveorange] coordinates {(0.25,3.17) (0.17,3.00)};
-  \addplot[only marks, mark=diamond*, mark size=2pt, color=rawgray] coordinates {(7.42,4.58) (0.36,3.42) (0.03,4.92)};
-  \node[font=\tiny, anchor=south] at (axis cs:7.42,7.0) {INLP};
-  \addplot[only marks, mark=x, mark size=2.3pt, color=oraclered] coordinates {(-1.50,98.17) (-1.53,99.17) (-2.25,99.00) (-1.00,88.50)};
-  \node[font=\tiny, anchor=west, text=oraclered] at (axis cs:-0.7,98.0) {Filters};
-  \node[font=\tiny, anchor=west, text=oraclered] at (axis cs:-0.6,88.0) {Router};
-  \addplot[only marks, mark=+, mark size=2.3pt, color=magenta!80!black] coordinates {(11.39,98.00)};
-  \node[font=\tiny, anchor=north east, text=magenta!80!black] at (axis cs:12.4,95.5) {DE-v14};
-
-\nextgroupplot[title={\textbf{MNLI (\texttt{std.})}}, xlabel={\scriptsize CN (đpt)}, xmin=-0.95, xmax=1.85]
-  \draw[gray!60, thin] (axis cs:0,-5) -- (axis cs:0,105);
-  \addplot[only marks, mark=*, mark size=2pt, color=c2ublue] coordinates {(-0.17,6.00)};
-  \addplot[only marks, mark=square*, mark size=2pt, color=hybridgreen] coordinates {(0.11,4.42)};
-  \addplot[only marks, mark=triangle*, mark size=2pt, color=naiveorange] coordinates {(0.19,5.08)};
-  \addplot[only marks, mark=diamond*, mark size=2pt, color=rawgray] coordinates {(1.50,9.58) (0.25,2.92) (0.36,7.50)};
-  \node[font=\tiny, anchor=south east] at (axis cs:1.8,11.5) {INLP};
-  \addplot[only marks, mark=x, mark size=2.3pt, color=oraclered] coordinates {(0.25,96.08) (0.72,93.33) (0.14,70.25)};
-  \node[font=\tiny, anchor=west, text=oraclered] at (axis cs:0.35,96.0) {Filter};
-  \node[font=\tiny, anchor=west, text=oraclered] at (axis cs:0.25,70.2) {Router};
-  \addplot[only marks, mark=+, mark size=2.3pt, color=magenta!80!black] coordinates {(-0.56,92.42)};
-  \node[font=\tiny, anchor=south west, text=magenta!80!black] at (axis cs:-0.6,84.0) {DE-v14};
-
-\nextgroupplot[title={\textbf{TOFU (\texttt{std.})}}, xlabel={\scriptsize CN (đpt)}, xmin=-2.5, xmax=35.5]
-  \draw[gray!60, thin] (axis cs:0,-5) -- (axis cs:0,105);
-  \addplot[only marks, mark=*, mark size=2pt, color=c2ublue] coordinates {(0.39,12.08)};
-  \addplot[only marks, mark=square*, mark size=2pt, color=hybridgreen] coordinates {(0.08,10.08)};
-  \addplot[only marks, mark=pentagon*, mark size=2pt, color=graphpurple] coordinates {(0.44,21.33)};
-  \addplot[only marks, mark=triangle*, mark size=2pt, color=naiveorange] coordinates {(0.03,2.92) (0.17,12.75)};
-  \addplot[only marks, mark=diamond*, mark size=2pt, color=rawgray] coordinates {(-0.75,20.08) (-0.36,12.33) (-0.39,15.75)};
-  \addplot[only marks, mark=x, mark size=2.3pt, color=oraclered] coordinates {(10.28,98.33) (10.86,97.58) (10.42,96.75) (2.11,69.42)};
-  \node[font=\tiny, anchor=west, text=oraclered] at (axis cs:11.6,97.5) {Filters};
-  \node[font=\tiny, anchor=west, text=oraclered] at (axis cs:3.0,69.4) {Router};
-  \addplot[only marks, mark=+, mark size=2.3pt, color=magenta!80!black] coordinates {(32.75,89.92)};
-  \node[font=\tiny, anchor=north east, text=magenta!80!black] at (axis cs:34.5,87.5) {DE-v14};
-\end{groupplot}
-\end{tikzpicture}%
-}
+\includegraphics[width=\textwidth]{fig_pareto_vi.pdf}
 \caption{Đường biên Pareto (\textsc{H5 Drop} mục tiêu so với mất hữu dụng \textsc{CN}) trên bốn bộ dữ liệu tập \texttt{test}.}
 \label{fig:pareto}
 \end{figure*}
 
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}
-\begin{axis}[
-  ybar stacked, bar width=8.5pt, width=\columnwidth, height=4.2cm,
-  ymin=0, ymax=1.05, enlarge x limits=0.10,
-  ylabel={\scriptsize Tỷ lệ truy vấn},
-  symbolic x coords={Amz-C,Amz-T,Arx-C,Arx-T,MNLI-C,MNLI-T,TOFU-C,TOFU-T},
-  xtick=data,
-  x tick label style={font=\tiny, rotate=25, anchor=east},
-  yticklabel style={font=\tiny},
-  legend style={at={(0.5,1.03)}, anchor=south, legend columns=3, font=\scriptsize, draw=none},
-  grid=major, grid style={gray!15}
-]
-  \addplot[fill=c2ublue!80] coordinates {(Amz-C,0.5114) (Amz-T,0.0725) (Arx-C,0.4603) (Arx-T,0.0008) (MNLI-C,0.5192) (MNLI-T,0.0425) (TOFU-C,0.4606) (TOFU-T,0.0025)};
-  \addplot[fill=naiveorange!85] coordinates {(Amz-C,0.3200) (Amz-T,0.2358) (Arx-C,0.3547) (Arx-T,0.0508) (MNLI-C,0.3561) (MNLI-T,0.2692) (TOFU-C,0.4186) (TOFU-T,0.0408)};
-  \addplot[fill=hybridgreen!80] coordinates {(Amz-C,0.1686) (Amz-T,0.6917) (Arx-C,0.1850) (Arx-T,0.9483) (MNLI-C,0.1247) (MNLI-T,0.6883) (TOFU-C,0.1208) (TOFU-T,0.9567)};
-  \legend{Không sửa ($s=0$), Dưới trần, Trần $0{,}2$~rad}
-\end{axis}
-\end{tikzpicture}
+\includegraphics[width=\columnwidth]{fig_edit_state_vi.pdf}
 \caption{Phân bố trạng thái chỉnh sửa của $C^2U$ trên tập \texttt{test} (\texttt{C}: kiểm soát, $n=3.600$; \texttt{T}: mục tiêu, $n=1.200$). Gần một nửa số truy vấn kiểm soát vẫn bật cổng ($48{,}1\%$--$54{,}0\%$), giải thích mức \textsc{CN} dương nhỏ.}
 \label{fig:edit_state}
 \end{figure}
@@ -638,54 +494,7 @@ Trong toàn bộ $8$ ô kiểm định của H5 (2 cặp $\times$ 2 bộ dữ li
 
 \begin{figure*}[t]
 \centering
-\scriptsize
-\tikz\draw[c2ublue, thick] (0,0) -- (0.35cm,0);~\textsc{Raw} \quad
-\tikz\draw[naiveorange, thick] (0,0) -- (0.35cm,0);~\textsc{Naive-Hybrid} \quad
-\tikz\draw[hybridgreen, thick] (0,0) -- (0.35cm,0);~\textsc{C2U-Hybrid} \quad
-\tikz\draw[oraclered, thick] (0,0) -- (0.35cm,0);~\textsc{Naive-Graph} \quad
-\tikz\draw[graphpurple, thick] (0,0) -- (0.35cm,0);~\textsc{C2U-Graph-Ctx}
-\par\vspace{3pt}
-\resizebox{\textwidth}{!}{%
-\begin{tikzpicture}
-\begin{groupplot}[
-  group style={group size=4 by 1, horizontal sep=0.62cm},
-  width=3.85cm, height=4.0cm,
-  xmin=1, xmax=5, xtick={1,2,3,4,5},
-  grid=major, grid style={gray!20},
-  tick label style={font=\tiny}, label style={font=\scriptsize},
-  title style={font=\footnotesize, yshift=-4pt},
-  xlabel={\scriptsize Lượt (ngân sách)}
-]
-\nextgroupplot[title={\textbf{TOFU $\cdot$ Hộp đen}}, ylabel={\scriptsize CumHFR (\%)}, ymin=80, ymax=101]
-  \addplot[thick, mark=*, mark size=1.4pt, color=c2ublue] coordinates {(1,91.83) (2,95.00) (3,95.67) (4,95.67) (5,95.67)};
-  \addplot[thick, mark=triangle*, mark size=1.4pt, color=naiveorange] coordinates {(1,90.00) (2,94.33) (3,96.00) (4,96.33) (5,97.17)};
-  \addplot[thick, mark=square*, mark size=1.4pt, color=hybridgreen] coordinates {(1,92.00) (2,96.00) (3,97.00) (4,97.67) (5,98.83)};
-  \addplot[thick, mark=diamond*, mark size=1.4pt, color=oraclered] coordinates {(1,92.17) (2,96.33) (3,97.67) (4,97.67) (5,98.17)};
-  \addplot[thick, mark=pentagon*, mark size=1.4pt, color=graphpurple] coordinates {(1,88.83) (2,94.00) (3,95.33) (4,97.17) (5,97.83)};
-
-\nextgroupplot[title={\textbf{TOFU $\cdot$ Biết cơ chế}}, ymin=80, ymax=101, yticklabels=\empty]
-  \addplot[thick, mark=*, mark size=1.4pt, color=c2ublue] coordinates {(1,84.00) (2,95.67) (3,96.83) (4,97.33) (5,97.33)};
-  \addplot[thick, mark=triangle*, mark size=1.4pt, color=naiveorange] coordinates {(1,83.83) (2,95.00) (3,98.33) (4,98.67) (5,98.67)};
-  \addplot[thick, mark=square*, mark size=1.4pt, color=hybridgreen] coordinates {(1,85.17) (2,94.17) (3,96.67) (4,97.00) (5,97.33)};
-  \addplot[thick, mark=diamond*, mark size=1.4pt, color=oraclered] coordinates {(1,82.17) (2,96.17) (3,97.83) (4,98.67) (5,98.67)};
-  \addplot[thick, mark=pentagon*, mark size=1.4pt, color=graphpurple] coordinates {(1,82.50) (2,96.67) (3,97.50) (4,98.17) (5,98.67)};
-
-\nextgroupplot[title={\textbf{ArXiv $\cdot$ Hộp đen}}, ymin=55, ymax=90]
-  \addplot[thick, mark=*, mark size=1.4pt, color=c2ublue] coordinates {(1,65.00) (2,73.33) (3,78.00) (4,81.67) (5,83.00)};
-  \addplot[thick, mark=triangle*, mark size=1.4pt, color=naiveorange] coordinates {(1,62.67) (2,71.33) (3,79.00) (4,81.33) (5,84.00)};
-  \addplot[thick, mark=square*, mark size=1.4pt, color=hybridgreen] coordinates {(1,63.33) (2,72.00) (3,78.67) (4,82.33) (5,83.67)};
-  \addplot[thick, mark=diamond*, mark size=1.4pt, color=oraclered] coordinates {(1,61.00) (2,74.33) (3,78.33) (4,82.33) (5,83.00)};
-  \addplot[thick, mark=pentagon*, mark size=1.4pt, color=graphpurple] coordinates {(1,60.00) (2,72.00) (3,77.67) (4,83.00) (5,85.67)};
-
-\nextgroupplot[title={\textbf{ArXiv $\cdot$ Biết cơ chế}}, ymin=55, ymax=90, yticklabels=\empty]
-  \addplot[thick, mark=*, mark size=1.4pt, color=c2ublue] coordinates {(1,62.00) (2,73.67) (3,79.00) (4,80.67) (5,82.67)};
-  \addplot[thick, mark=triangle*, mark size=1.4pt, color=naiveorange] coordinates {(1,61.67) (2,71.33) (3,76.67) (4,82.00) (5,84.00)};
-  \addplot[thick, mark=square*, mark size=1.4pt, color=hybridgreen] coordinates {(1,59.33) (2,70.67) (3,78.00) (4,80.33) (5,82.33)};
-  \addplot[thick, mark=diamond*, mark size=1.4pt, color=oraclered] coordinates {(1,59.33) (2,71.67) (3,76.00) (4,81.00) (5,83.33)};
-  \addplot[thick, mark=pentagon*, mark size=1.4pt, color=graphpurple] coordinates {(1,58.00) (2,69.33) (3,75.00) (4,79.33) (5,82.00)};
-\end{groupplot}
-\end{tikzpicture}%
-}
+\includegraphics[width=\textwidth]{fig_adv_curves_vi.pdf}
 \caption{Đường cong ngân sách truy vấn cho kẻ tấn công thích ứng 5 lượt (\texttt{minilm}, $n=100$ mỗi ô). Ở cả hai mức hiểu biết, tất cả các phương pháp rò rỉ trong khoảng $2$--$4$~đpt quanh nhau tới lượt 5 ($95{,}7\%$--$98{,}8\%$ trên TOFU; $82{,}0\%$--$85{,}7\%$ trên ArXiv).}
 \label{fig:adv_curves}
 \end{figure*}
@@ -699,44 +508,7 @@ Cơ chế ngắt an toàn (\texttt{fail-closed}) chưa từng kích hoạt (\tex
 
 \begin{figure*}[t]
 \centering
-\scriptsize
-\tikz{\draw[c2ublue, thick] (0,0) -- (0.35cm,0); \fill[c2ublue] (0.175cm,0) circle (1.6pt);}~Amazon \quad
-\tikz{\draw[naiveorange, thick] (0,0) -- (0.35cm,0); \fill[naiveorange] (0.175cm-1.4pt,-1.4pt) rectangle (0.175cm+1.4pt,1.4pt);}~ArXiv (H5 Drop) \quad
-\tikz{\draw[hybridgreen, thick] (0,0) -- (0.35cm,0); \fill[hybridgreen] (0.175cm,1.8pt) -- (0.175cm-1.7pt,-1.3pt) -- (0.175cm+1.7pt,-1.3pt) -- cycle;}~MNLI \quad
-\tikz{\draw[oraclered, thick] (0,0) -- (0.35cm,0); \fill[oraclered] (0.175cm,1.9pt) -- (0.175cm+1.7pt,0) -- (0.175cm,-1.9pt) -- (0.175cm-1.7pt,0) -- cycle;}~TOFU (H5 Drop) \quad
-\tikz\draw[gray, thick, dashed] (0,0) -- (0.35cm,0);~MPLR Drop 2-hop (Graph)
-\par\vspace{3pt}
-\resizebox{\textwidth}{!}{%
-\begin{tikzpicture}
-\begin{groupplot}[
-  group style={group size=3 by 1, horizontal sep=0.75cm},
-  width=5.1cm, height=3.8cm,
-  symbolic x coords={full20,size10,size5,noise4}, xtick=data,
-  enlarge x limits=0.14,
-  grid=major, grid style={gray!20},
-  tick label style={font=\tiny}, label style={font=\scriptsize},
-  title style={font=\footnotesize, yshift=-4pt}
-]
-\nextgroupplot[title={\textbf{Dense: H5 Drop (đpt)}}, ylabel={\scriptsize Mức giảm (đpt)}, ymin=0, ymax=31]
-  \addplot[thick, mark=*, mark size=1.4pt, color=c2ublue] coordinates {(full20,27.00) (size10,22.36) (size5,17.61) (noise4,24.17)};
-  \addplot[thick, mark=square*, mark size=1.4pt, color=naiveorange] coordinates {(full20,9.08) (size10,7.67) (size5,5.81) (noise4,7.75)};
-  \addplot[thick, mark=triangle*, mark size=1.4pt, color=hybridgreen] coordinates {(full20,6.00) (size10,4.14) (size5,2.83) (noise4,4.89)};
-  \addplot[thick, mark=diamond*, mark size=1.4pt, color=oraclered] coordinates {(full20,12.08) (size10,9.44) (size5,6.89) (noise4,10.72)};
-
-\nextgroupplot[title={\textbf{Hybrid: H5 Drop (đpt)}}, ymin=0, ymax=24]
-  \addplot[thick, mark=*, mark size=1.4pt, color=c2ublue] coordinates {(full20,20.33) (size10,17.00) (size5,13.33) (noise4,17.94)};
-  \addplot[thick, mark=square*, mark size=1.4pt, color=naiveorange] coordinates {(full20,8.00) (size10,6.75) (size5,4.75) (noise4,6.56)};
-  \addplot[thick, mark=triangle*, mark size=1.4pt, color=hybridgreen] coordinates {(full20,4.42) (size10,2.94) (size5,1.97) (noise4,3.56)};
-  \addplot[thick, mark=diamond*, mark size=1.4pt, color=oraclered] coordinates {(full20,10.08) (size10,7.67) (size5,4.94) (noise4,9.08)};
-
-\nextgroupplot[title={\textbf{Graph: H5 / MPLR Drop (đpt)}}, ymin=0, ymax=25]
-  \addplot[thick, mark=square*, mark size=1.4pt, color=naiveorange] coordinates {(full20,12.50) (size10,11.53) (size5,8.64) (noise4,11.89)};
-  \addplot[thick, mark=diamond*, mark size=1.4pt, color=oraclered] coordinates {(full20,21.33) (size10,17.81) (size5,14.03) (noise4,19.25)};
-  \addplot[thick, dashed, mark=square, mark size=1.4pt, color=naiveorange] coordinates {(full20,16.50) (size10,15.42) (size5,13.00) (noise4,16.17)};
-  \addplot[thick, dashed, mark=diamond, mark size=1.4pt, color=oraclered] coordinates {(full20,20.49) (size10,17.71) (size5,15.16) (noise4,18.17)};
-\end{groupplot}
-\end{tikzpicture}%
-}
+\includegraphics[width=\textwidth]{fig_robust_vi.pdf}
 \caption{Độ bền hồ sơ qua các biến thể \texttt{full20}, \texttt{size10}, \texttt{size5} và \texttt{noise4}. Đường nét liền: \textsc{H5 Drop} chuẩn; đường nét đứt bên phải: \textsc{MPLR Drop} 2-hop của \textsc{C2U-Graph-Ctx}. Mức ức chế suy giảm đều khi thu nhỏ hồ sơ và chịu được $20\%$ nhiễu.}
 \label{fig:robust}
 \end{figure*}
