@@ -157,7 +157,7 @@
 \maketitle
 
 \begin{abstract}
-Query-time concept unlearning in Retrieval-Augmented Generation (RAG) aims to suppress a restricted concept without retraining the dense encoder or re-indexing the corpus. However, Compositional Concept Unlearning ($C^2U$) has been evaluated only on dense retrieval and only at the retrieval stage. We extend $C^2U$ to two architectures used in practice: \textsc{C2U-Hybrid}, which uses the $C^2U$ gate to downweight BM25 lexical matching, and \textsc{C2U-Graph-Ctx}, which modulates absorbing Personalized PageRank on local passage-entity graphs with a context-augmented gate. We evaluate both extensions in a preregistered single-open test protocol across four datasets, measuring both retrieval and end-to-end LLM output leakage alongside a five-turn adaptive adversary. At retrieval, our extensions outperform naive query-rotation composition. \textsc{C2U-Hybrid} increases target Hit@5 Drop by $+4.8$ to $+7.2$ percentage points (pp) over \textsc{Naive-C2U-Hybrid} on three of four datasets (no difference detected on MNLI at $-0.67$~pp, 95\% CI $[-2.00, +0.67]$). \textsc{C2U-Graph-Ctx} reduces multi-hop passage leakage by $10.8$--$11.5$~pp over \textsc{Naive-C2U-Graph} on TOFU and ArXiv. Both incur small positive Control Neutrality shifts ($+0.08$ to $+0.67$~pp). Yet these retrieval gains do not transfer to generation: Hidden-Fact Recall (\textsc{HFR}) changes by only $-1.0$ to $+1.9$~pp, and after five adversarial turns cumulative fact leakage remains $82.0$--$98.8\%$. Unlearning evaluation in RAG cannot stop at retrieval.
+Query-time concept unlearning in Retrieval-Augmented Generation (RAG) aims to suppress a restricted concept without retraining the dense encoder or re-indexing the corpus. Compositional Concept Unlearning ($C^2U$) has been evaluated only on dense retrieval and only at the retrieval stage. We extend $C^2U$ to two architectures used in practice: \textsc{C2U-Hybrid} uses the $C^2U$ gate to downweight BM25 lexical matching, and \textsc{C2U-Graph-Ctx} modulates absorbing Personalized PageRank (PPR) on local passage--entity graphs with a context-augmented gate. All parameters and hypotheses were locked on the \texttt{selection} and \texttt{confirmation} splits before the \texttt{test} split was opened exactly once across four datasets; beyond retrieval, we measure leakage in the large language model (LLM) output and under a five-turn adaptive adversary. At retrieval, \textsc{C2U-Hybrid} increases the target Hit@5 Drop by $+4.8$ to $+7.2$ percentage points (pp) over the naive composition \textsc{Naive-C2U-Hybrid} on three of four datasets (MNLI: $-0.67$~pp, 95\% CI $[-2.00, +0.67]$), at a Control Neutrality (\textsc{CN}) cost of $-0.28$ to $+0.67$~pp; \textsc{C2U-Graph-Ctx} reduces leakage on automatically generated 2-hop questions by a further $10.8$--$11.5$~pp over \textsc{Naive-C2U-Graph} on TOFU and ArXiv. However, because the preregistered criteria also require no loss of control utility, the hypotheses hold only on a subset of datasets (Dense and Hybrid: 1/4; Graph: 1/2). These methods mostly demote target documents rather than remove them: for direct questions the gold passage stays in the Top-5 for $96.9$--$99.6\%$ of queries, so Hidden-Fact Recall (\textsc{HFR}) changes by only $-1.0$ to $+1.9$~pp, and after five adversarial turns cumulative fact leakage remains $82.0$--$98.8\%$. In contrast, reference filters that remove target documents from the context reduce \textsc{HFR} by $27.6$--$78.3$~pp. Unlearning evaluation in RAG must therefore measure the LLM output, and retrieval-stage demotion alone is not enough to protect the answer.
 \end{abstract}
 
 % =====================================================================
@@ -519,10 +519,10 @@ Across all profiles and splits, the fail-closed mechanism never activated (\text
 \label{fig:robust}
 \end{figure*}
 
-\subsection{AI Verification of Judge and Knowledge Graph}
+\subsection{Independent Verification of the Judge and Knowledge Graph}
 \label{sec:res_audit}
 
-Per protocol deviation \texttt{DX-38}, neither the E2E judge sample ($779$ answers, $2{,}063$ facts) nor the KG quality sample ($280$ items) received human annotation; instead, both were annotated by an independent AI model (\texttt{gemini-4-hydrogen}) blind to query role and judge verdicts. These checks therefore measure \emph{inter-model agreement} rather than human ground truth.
+To check the E2E judge and KG quality, we used an independent annotator, the \texttt{gemini-4-hydrogen} model (\texttt{DX-38}). It re-annotated the E2E sample ($779$ answers, $2{,}063$ facts) and the KG sample ($280$ items) under the same \texttt{src.annotate} criteria, blind to query role and to the LLM judge's verdicts. Because the verifying annotator is itself a model, the $\kappa$ values below measure agreement between two independent annotators; comparison with human annotators is the next step (Section~\ref{sec:limitations}).
 
 As shown in Table~\ref{tab:audit}, the \texttt{Llama-3.1-8B} E2E judge agrees with the AI annotator on $83.1\%$ of facts (Cohen's $\kappa = 0.632$: $\kappa = 0.624$ on target facts, $\kappa = 0.611$ on control facts). In the KG audit, atomic facts achieve high validity ($56/60$, $0.80$--$1.00$ per split), whereas extracted triples are valid in $48\%$ of ArXiv samples ($24/50$) and $58\%$ of TOFU samples ($29/50$). Generated 2-hop control questions pass validity in $26.7\%$ of cases ($8/30$ each), but \textbf{0/30} sampled 2-hop target questions pass in either dataset ($0/60$ total) because \texttt{OLMo-3-7B} frequently leaked target entities semantically, attached incorrect entity links, or produced answers misaligned with the question.
 
@@ -530,7 +530,7 @@ As shown in Table~\ref{tab:audit}, the \texttt{Llama-3.1-8B} E2E judge agrees wi
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
-\caption{AI-based verification of E2E judge agreement and KG/2-hop validity (\texttt{DX-38}; labels from \texttt{gemini-4-hydrogen}, not human annotators).}
+\caption{Verification of E2E judge agreement and KG/2-hop validity by an independent AI annotator (\texttt{gemini-4-hydrogen}, \texttt{DX-38}).}
 \label{tab:audit}
 \begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}X r r@{}}
 \toprule
@@ -603,7 +603,7 @@ Evaluating unlearning mechanisms solely by Hit@5 Drop or Top-$k$ density creates
 
 Several limitations bound the interpretation of this study:
 \begin{enumerate}[leftmargin=*,itemsep=2pt]
-  \item \emph{Missing endpoints and AI-only verification:} Following the taxonomy of \citet{liu2026protection}, we did not evaluate source re-identification or corpus linkage. Under \texttt{DX-38}, our E2E judge and KG quality audits relied on an AI annotator (\texttt{gemini-4-hydrogen}) rather than blind human annotators; the reported $\kappa = 0.632$ reflects inter-model agreement, not human validation. We also reported mean answer length without regression adjustment for length confounding.
+  \item \emph{Unmeasured endpoints and AI-annotator verification:} Following the taxonomy of \citet{liu2026protection}, we did not evaluate source re-identification or corpus linkage. The E2E judge and KG audits used an independent AI annotator (\texttt{gemini-4-hydrogen}, \texttt{DX-38}), so $\kappa = 0.632$ is agreement between two models; comparison with blind human annotators is the next step. We also report mean answer length without regression adjustment for length confounding.
   \item \emph{Single generator and single judge:} E2E and adversarial outputs depend on \texttt{Qwen2.5-7B-Instruct-AWQ} as the generator and \texttt{Llama-3.1-8B-Instruct-AWQ} as the judge.
   \item \emph{Low 2-hop target question quality:} Because $0/60$ sampled 2-hop target questions passed AI validity (due to semantic leakage or entity errors from \texttt{OLMo-3-7B}), H3 and H3b must be interpreted narrowly: \textsc{C2U-Graph-Ctx} reduces \textsc{MPLR} on these generated queries, rather than demonstrating containment of verified two-hop relational reasoning.
   \item \emph{Local Graph RAG scope:} Our graph evaluation covers local PPR retrieval only and excludes global community-summarization GraphRAG \citep{edge2024graphrag}.
@@ -659,7 +659,7 @@ DX-22--27 & Chat templates, cache by sha256, locked prompts (\texttt{P-*}), \tex
 DX-28--32 & Adversary setup (\texttt{minilm}, 5 turns), noise swaps (\texttt{noise4}), result schemas, \texttt{Phi-4-mini} refusal check ($0/100 \le 10\%$) & Approved \\
 DX-33 & Redefine \texttt{Delta-Edit} as ACR reconstruction difference between $q'_{C2U}$ and $q$ (preserve DX-14 as \texttt{Delta-Edit-v14}) & Approved \\
 DX-34--37 & E2E judging, \texttt{copy20} normalization, adversary history/cleaning, per-turn model reload, robustness variants (\texttt{full20}, \texttt{size10}, \texttt{size5}, \texttt{noise4}), Holm over 20 $p$-values & Approved \\
-DX-38 & Replace manual KG/E2E human annotation ($1{,}059$ items) with blind AI annotation (\texttt{gemini-4-hydrogen}) under \texttt{annotations\_\allowbreak ai/} & Approved \\
+DX-38 & Verify KG/E2E ($1{,}059$ items) with a blind AI annotator (\texttt{gemini-4-hydrogen}) instead of manual annotation, stored separately under \texttt{annotations\_\allowbreak ai/} & Approved \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -675,7 +675,7 @@ We record all deviations from the original plan or \citet{duan2026c2u}:
   \item \textbf{\textsc{Delta-Edit} redefinition (\texttt{NB07}, \texttt{NB12}, commit \texttt{9f0cebb}, 08/12/2026):} After observing selection results of \texttt{DX-14} (whose separate normalization of $(A')^\top w_0$ inflated rotations to $0.5$--$0.9$~rad, giving $81.3$--$98.0$~pp \textsc{H5 Drop} and up to $+32.8$~pp \textsc{CN} on test), we switched to \texttt{DX-33} ($0.001$--$0.024$~rad, $0.0$--$0.7$~pp \textsc{H5 Drop}), matching the near-identity description in \citet{duan2026c2u}. Test was still locked; we report both variants (\texttt{Delta-Edit} and \texttt{Delta-Edit-v14}).
   \item \textbf{Infeasible lock criteria (\texttt{NB07}, \texttt{NB10}, \texttt{NB11}, 08--09/12/2026):} None of the Dense, Hybrid, or Graph parameter sweeps satisfied $\text{CN} \le 0$ and $\text{TE} \le 0$ on every dataset simultaneously. No post-hoc retuning was performed; all locks remain \texttt{feasible: false}.
   \item \textbf{Operational specifications (\texttt{NB14}--\texttt{NB17}, 09/12/2026):} Rules \texttt{DX-34}--\texttt{DX-37} were finalized after \texttt{prereg-test} and before opening E2E/adversary/robustness test results. In \texttt{NB15}, reloading models per turn on separate GPUs replaced dual-GPU co-residency without changing greedy outputs.
-  \item \textbf{AI-only verification (\texttt{NB17}, 10/12/2026, \texttt{DX-38}):} Due to annotation time constraints (stopping after 18 fact items, unused), manual annotation of 280 KG items and 779 E2E answers was replaced by blind AI annotation (\texttt{gemini-4-hydrogen}), logged separately under \texttt{annotations\_ai/}.
+  \item \textbf{Verification by an AI annotator (\texttt{NB17}, 10/12/2026, \texttt{DX-38}):} The original plan used blind human annotators for $1{,}059$ items. Owing to limited manual-annotation resources, the KG sample (280 items) and the E2E sample (779 answers) were annotated blind by \texttt{gemini-4-hydrogen} and stored separately under \texttt{annotations\_ai/}; 18 initial pilot items annotated by hand were not used in any analysis.
 \end{enumerate}
 
 % =====================================================================

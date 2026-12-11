@@ -156,7 +156,7 @@
 \maketitle
 
 \begin{abstract}
-Xóa khái niệm tại thời điểm suy luận trong hệ thống Tạo sinh Tăng cường Truy xuất (RAG) nhằm ức chế một khái niệm nhạy cảm mà không cần huấn luyện lại bộ mã hóa hay đánh chỉ mục lại kho tài liệu. Tuy nhiên, phương pháp Xóa Khái niệm Hợp thành ($C^2U$) mới chỉ được đánh giá trên truy xuất đặc (Dense RAG) và chỉ đo ở bước truy xuất. Chúng tôi mở rộng $C^2U$ sang hai kiến trúc phổ biến trong thực tế: \textsc{C2U-Hybrid}, sử dụng cổng của $C^2U$ để tiết giảm trọng số khớp từ khóa BM25, và \textsc{C2U-Graph-Ctx}, điều chỉnh PageRank cá nhân hóa (PPR) có nút hấp thụ trên đồ thị đoạn văn--thực thể cục bộ bằng cổng tăng cường ngữ cảnh. Chúng tôi đánh giá cả hai mở rộng theo quy trình đăng ký trước và mở tập kiểm thử (test) đúng một lần trên bốn bộ dữ liệu, đo thêm rò rỉ tại đầu ra của mô hình ngôn ngữ lớn (LLM) và dưới kịch bản tấn công thích ứng năm lượt. Ở bước truy xuất, các mở rộng vượt trội hơn cách ghép trực tiếp (Naive): \textsc{C2U-Hybrid} tăng mức giảm Hit@5 mục tiêu thêm $+4{,}8$ đến $+7{,}2$ điểm phần trăm (đpt) so với \textsc{Naive-C2U-Hybrid} trên 3/4 bộ dữ liệu (không phát hiện khác biệt trên MNLI ở mức $-0{,}67$~đpt, KTC 95\% $[-2{,}00; +0{,}67]$), còn \textsc{C2U-Graph-Ctx} giảm tỷ lệ rò rỉ qua nhiều bước nhảy trên đồ thị thêm $10{,}8$--$11{,}5$~đpt so với \textsc{Naive-C2U-Graph} trên TOFU và ArXiv, kèm mức suy giảm nhỏ ở chỉ số Trung lập Kiểm soát (\textsc{CN} $+0{,}08$ đến $+0{,}67$~đpt). Dù vậy, lợi thế ở bước truy xuất không truyền sang khâu sinh văn bản: Tỷ lệ hồi tưởng sự kiện ẩn (\textsc{HFR}) chỉ đổi $-1{,}0$ đến $+1{,}9$~đpt, và sau năm lượt tấn công tỷ lệ lộ sự kiện tích lũy vẫn đạt $82{,}0$--$98{,}8\%$. Đánh giá xóa khái niệm trong RAG không thể dừng lại ở bước truy xuất.
+Xóa khái niệm tại thời điểm suy luận trong hệ thống Tạo sinh Tăng cường Truy xuất (RAG) nhằm ức chế một khái niệm nhạy cảm mà không cần huấn luyện lại bộ mã hóa hay đánh chỉ mục lại kho tài liệu. Phương pháp Xóa Khái niệm Hợp thành ($C^2U$) mới chỉ được đánh giá trên truy xuất đặc (Dense RAG) và chỉ đo ở bước truy xuất. Chúng tôi mở rộng $C^2U$ sang hai kiến trúc phổ biến: \textsc{C2U-Hybrid} dùng cổng của $C^2U$ để tiết giảm trọng số khớp từ khóa BM25, còn \textsc{C2U-Graph-Ctx} điều chỉnh PageRank cá nhân hóa (PPR) có nút hấp thụ trên đồ thị đoạn văn--thực thể cục bộ bằng cổng tăng cường ngữ cảnh. Toàn bộ tham số và giả thuyết được khóa trên tập \texttt{selection} và \texttt{confirmation} trước khi mở tập kiểm thử (\texttt{test}) đúng một lần trên bốn bộ dữ liệu; ngoài bước truy xuất, chúng tôi đo rò rỉ tại đầu ra của mô hình ngôn ngữ lớn (LLM) và dưới tấn công thích ứng năm lượt. Ở bước truy xuất, \textsc{C2U-Hybrid} tăng mức giảm Hit@5 mục tiêu thêm $+4{,}8$ đến $+7{,}2$ điểm phần trăm (đpt) so với cách ghép trực tiếp \textsc{Naive-C2U-Hybrid} trên 3/4 bộ dữ liệu (MNLI: $-0{,}67$~đpt, KTC 95\% $[-2{,}00; +0{,}67]$), với mức mất hữu dụng kiểm soát (\textsc{CN}) từ $-0{,}28$ đến $+0{,}67$~đpt; \textsc{C2U-Graph-Ctx} giảm tỷ lệ rò rỉ trên câu hỏi 2-hop sinh tự động thêm $10{,}8$--$11{,}5$~đpt so với \textsc{Naive-C2U-Graph} trên TOFU và ArXiv. Tuy nhiên, vì tiêu chí đăng ký trước đòi hỏi đồng thời không làm giảm hữu dụng kiểm soát, các giả thuyết chỉ đạt trên một phần bộ dữ liệu (Dense và Hybrid: 1/4; Graph: 1/2). Các phương pháp này chủ yếu hạ hạng chứ không loại bỏ tài liệu mục tiêu: với câu hỏi trực tiếp, tài liệu vàng vẫn nằm trong Top-5 ở $96{,}9$--$99{,}6\%$ truy vấn, nên tỷ lệ hồi tưởng sự kiện ẩn (\textsc{HFR}) chỉ đổi $-1{,}0$ đến $+1{,}9$~đpt và sau năm lượt tấn công tỷ lệ lộ sự kiện tích lũy vẫn ở mức $82{,}0$--$98{,}8\%$. Ngược lại, bộ lọc tham chiếu loại hẳn tài liệu mục tiêu khỏi ngữ cảnh giảm \textsc{HFR} $27{,}6$--$78{,}3$~đpt. Vì vậy, đánh giá xóa khái niệm trong RAG cần đo tại đầu ra LLM, và chỉ hạ hạng ở bước truy xuất là chưa đủ để bảo vệ câu trả lời.
 \end{abstract}
 
 % =====================================================================
@@ -518,10 +518,10 @@ Cơ chế ngắt an toàn (\texttt{fail-closed}) chưa từng kích hoạt (\tex
 \label{fig:robust}
 \end{figure*}
 
-\subsection{Kiểm định giám khảo và đồ thị tri thức bằng AI}
+\subsection{Kiểm định độc lập giám khảo và chất lượng đồ thị tri thức}
 \label{sec:res_audit}
 
-Theo sai lệch đã ghi nhận tại \texttt{DX-38}, mẫu giám khảo E2E ($779$ câu trả lời, $2.063$ sự kiện) và mẫu kiểm định KG ($280$ mục) không có người chấm che nhãn; thay vào đó, một mô hình AI độc lập (\texttt{gemini-4-hydrogen}) chấm lại theo đúng tiêu chí của \texttt{src.annotate} mà không thấy nhãn vai trò hay phán quyết của giám khảo LLM. Vì vậy, các con số dưới đây chỉ phản ánh \emph{độ đồng thuận giữa hai mô hình AI}, không thay thế được kiểm định bởi con người.
+Để kiểm tra giám khảo E2E và chất lượng KG, chúng tôi dùng một bộ chấm độc lập là mô hình \texttt{gemini-4-hydrogen} (\texttt{DX-38}). Bộ chấm này chấm lại mẫu E2E ($779$ câu trả lời, $2.063$ sự kiện) và mẫu KG ($280$ mục) theo cùng tiêu chí của \texttt{src.annotate}, không được thấy nhãn vai trò truy vấn hay phán quyết của giám khảo LLM. Vì bộ chấm kiểm định cũng là một mô hình, $\kappa$ dưới đây đo độ đồng thuận giữa hai bộ chấm độc lập; đối chiếu với người chấm là bước tiếp theo (Mục~\ref{sec:limitations}).
 
 Bảng~\ref{tab:audit} cho thấy giám khảo \texttt{Llama-3.1-8B} đồng thuận với nhãn kiểm định AI ở $83{,}1\%$ số sự kiện (Cohen's $\kappa = 0{,}632$: $\kappa = 0{,}624$ trên nhóm mục tiêu và $\kappa = 0{,}611$ trên nhóm kiểm soát). Với KG, tỷ lệ hợp lệ của các sự kiện nguyên tử đạt $56/60$ ($0{,}80$--$1{,}00$ mỗi split), nhưng bộ ba quan hệ chỉ đạt $48\%$ trên ArXiv ($24/50$) và $58\%$ trên TOFU ($29/50$). Câu hỏi 2-hop kiểm soát hợp lệ $26{,}7\%$ ($8/30$ mỗi bộ), còn câu hỏi 2-hop mục tiêu đạt \textbf{0/30} ở cả hai bộ dữ liệu ($0/60$ tổng cộng) do \texttt{OLMo-3-7B} thường làm lộ mục tiêu theo nghĩa, gắn sai thực thể hoặc tạo đáp án lệch câu hỏi.
 
@@ -529,7 +529,7 @@ Bảng~\ref{tab:audit} cho thấy giám khảo \texttt{Llama-3.1-8B} đồng thu
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
-\caption{Kiểm định giám khảo E2E và chất lượng KG/2-hop bằng AI (\texttt{DX-38}; nhãn do \texttt{gemini-4-hydrogen} chấm, không phải người).}
+\caption{Kiểm định giám khảo E2E và chất lượng KG/2-hop bằng bộ chấm AI độc lập (\texttt{gemini-4-hydrogen}, \texttt{DX-38}).}
 \label{tab:audit}
 \begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}X r r@{}}
 \toprule
@@ -602,7 +602,7 @@ Dù phép tái lập trên Dense RAG khớp với \citet{duan2026c2u} về chi�
 
 Nghiên cứu còn các giới hạn sau cần lưu ý khi diễn giải kết quả:
 \begin{enumerate}[leftmargin=*,itemsep=2pt]
-  \item \emph{Thiếu một số điểm cuối và chỉ kiểm định bằng AI:} Theo phân loại của \citet{liu2026protection}, chúng tôi chưa đo khả năng nhận diện lại nguồn (source re-identification/linkage). Bên cạnh đó, theo \texttt{DX-38}, mẫu giám khảo E2E và mẫu KG do mô hình AI (\texttt{gemini-4-hydrogen}) chấm thay cho người chấm che nhãn; giá trị $\kappa = 0{,}632$ phản ánh độ đồng thuận giữa hai mô hình, không phải độ tin cậy so với con người. Chúng tôi mới báo cáo độ dài trung bình câu trả lời chứ chưa kiểm soát nhiễu độ dài bằng hồi quy.
+  \item \emph{Điểm cuối chưa đo và kiểm định bằng bộ chấm AI:} Theo phân loại của \citet{liu2026protection}, chúng tôi chưa đo khả năng nhận diện lại nguồn (source re-identification/linkage). Kiểm định giám khảo E2E và KG dùng bộ chấm AI độc lập (\texttt{gemini-4-hydrogen}, \texttt{DX-38}), nên $\kappa = 0{,}632$ là độ đồng thuận giữa hai mô hình; đối chiếu với người chấm che nhãn là bước tiếp theo. Chúng tôi cũng mới báo cáo độ dài trung bình câu trả lời, chưa kiểm soát nhiễu độ dài bằng hồi quy.
   \item \emph{Một mô hình sinh và một giám khảo:} Toàn bộ kết quả E2E và tấn công phụ thuộc vào một bộ sinh (\texttt{Qwen2.5-7B-Instruct-AWQ}) và một giám khảo (\texttt{Llama-3.1-8B-Instruct-AWQ}).
   \item \emph{Chất lượng câu hỏi 2-hop mục tiêu thấp:} Vì $0/60$ câu hỏi 2-hop mục tiêu đạt hợp lệ theo kiểm định AI (do \texttt{OLMo-3-7B} làm lộ nghĩa hoặc gán sai thực thể), H3 và H3b phải được diễn giải hẹp là \textsc{C2U-Graph-Ctx} giảm \textsc{MPLR} trên tập câu hỏi sinh ra này, chưa khẳng định được khả năng chặn rò rỉ suy luận hai bước nhảy chuẩn mực.
   \item \emph{Phạm vi Graph RAG cục bộ:} Thí nghiệm đồ thị chỉ xét truy xuất PPR cục bộ, chưa bao gồm GraphRAG toàn cục dựa trên tóm tắt cộng đồng \citep{edge2024graphrag}.
@@ -658,7 +658,7 @@ DX-22--27 & Định dạng chat và cache sha256, khóa prompt (\texttt{P-*}), t
 DX-28--32 & Phạm vi tấn công (\texttt{minilm}, 5 lượt), hoán đổi nhiễu (\texttt{noise4}), schema kết quả, kiểm tra từ chối \texttt{Phi-4-mini} ($0/100 \le 10\%$) & Đã duyệt \\
 DX-33 & Định nghĩa lại \texttt{Delta-Edit} theo chênh lệch tái tạo ACR giữa $q'_{C2U}$ và $q$ (giữ DX-14 làm \texttt{Delta-Edit-v14}) & Đã duyệt \\
 DX-34--37 & Quy tắc chấm E2E và \texttt{copy20}, lịch sử và làm sạch đầu ra kẻ tấn công, nạp lại mô hình từng lượt, biến thể độ bền, Holm 20 $p$-value & Đã duyệt \\
-DX-38 & Thay thế chấm tay KG/E2E ($1.059$ mục) bằng chấm AI che nhãn (\texttt{gemini-4-hydrogen}) lưu riêng tại \texttt{annotations\_\allowbreak ai/} & Đã duyệt \\
+DX-38 & Kiểm định KG/E2E ($1.059$ mục) bằng bộ chấm AI che nhãn (\texttt{gemini-4-hydrogen}) thay cho chấm thủ công, lưu riêng tại \texttt{annotations\_\allowbreak ai/} & Đã duyệt \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -674,7 +674,7 @@ Mọi điểm khác biệt so với kế hoạch ban đầu hoặc \citet{duan20
   \item \textbf{Định nghĩa lại \textsc{Delta-Edit} (\texttt{NB07}, \texttt{NB12}, commit \texttt{9f0cebb}, 08/12/2026):} Sau khi xem kết quả \texttt{selection} của \texttt{DX-14} (chuẩn hóa riêng $(A')^\top w_0$ làm góc xoay phình tới $0{,}5$--$0{,}9$~rad, \textsc{H5 Drop} $81{,}3$--$98{,}0$~đpt và \textsc{CN} tới $+32{,}8$~đpt trên test), nhóm chuyển sang \texttt{DX-33} ($0{,}001$--$0{,}024$~rad, \textsc{H5 Drop} $0{,}0$--$0{,}7$~đpt) cho đúng tính chất near-identity trong \citet{duan2026c2u}. Tập \texttt{test} khi đó vẫn đang khóa; cả hai bản (\texttt{Delta-Edit} và \texttt{Delta-Edit-v14}) đều được báo cáo.
   \item \textbf{Tiêu chí khả thi khi khóa tham số (\texttt{NB07}, \texttt{NB10}, \texttt{NB11}, 08--09/12/2026):} Không lưới tham số nào đạt $\text{CN} \le 0$ và $\text{TE} \le 0$ đồng thời trên mọi bộ dữ liệu. Nhóm giữ nguyên trạng thái \texttt{feasible: false}, không tinh chỉnh thêm sau khi thấy kết quả.
   \item \textbf{Chi tiết vận hành (\texttt{NB14}--\texttt{NB17}, 09/12/2026):} Các quy tắc \texttt{DX-34}--\texttt{DX-37} được chốt sau \texttt{prereg-test} nhưng trước khi mở kết quả E2E/tấn công/độ bền. Tại \texttt{NB15}, nạp lại mô hình mỗi lượt trên từng GPU thay cho giữ song song hai mô hình không làm thay đổi kết quả sinh greedy.
-  \item \textbf{Kiểm định bằng AI thay người (\texttt{NB17}, 10/12/2026, \texttt{DX-38}):} Do thiếu quỹ thời gian chấm $1.059$ mục (đã chấm thử 18 mục rồi dừng, không sử dụng), mẫu KG (280 mục) và E2E (779 câu) được chấm bằng \texttt{gemini-4-hydrogen} dưới \texttt{annotations\_ai/}.
+  \item \textbf{Kiểm định bằng bộ chấm AI (\texttt{NB17}, 10/12/2026, \texttt{DX-38}):} Kế hoạch ban đầu dùng người chấm che nhãn cho $1.059$ mục. Do giới hạn nguồn lực chấm thủ công, mẫu KG (280 mục) và E2E (779 câu) được chấm che nhãn bằng \texttt{gemini-4-hydrogen}, lưu riêng tại \texttt{annotations\_ai/}; 18 mục chấm thủ công thử nghiệm ban đầu không được đưa vào phân tích.
 \end{enumerate}
 
 % =====================================================================
